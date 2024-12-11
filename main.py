@@ -11,10 +11,10 @@ import pygame as pg
 
 # === VARIABLES ET CONSTANTES ===
 # Constantes
-WIDTH,HEIGHT = 800,800
+WIDTH,HEIGHT = 800,800  # Taille de la fenetre
 
 # Variables
-run = True
+run = True    # Booleen permetant au jeu de tourner
 
 # Creation de la fenetre
 pg.init()
