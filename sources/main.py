@@ -5,8 +5,10 @@
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
 import pygame as pg
+import random as rdm
 # Importation des fichiers secondaires
 from block import Block
+import template as tmplt
 
 # === INIT PYGAME ===
 pg.init()
@@ -32,43 +34,59 @@ def map_builder(tilemap):
             x +=1
         x=0
         y+=1
+
+def template_adder_to_map(template, x_constructor_start, y_constructor_start): 
+    # Permet de placer le template déjà créer dans le map principal
+    global map
+    
+    x = 0 #colonne
+    y = 0 #ligne
+    for row in template: # Récupère chaque ligne du template
+        for elt in row: # Récupère chaque élément de la ligne du template
+            if map[y_constructor_start + y][x_constructor_start + x] != 0:
+                return ...
+            map[y_constructor_start + y][x_constructor_start + x] = elt
+            x += 1
+        y += 1
+        x = 0
+
+def template_placeur(templates_list):
+    # Place les templates sur la map aléatoirement
+    
+    # Variables
+    x, y = 0, 0 # x : colonne, y : ligne
+    x_lim, y_lim = 0, 0 # x : colonne, y : ligne
+    
+    for template in templates_list:
+        # if x > x_lim + 4 :
+        #     x_lim = x
+        # if y > y_lim + 4 :
+        #     y_lim = y
+        x, y = rdm.randint(x_lim + 5, 15), rdm.randint(y_lim + 5, 15)
+        template_adder_to_map(template, x, y)
         
+        
+        
+
+def tilemap_constructor(hight, width):
+    # Génère la tilemap de hauteur hight et de largeur width
+    return [[0 for i in range(width)] for j in range(hight)]
+
 # === VARIABLES ET CONSTANTES ===
+
+# Chargement des images
 METAL_FLOOR_IMG = image_loader('assets/images/black_tile1.png')
 
 # Variables
-# Tilemap
-tilemap = [[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,2,0,0,0,0,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,2,2,2,2,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,2,0,0,0,0,0,0,0,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,2,2,2,0,0,0,0,0,0,0,0,2,2,0,0,2,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,2,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]
-        ]
+# Map principale
+map = tilemap_constructor(50, 50)
 
-
-
-
-
-
-
+# Listes des templates
+templates_list = [[[2,2,2],[2,2,2],[2,2,2]],
+                  [[2,2,2],[2,2,2],[2,2,2]],
+                  [[2,2,2],[2,2,2],[2,2,2]],
+                  [[2,2,2],[2,2,2],[2,2,2]]
+                  ]
 
 # =====================
 # === SPRITE GROUPS ===
@@ -79,14 +97,15 @@ blockgroup = pg.sprite.Group()
 # === BOUCLE PRINCIPALE ===
 # =========================
 def main():
-    
     run = True   # Booleen permetant au jeu de tourner
-    map_builder(tilemap)
+    
+    map_builder(map)
     
     while run :   # <-- Tant que run == True, le jeu continue de tourner
         for event in pg.event.get():
             if event.type == pg.QUIT :
                 run = False
+        
         
         blockgroup.draw(WIN)
         
