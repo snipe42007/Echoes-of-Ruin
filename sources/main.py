@@ -8,6 +8,14 @@ import pygame as pg
 # Importation des fichiers secondaires
 from block import Block
 
+# === INIT PYGAME ===
+pg.init()
+# Constantes
+WIDTH,HEIGHT = 800,800  # Taille de la fenetre
+# Creation de la fenetre
+pg.display.set_caption("Rogue-like")
+WIN = pg.display.set_mode((WIDTH,HEIGHT))
+
 
 # === FONCTIONS === 
 def image_loader(path):  # Permet d'importer des images
@@ -26,9 +34,7 @@ def map_builder(tilemap):
         y+=1
         
 # === VARIABLES ET CONSTANTES ===
-# Constantes
-WIDTH,HEIGHT = 800,800  # Taille de la fenetre
-METAL_FLOOR_IMG = image_loader('assets/black_tile1.png')
+METAL_FLOOR_IMG = image_loader('assets/images/black_tile1.png')
 
 # Variables
 # Tilemap
@@ -60,10 +66,7 @@ tilemap = [[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 
 
 
-# Creation de la fenetre
-pg.init()
-pg.display.set_caption("Rogue-like")
-WIN = pg.display.set_mode((WIDTH,HEIGHT))
+
 
 
 
