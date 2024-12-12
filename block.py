@@ -1,10 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Created on Thu Dec 12 11:28:44 2024
-
-@author: krhein
-"""
-
 import pygame
 
 # ========================
