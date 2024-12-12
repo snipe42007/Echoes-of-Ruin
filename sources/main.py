@@ -28,7 +28,7 @@ def map_builder(tilemap):
 # === VARIABLES ET CONSTANTES ===
 # Constantes
 WIDTH,HEIGHT = 800,800  # Taille de la fenetre
-METAL_FLOOR_IMG = image_loader('Asserts/metal_floor1.png')
+METAL_FLOOR_IMG = image_loader('assets/black_tile1.png')
 
 # Variables
 # Tilemap
