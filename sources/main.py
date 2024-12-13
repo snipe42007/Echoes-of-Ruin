@@ -64,9 +64,20 @@ def template_placeur(templates_list):
         #     y_lim = y
         x, y = rdm.randint(x_lim + 5, 15), rdm.randint(y_lim + 5, 15)
         template_adder_to_map(template, x, y)
+        if x_lim < x_lim + len(template[0]):
+            x_lim += len(template[0])
+        if y_lim < y_lim + len(template):
+            y_lim += len(template)
         
-        
-        
+def map_size_finder(template_list):
+    #Détermine la taille de la map en fonction des templates à placer
+    hight, width = 0, 0
+    
+    for template in template_list:
+        hight += len(template) + 15
+        width += len(template[0]) + 15
+    
+    return hight, width
 
 def tilemap_constructor(hight, width):
     # Génère la tilemap de hauteur hight et de largeur width
@@ -79,13 +90,13 @@ METAL_FLOOR_IMG = image_loader('assets/images/black_tile1.png')
 
 # Variables
 # Map principale
-map = tilemap_constructor(50, 50)
+map = None
 
 # Listes des templates
-templates_list = [[[2,2,2],[2,2,2],[2,2,2]],
-                  [[2,2,2],[2,2,2],[2,2,2]],
-                  [[2,2,2],[2,2,2],[2,2,2]],
-                  [[2,2,2],[2,2,2],[2,2,2]]
+templates_list = [[[2,2,2],[2,0,2],[2,2,2]],
+                  [[2,2,2],[2,0,2],[2,2,2]],
+                  [[2,2,2],[2,0,2],[2,2,2]],
+                  [[2,2,2],[2,0,2],[2,2,2]]
                   ]
 
 # =====================
@@ -97,6 +108,11 @@ blockgroup = pg.sprite.Group()
 # === BOUCLE PRINCIPALE ===
 # =========================
 def main():
+    global map
+    hight_size_map, width_size_map = map_size_finder(templates_list)
+    map = tilemap_constructor(hight_size_map, width_size_map)
+    
+    template_placeur(templates_list)
     run = True   # Booleen permetant au jeu de tourner
     
     map_builder(map)
