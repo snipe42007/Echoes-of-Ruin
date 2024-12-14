@@ -7,14 +7,12 @@ import pygame
 class Block(pygame.sprite.Sprite):
     
     # --- Init fonction ---
-    def __init__(self, screen, x, y, width, height, image, murNord = False, murEst = False, murSud = False, murOuest = False):
+    def __init__(self, screen, x, y, width, height, image):
         super().__init__()
         self.screen = screen
         self.image = image
         self.rect = pygame.Rect(x, y, width, height)
-        self.murs={'N':murNord, 'E':murEst, 'S':murSud, 'O':murOuest}
     
-    def update(self):
-        
-        self.screen.blit(self.image, self.rect)
-        pygame.draw.rect(self.screen, 'white', self.rect, 1)
+    def update(self,movement):
+        self.rect.x += round(movement[0])
+        self.rect.y += round(movement[1])
