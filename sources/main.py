@@ -52,6 +52,20 @@ def template_adder_to_map(template, x_constructor_start, y_constructor_start):
         y += 1
         x = 0
 
+def verify_template_placement(template, x_start, y_start, x = 0, y = 0):
+    if map[y][x] != 0:
+        return False
+    if (y == len(template)-1 and x == len(template[y]-1)):
+        return True
+    if x == len(template[y])-1:
+        x = -1
+        y += 1
+    if verify_template_placement(template, x_start, y_start, x+1, y):
+        map[y_start + y][x_start + x] = template[y][x]
+    return False
+        
+        
+        
 def template_placeur(templates_list):
     # Place les templates sur la map aléatoirement
     
@@ -74,7 +88,7 @@ def template_placeur(templates_list):
         #     y_lim += len(template) + y_distance_entre_template
         
         x, y = rdm.randint(0, len(map[0]) - len(template[0]) - 3), rdm.randint(0, len(map) - len(template) - 3)
-        template_adder_to_map(template, x, y)
+        verify_template_placement(template, x, y)
         
         
 def map_size_finder(template_list):
@@ -82,8 +96,8 @@ def map_size_finder(template_list):
     hight, width = 0, 0
     
     for template in template_list:
-        hight += len(template) + 5
-        width += len(template[0]) + 5
+        hight += len(template) + 1
+        width += len(template[0]) + 1
     
     return hight, width
 
