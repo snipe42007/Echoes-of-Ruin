@@ -31,7 +31,9 @@ def map_builder(tilemap):
         for elmt in row :
             if elmt == 2:
                 blockgroup.add(Block(WIN, x*32, y*32, 32, 32, METAL_FLOOR_IMG))
-            x +=1
+            elif elmt == 0:
+                blockgroup.add(Block(WIN, x*32, y*32, 32, 32, BLACK_FLOOR_IMG))
+            x +=1 
         x=0
         y+=1
 
@@ -62,20 +64,26 @@ def template_placeur(templates_list):
         #     x_lim = x
         # if y > y_lim + 4 :
         #     y_lim = y
-        x, y = rdm.randint(x_lim + 5, 15), rdm.randint(y_lim + 5, 15)
+        
+        # x_distance_entre_template, y_distance_entre_template =  rdm.randint(2, 5), rdm.randint(2, 5)
+        # x, y = x_lim + x_distance_entre_template, y_lim + y_distance_entre_template
+        # template_adder_to_map(template, x, y)
+        # if x_lim < x_lim + x_distance_entre_template + len(template[0]):
+        #     x_lim += len(template[0]) + x_distance_entre_template
+        # if y_lim < y_lim + y_distance_entre_template + len(template):
+        #     y_lim += len(template) + y_distance_entre_template
+        
+        x, y = rdm.randint(0, len(map[0]) - len(template[0]) - 3), rdm.randint(0, len(map) - len(template) - 3)
         template_adder_to_map(template, x, y)
-        if x_lim < x_lim + len(template[0]):
-            x_lim += len(template[0])
-        if y_lim < y_lim + len(template):
-            y_lim += len(template)
+        
         
 def map_size_finder(template_list):
     #Détermine la taille de la map en fonction des templates à placer
     hight, width = 0, 0
     
     for template in template_list:
-        hight += len(template) + 15
-        width += len(template[0]) + 15
+        hight += len(template) + 5
+        width += len(template[0]) + 5
     
     return hight, width
 
@@ -86,7 +94,8 @@ def tilemap_constructor(hight, width):
 # === VARIABLES ET CONSTANTES ===
 
 # Chargement des images
-METAL_FLOOR_IMG = image_loader('assets/images/black_tile1.png')
+METAL_FLOOR_IMG = image_loader('assets/images/red_tile1.png')
+BLACK_FLOOR_IMG = image_loader('assets/images/black_tile1.png')
 
 # Variables
 # Map principale
