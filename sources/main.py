@@ -8,6 +8,7 @@ import pygame as pg
 import random as rdm
 # Importation des fichiers secondaires
 from block import Block
+from template import *
 
 # === INIT PYGAME ===
 pg.init()
@@ -187,7 +188,7 @@ def main():
         blockgroup.draw(WIN)
         
         
-        pg.display.update()    # Permet d'afficher les changements faits dans la boucle a l'ecrant
+        pg.display.update()    # Permet d'afficher les changements faits dans la boucle a l'ecran
     
     pg.quit()   # Ferme la fenetre si la boucle while s'arrete 
 main()

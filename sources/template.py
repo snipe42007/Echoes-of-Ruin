@@ -6,12 +6,17 @@
 # === IMPORT ===
 # ==============
 
-import random
+import random as rdm
 from block import Block
 
 # ============================
 # === DEFINITION DES CLASS ===
 # ============================
+
+class Cellule:
+    def __init__(self, murNord, murEst, murSud, murOuest):
+        self.murs={'N':murNord, 'E':murEst, 'S':murSud, 'O':murOuest}
+
 
 class Labyrinthe:
     def __init__(self, hauteur, longueur):
@@ -25,7 +30,7 @@ class Labyrinthe:
         for i in range(self.hauteur):
             ligne=[]
             for j in range(self.longueur):
-                cellule=Block(True, True, True, True)
+                cellule=Cellule(True, True, True, True)
                 ligne.append(cellule)
             grille.append(ligne)
         return grille
@@ -55,7 +60,7 @@ class Labyrinthe:
         crée une porte, aléatoirement, reliant ligne à ligne-1, située entre les colonnes col1 et col2
 
         """
-        n=random.randint(col1, col2)
+        n=rdm.randint(col1, col2)
         self.creer_passage(ligne-1, n, ligne,n)
 
     def creer_porte_colonne_aleatoire(self, colonne, lig1, lig2):
@@ -63,7 +68,7 @@ class Labyrinthe:
         crée une porte, aléatoirement, reliant colonne à colonne-1, située entre les lignes lig1 et lig2
 
         """
-        n=random.randint(lig1, lig2)
+        n=rdm.randint(lig1, lig2)
         self.creer_passage(n, colonne-1, n, colonne)
 
     def creer_labyrinthe(self, ligne, colonne, haut, long):
@@ -78,14 +83,44 @@ class Labyrinthe:
         else:
             n=0
             if haut == long:
-                n=random.randint(1,2)
+                n=rdm.randint(1,2)
             if haut > long or n==1:
-                coupe=random.randint(1, haut-1)
+                coupe=rdm.randint(1, haut-1)
                 self.creer_labyrinthe(ligne, colonne, coupe, long)
                 self.creer_labyrinthe(ligne+coupe, colonne, haut-coupe, long)
                 self.creer_porte_ligne_aleatoire(ligne+coupe, colonne, colonne+long-1)
             elif haut < long or n==2:
-                coupe=random.randint(1, long-1)
+                coupe=rdm.randint(1, long-1)
                 self.creer_labyrinthe(ligne, colonne, haut, coupe)
                 self.creer_labyrinthe(ligne, colonne+coupe, haut, long-coupe)
                 self.creer_porte_colonne_aleatoire(colonne+coupe, ligne, ligne+haut-1)
+
+
+class Block_template:
+    def __init__(self):
+        self.murs={'N':False, 'E':False, 'S':False, 'O':False}
+        self.image = '../assets/images/red_tile1.png'
+
+
+class Template:
+    def __init__(self, x_start : int, y_start : int, size : tuple, content : list):
+        self.x_origin = x_start
+        self.y_origin = y_start
+        self.size = size # Contient la largeur et la hauteur
+        self.content = content
+
+
+# ===========================
+# === DEFINITION FONCTION ===
+# ===========================
+
+def empty_template_generator(tuple_w_h:tuple):
+    # Génère la tilemap de hauteur hight et de largeur width
+    return [[Block_template for i in range(tuple_w_h[0])] for j in range(tuple_w_h[1])]
+
+
+def template_generator():
+    ''' Génère un template aléatoirement '''
+    size = (rdm.randint(20), rdm.randint(20))
+    template = empty_template_generator(size)
+    return template
