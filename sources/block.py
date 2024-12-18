@@ -12,8 +12,7 @@ class Block(pygame.sprite.Sprite):
         self.screen = screen
         self.image = image
         self.rect = pygame.Rect(x, y, width, height)
-        self.murs={'N':False, 'E':False, 'S':False, 'O':False}
     
-    def update(self):
-        self.screen.blit(self.image, self.rect)
-        pygame.draw.rect(self.screen, 'white', self.rect, 1)
+    def update(self,movement):
+        self.rect.x += round(movement[0])
+        self.rect.y += round(movement[1])
