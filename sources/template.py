@@ -5,8 +5,9 @@
 # ==============
 # === IMPORT ===
 # ==============
-
+import pygame as pg
 import random as rdm
+
 from block import Block
 
 # ============================
@@ -96,31 +97,37 @@ class Labyrinthe:
                 self.creer_porte_colonne_aleatoire(colonne+coupe, ligne, ligne+haut-1)
 
 
-class Block_template:
-    def __init__(self):
+class Block(pg.sprite.Sprite):
+    """ Représente chaque bloc de la map et des templates """
+    def __init__(self, screen, x, y, img):
+        super().__init__()
+        self.screen = screen
+        self.image = img
+        self.rect = pg.Rect(x*32, y*32, 32, 32)
+        self.position_in_template = (x, y)
         self.murs={'N':False, 'E':False, 'S':False, 'O':False}
-        self.image = '../assets/images/red_tile1.png'
+    
+    def update(self,movement):
+        self.rect.x += round(movement[0])
+        self.rect.y += round(movement[1])
+    
+    def __str__(self):
+        return self.image, self.position_in_template, self.murs
 
+    def __repr__(self):
+        return 'Block'
 
-class Template:
+class Template(pg.sprite.Sprite):
+    """ Représente les templates placés sur la map """
     def __init__(self, x_start : int, y_start : int, size : tuple, content : list):
+        super().__init__()
         self.x_origin = x_start
         self.y_origin = y_start
         self.size = size # Contient la largeur et la hauteur
         self.content = content
+    
+    def __str__(self):
+        return 'Template'
 
-
-# ===========================
-# === DEFINITION FONCTION ===
-# ===========================
-
-def empty_template_generator(tuple_w_h:tuple):
-    # Génère la tilemap de hauteur hight et de largeur width
-    return [[Block_template for i in range(tuple_w_h[0])] for j in range(tuple_w_h[1])]
-
-
-def template_generator():
-    ''' Génère un template aléatoirement '''
-    size = (rdm.randint(20), rdm.randint(20))
-    template = empty_template_generator(size)
-    return template
+    def __repr__(self):
+        return self.content
