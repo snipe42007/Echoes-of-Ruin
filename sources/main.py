@@ -7,7 +7,7 @@
 import pygame as pg
 import random as rdm
 # Importation des fichiers secondaires
-from block import *
+from tile import *
 
 # === INIT PYGAME ===
 pg.init()
