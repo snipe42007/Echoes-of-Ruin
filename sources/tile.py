@@ -92,7 +92,7 @@ class Wall(pg.sprite.Sprite):
         self.image = pg.transform.rotate(img,angle)
         self.rect = pg.Rect(x, y, width, height)
         self.angle = angle
-        self.walls={'N':N, 'E':S, 'S':E, 'O':O}
+        self.walls={'N':N, 'E':E, 'S':S, 'O':O}
         self.rotate_walls()
     
     def rotate_walls(self):
@@ -101,23 +101,25 @@ class Wall(pg.sprite.Sprite):
             (self.walls["N"],self.walls["E"],
              self.walls["S"],self.walls["O"])=(self.walls["E"],self.walls["S"],
                                                 self.walls["O"],self.walls["N"])
-            print(i)
-        # !!! === DEBUGAGE === !!!
-        print(self.walls, self.angle, self.rect.topleft)
 
+    
     def get_wall(self, string:str):
         """ Renvoie la valeur du mur demande"""
         return self.walls[string]
+
     
     def get_pos(self):
         return self.rect.x, self.rect.y
 
+    
     def update(self,movement):
         self.rect.x += round(movement[0])
         self.rect.y += round(movement[1])
+
     
     def __str__(self):
         return self.image, self.walls
 
+    
     def __repr__(self):
         return 'Wall'
