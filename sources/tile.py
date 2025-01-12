@@ -33,13 +33,19 @@ class Block(pg.sprite.Sprite):
         self.image = pg.transform.rotate(image,angle)
         self.rect = pg.Rect(x, y, width, height)
     
-    def get_wall(arg):
+    def get_wall(self, arg):
         """ Renvoie "True" lorsque l'on demande le mur, car un block est forcement plein. """
         return True
 
     def update(self,movement):
         self.rect.x += round(movement[0])
         self.rect.y += round(movement[1])
+
+    def __str__(self):
+        return self.image
+
+    def __repr__(self):
+        return 'Block'
 
 
 class Ground(pg.sprite.Sprite):
@@ -59,13 +65,19 @@ class Ground(pg.sprite.Sprite):
         angle = 90* rd.randint(0,3)
         return pg.transform.rotate(img, angle)
 
-    def get_wall(arg):
+    def get_wall(self, arg):
         """ Renvoie "False" lorsque l'on demande le mur, car un sol est forcement vide. """
         return False
 
     def update(self,movement):
         self.rect.x += round(movement[0])
         self.rect.y += round(movement[1])
+    
+    def __str__(self):
+        return self.image
+
+    def __repr__(self):
+        return 'Ground'
 
 
 
@@ -80,21 +92,23 @@ class Wall(pg.sprite.Sprite):
         self.image = pg.transform.rotate(img,angle)
         self.rect = pg.Rect(x, y, width, height)
         self.angle = angle
-        self.walls={'N':N, 'E':S, 'S':E, 'O':O}
+        self.walls={'N':N, 'E':E, 'S':S, 'O':O}
         self.rotate_walls()
     
     def rotate_walls(self):
         """ Tourne les murs en fonction de l'angle de rotation"""
         for i in range(self.angle//90):
             (self.walls["N"],self.walls["E"],
-            self.walls["S"],self.walls["O"]) = (self.walls["E"],self.walls["S"],
-                                              self.walls["O"],self.walls["N"])
-        # Debugage
-        # print(self.walls)
+             self.walls["S"],self.walls["O"])=(self.walls["E"],self.walls["S"],
+                                                self.walls["O"],self.walls["N"])
+
 
     def get_wall(self, string:str):
         """ Renvoie la valeur du mur demande"""
         return self.walls[string]
+    
+    def get_pos(self):
+        return self.rect.x, self.rect.y
 
     def update(self,movement):
         self.rect.x += round(movement[0])
@@ -104,4 +118,4 @@ class Wall(pg.sprite.Sprite):
         return self.image, self.walls
 
     def __repr__(self):
-        return 'Block'
+        return 'Wall'
