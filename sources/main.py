@@ -9,8 +9,9 @@ import random as rdm
 # Importation des fichiers secondaires
 from tile import *
 from map_generator import map_generator, add_entities_to_groups
-from pathfinder import aStar
+from camera import Camera
 from player import Player
+from goblin import Goblin
 
 # === INIT PYGAME ===
 pg.init()
@@ -39,13 +40,14 @@ def draw_bg(color="black"):
 FPS = 60
 FRAME_LENGHT = 1 / FPS
 PLAYER_IMG = image_loader("assets/images/player.png")
-
+GOBLIN_IMG = image_loader("assets/images/goblin.png")
 
 # =====================
 # === SPRITE GROUPS ===
 # =====================
 tilegroup = pg.sprite.Group()
 playergroup = pg.sprite.Group()
+goblingroup = pg.sprite.Group()
 
 # =========================
 # === BOUCLE PRINCIPALE ===
@@ -78,13 +80,13 @@ def main():
     player = Player(PLAYER_IMG,(0, 0),(32, 32))
     playergroup.add(player)
 
-    # === CAMERA ===
-    
-    camera_gap = (0,0) # Correspond au decalage total cause par la camera (en px)
+    # === GENERE UN GOBLIN ===
+    goblin = Goblin(GOBLIN_IMG, (32, 32), (32, 32))
+    goblingroup.add(goblin)
 
-    # !!! === DEBUGAGE === !!!
-    # Init le start du pathfinder
-    path_start = (0,0)
+    # === CAMERA ===
+    camera = Camera(player.get_pos())
+    camera_gap = (0,0) # Correspond au decalage total cause par la camera (en px)
 
 
     # =========================
@@ -105,22 +107,6 @@ def main():
         # Recupere la position relative a camera_gap (utile pour le pathfinder)
         relative_mouse_pos = (mouse_pos_x - camera_gap[0], mouse_pos_y - camera_gap[1])
 
-        # --- CAMERA LIBRE (DEV) ---
-        # Permet de se deplacer en camera libre sur la map 
-        # Ce n est qu une illusion car on decale en realite tous les elmt vers la direction inverse
-        camera_movement = [0,0]
-        camera_speed = 300 * deltatime  # Vitesse de la camera en pixel/sec (300px/sec)
-        if key_pressed[pg.K_z] : # Ce qui entre crochet est la touche demandee, le tout est un booleen
-            camera_movement[1] += camera_speed
-        if key_pressed[pg.K_s] :
-            camera_movement[1] -= camera_speed
-        if key_pressed[pg.K_q]:
-            camera_movement[0] += camera_speed
-        if key_pressed[pg.K_d] :
-            camera_movement[0] -= camera_speed
-        camera_gap = (round(camera_gap[0] + camera_movement[0]), 
-                      round(camera_gap[1] + camera_movement[1]))
-
 
         # === EVENTS ===
         for event in pg.event.get(): # Recupere tous les event chaque frame
@@ -134,16 +120,28 @@ def main():
                     x,y = relative_mouse_pos[0]//32, relative_mouse_pos[1]//32
                     if x >= 0 and y >= 0:
                         player.find_path(map, (x, y))
-                        
+            if event.type == pg.KEYDOWN:
+                if event.key == pg.K_SPACE:
+                    if camera.get_is_camera_free():
+                        camera.toggle_camera_on_player()
+                    else :
+                        camera.toggle_free_camera()
 
 
-        # === UPDATE LES SPRITES ===
-        tilegroup.update(camera_movement)
-        playergroup.update(camera_movement,camera_gap, deltatime)
+        # === UPDATE LES SPRITES ===        
+        if camera.get_is_camera_free():
+            camera_gap = camera.update(WIN,key_pressed, deltatime)
+        else:
+            camera_gap = camera.update(WIN, key_pressed, deltatime, player.get_pos())
+        
+        tilegroup.update(camera_gap)
+        turn = player.update(deltatime, camera_gap)
+        goblingroup.update(deltatime, camera_gap, player.get_cell(), map)
 
         # === DRAW LES SPRITES === 
         tilegroup.draw(WIN)
         playergroup.draw(WIN)
+        goblingroup.draw(WIN)
 
 
 

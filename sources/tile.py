@@ -32,14 +32,15 @@ class Block(pg.sprite.Sprite):
         self.screen = screen
         self.image = pg.transform.rotate(image,angle)
         self.rect = pg.Rect(x, y, width, height)
+        self.pos = (x, y)
     
     def get_wall(self, arg):
         """ Renvoie "True" lorsque l'on demande le mur, car un block est forcement plein. """
         return True
 
-    def update(self,movement):
-        self.rect.x += round(movement[0])
-        self.rect.y += round(movement[1])
+    def update(self,camera_gap):
+        self.rect.x = self.pos[0] + camera_gap[0]
+        self.rect.y = self.pos[1] + camera_gap[1]
 
     def __str__(self):
         return self.image
@@ -59,6 +60,7 @@ class Ground(pg.sprite.Sprite):
         if is_random_rotate_enable:
             self.image = self.random_rotate(image)
         self.rect = pg.Rect(x, y, width, height)
+        self.pos = (x, y)
     
     def random_rotate(self, img):
         """Renvoie une image tournee aleatoirement"""
@@ -69,9 +71,9 @@ class Ground(pg.sprite.Sprite):
         """ Renvoie "False" lorsque l'on demande le mur, car un sol est forcement vide. """
         return False
 
-    def update(self,movement):
-        self.rect.x += round(movement[0])
-        self.rect.y += round(movement[1])
+    def update(self, camera_gap):
+        self.rect.x = self.pos[0] + camera_gap[0]
+        self.rect.y = self.pos[1] + camera_gap[1]
     
     def __str__(self):
         return self.image
@@ -91,6 +93,7 @@ class Wall(pg.sprite.Sprite):
         self.screen = screen
         self.image = pg.transform.rotate(img,angle)
         self.rect = pg.Rect(x, y, width, height)
+        self.pos = (x, y)
         self.angle = angle
         self.walls={'N':N, 'E':E, 'S':S, 'O':O}
         self.rotate_walls()
@@ -110,9 +113,9 @@ class Wall(pg.sprite.Sprite):
     def get_pos(self):
         return self.rect.x, self.rect.y
 
-    def update(self,movement):
-        self.rect.x += round(movement[0])
-        self.rect.y += round(movement[1])
+    def update(self,camera_gap):
+        self.rect.x = self.pos[0] + camera_gap[0]
+        self.rect.y = self.pos[1] + camera_gap[1]
     
     def __str__(self):
         return self.image, self.walls
