@@ -10,7 +10,8 @@ class Counter():
         self.value = None             # Indique la valeur actuel du counter
         self.reset()
 
-    def init(self):
+
+    def start(self):
         """Demare le counter avec ses valeurs par defaut"""
         self.is_counting = True
         if self.ascending :
@@ -18,26 +19,31 @@ class Counter():
         else :
             self.value = self.default_value
 
+
     def reset(self):
         """Stop le counter et met ses valeurs par defaut"""
         self.is_counting = False      # Indique si le timer est actif (s'il compte)
-        # Initialise l'atribut time
+        # Initialise l'atribut value
         if self.ascending :
             self.value = 0
         else :
             self.value = self.default_value
 
+
     def stop(self):
         """Met le counter en pause"""
         self.is_counting = False
     
+
     def resume(self):
         """Reprend le counter la ou il s'est arrete"""
         self.is_counting = True
 
+
     def get_time(self):
         """Renvoie le temps actuel"""
         return self.value
+
 
     def get_is_counting(self):
         """Indique si le counter est arrive au bout"""

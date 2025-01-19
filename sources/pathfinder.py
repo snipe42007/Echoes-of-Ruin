@@ -20,13 +20,14 @@ def h(cell1, cell2):
     return abs(x1 - x2) + abs(y1 - y2)
 
 
-def aStar(map:list, start:tuple, end:tuple):
+def aStar(map:list, start:tuple, end:tuple, mob_coordinates:list=[]):
     """Retourne une liste contenant les cellules sur le chemin vers la cellule finale.
     Le debut et la fin apparraissent dans cette liste"""
     # --- Verif des infos transmises ---
     if (not type(map) == list and type(map[0]) == list and 
         not len(map[0]) >= start[0] >= 0 and len(map) >= start[1] >= 0 and 
-        not len(map[0]) >= end[0] >= 0 and len(map) >= end[1] >= 0
+        not len(map[0]) >= end[0] >= 0 and len(map) >= end[1] >= 0 and
+        not end in mob_coordinates
     ):
         return None
     
@@ -58,6 +59,7 @@ def aStar(map:list, start:tuple, end:tuple):
             path.reverse()
             return path
 
+        
         # Vérification des voisins
         x, y = current
         for direction, (dx, dy) in {'N': (0, -1), 'S': (0, 1), 'E': (1, 0), 'O': (-1, 0)}.items():
@@ -65,7 +67,8 @@ def aStar(map:list, start:tuple, end:tuple):
             
             # Vérification des limites et des murs
             if (0 <= neighbor[0] < len(map[0]) and 0 <= neighbor[1] < len(map) and 
-                not map[y][x].get_wall(direction) and not map[neighbor[1]][neighbor[0]].get_wall(neighbor_direction[direction])):
+                not map[y][x].get_wall(direction) and not map[neighbor[1]][neighbor[0]].get_wall(neighbor_direction[direction])
+                and neighbor not in mob_coordinates):
 
                 temp_g_score = g_score[current] + 1
 

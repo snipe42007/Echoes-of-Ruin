@@ -77,16 +77,27 @@ def main():
     map = add_entities_to_groups(WIN, map, tilegroup)
 
     # === GENERE LE PLAYER ===
-    player = Player(PLAYER_IMG,(0, 0),(32, 32))
+    player = Player(map, PLAYER_IMG,(0, 0),(32, 32))
     playergroup.add(player)
 
     # === GENERE UN GOBLIN ===
-    goblin = Goblin(GOBLIN_IMG, (32, 32), (32, 32))
+    goblin = Goblin(map, GOBLIN_IMG, (2*32, 2*32), (32, 32))
+    goblingroup.add(goblin)
+    goblin = Goblin(map, GOBLIN_IMG, (3*32, 5*32), (32, 32))
     goblingroup.add(goblin)
 
     # === CAMERA ===
     camera = Camera(player.get_pos())
     camera_gap = (0,0) # Correspond au decalage total cause par la camera (en px)
+
+    nbr_of_turn_monster = 0
+    nbr_of_turn_player = 0
+        # Recupere une liste des positions des entites
+    mob_coordinates = []
+
+
+    for goblin in goblingroup:
+        mob_coordinates.append(goblin.get_current_cell())
 
 
     # =========================
@@ -119,7 +130,11 @@ def main():
                 if relative_mouse_pos[0] >= 0 and relative_mouse_pos[1] >= 0:
                     x,y = relative_mouse_pos[0]//32, relative_mouse_pos[1]//32
                     if x >= 0 and y >= 0:
-                        player.find_path(map, (x, y))
+                        player.set_end_pos((x, y))
+                        player.set_is_moving(True)
+
+            
+            # Change entre la camera libre et la camera centre sur le joueur
             if event.type == pg.KEYDOWN:
                 if event.key == pg.K_SPACE:
                     if camera.get_is_camera_free():
@@ -133,10 +148,18 @@ def main():
             camera_gap = camera.update(WIN,key_pressed, deltatime)
         else:
             camera_gap = camera.update(WIN, key_pressed, deltatime, player.get_pos())
-        
+
+
         tilegroup.update(camera_gap)
-        turn = player.update(deltatime, camera_gap)
-        goblingroup.update(deltatime, camera_gap, player.get_cell(), map)
+
+        turn = player.update(deltatime, camera_gap, mob_coordinates)
+
+        for goblin in goblingroup:
+            previous_pos = goblin.update(deltatime, camera_gap, player.get_current_cell(), player.get_previous_cell(), turn, mob_coordinates)
+            if previous_pos is not None and previous_pos in mob_coordinates :
+                mob_coordinates.remove(previous_pos)
+                mob_coordinates.append(goblin.get_current_cell())
+
 
         # === DRAW LES SPRITES === 
         tilegroup.draw(WIN)
@@ -147,12 +170,14 @@ def main():
 
         # !!! === DEBUGAGE === !!!
         # Affiche les points du pathfinder
-        if relative_mouse_pos[0] >= 0 and relative_mouse_pos[1] >= 0:
-            point_list = player.get_current_path()
-            if point_list is not None :
-                for coor in point_list:
-                    coor = (coor[0]*32 + 16 + camera_gap[0], coor[1]*32 + 16 + camera_gap[1])
-                    pg.draw.circle(WIN,"black",coor,5,5)
+
+        if mob_coordinates is not None :
+            for coor in mob_coordinates:
+                coor = (coor[0]*32 + 16 + camera_gap[0], coor[1]*32 + 16 + camera_gap[1])
+                pg.draw.circle(WIN,"black",coor,5,5)
+
+        var = player.get_previous_cell()
+        pg.draw.circle(WIN,"green",(var[0]*32 + 16 + camera_gap[0], var[1]*32+ 16 + camera_gap[1]),5,5)
 
         pg.display.update()    # Permet d'afficher les changements faits dans la boucle a l'ecrant
     
