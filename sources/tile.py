@@ -96,7 +96,8 @@ class Wall(pg.sprite.Sprite):
         self.pos = (x, y)
         self.angle = angle
         self.walls={'N':N, 'E':E, 'S':S, 'O':O}
-        self.rotate_walls()
+        if not angle == 0:
+            self.rotate_walls()
     
     def rotate_walls(self):
         """ Tourne les murs en fonction de l'angle de rotation"""

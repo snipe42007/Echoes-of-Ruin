@@ -12,6 +12,7 @@ from map_generator import map_generator, add_entities_to_groups
 from camera import Camera
 from player import Player
 from goblin import Goblin
+from template import get_random_list_of_templates
 
 # === INIT PYGAME ===
 pg.init()
@@ -59,18 +60,7 @@ def main():
     clock = pg.time.Clock()  # Permet de limiter le framerate
    
     # Listes des templates
-    templates_list = [
-                  [[2,0,2],[2,0,2],[2,0,2]],
-                  [[0,2,2],[2,0,2],[2,2,0]],
-                  [[2,2,2],[2,0,2],[2,2,2]],
-                  [[0,"3side090",0],["2sideL090","2sideL270",0],["2sideL180","2sideP000","3side000"]],
-                  [[2,2,2,2],[2,0,0,2],[2,0,0,2],[2,2,2,2]],
-                  [[0,2,2],[2,0,2],[2,2,0]],
-                  [[2,2,2],[2,"0side000",2],[2,2,2]],
-                  [[2,2,2],[0,0,0],[2,2,2]],
-                  [[2,2,2,2],[2,0,0,2],[2,0,0,2],[2,2,2,2]],
-                  [[2,2,2,2],[2,0,0,2],[2,0,0,2],[2,2,2,2]]
-                  ]
+    templates_list = get_random_list_of_templates(3)
     
     # === GENERE LA MAP ===
     map = map_generator(templates_list) # Map principale

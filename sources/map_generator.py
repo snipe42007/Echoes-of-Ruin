@@ -128,8 +128,8 @@ def add_templates_to_map(map:list, templates_list:list):
     for template in templates_list:  # Place chaque template selon des coordonees random
 
         while not(is_template_placed) and iteration <= 15 : # 15 est totalement arbitraire
-            x = rdm.randint(0, len(map) - len(template) - 3)       # Change les coordonees
-            y = rdm.randint(0, len(map[0]) - len(template[0]) - 3)         
+            x = rdm.randint(0, len(map[0]) - len(template[0]) - 3)       # Change les coordonees
+            y = rdm.randint(0, len(map) - len(template) - 3)         
             is_template_placed = verify_template_placement(map, template, x, y) # Appele la fonction recursive 
             iteration += 1
 
