@@ -9,7 +9,7 @@ import pygame as pg
 import random as rdm
 import pandas as pd
 
-from block import Block
+from tile import Block
 
 # ============================
 # === DEFINITION DES CLASS ===

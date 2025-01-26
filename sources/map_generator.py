@@ -18,7 +18,7 @@ def map_generator(templates_list:list) -> list:
     return map
 
 
-def add_entities_to_groups(screen, map:list, tilegroup:pg.sprite.Group):
+def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
     """Ajoute des entitees dans les groupes en fonction des donnees de la map"""
     map_with_object =[]
 
@@ -41,15 +41,15 @@ def add_entities_to_groups(screen, map:list, tilegroup:pg.sprite.Group):
         new_row_for_map_object = []
         for x in range(len(map[0])) :
             elmt = map[y][x]
-            var = Block(screen, x*32, y*32, 32, 32, TILE_ALERT_DEBUG)# <- Block qui indique une erreur
+            var = Block(x*32, y*32, 32, 32, TILE_ALERT_DEBUG)# <- Block qui indique une erreur
             # Si l'elmt est un entier ET que son code et correct, on l'ajoute au group
             if type(elmt) is int :  # <- Check si elmt est un entier
                 if elmt == 2:       # <- Check si le 2 correspond a son code 
                     # On ajoute le block au group
-                    var = Block(screen, x*32, y*32, 32, 32, RED_FLOOR_IMG)
+                    var = Block(x*32, y*32, 32, 32, RED_FLOOR_IMG)
 
                 elif elmt == 0:
-                    var = Ground(screen, x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG,0)
+                    var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG,0)
 
             
             # Si l'elmt est une str ET que son code et correct, on l'ajoute au group
@@ -62,26 +62,26 @@ def add_entities_to_groups(screen, map:list, tilegroup:pg.sprite.Group):
             
             elif type(elmt) is str :   # <- Verifie que c'est une str
                 if elmt[:-3] == "0side":   # <- Verifie le code
-                    var = Wall(screen, x*32, y*32, 32, 32, 
+                    var = Wall(x*32, y*32, 32, 32, 
                                          TILE_0_SIDE_DEBUG, int(elmt[-3:]))
                     
                 elif elmt[:-3] == "1side":
-                    var = Wall(screen, x*32, y*32, 32, 32, 
+                    var = Wall(x*32, y*32, 32, 32, 
                                          TILE_1_SIDE_DEBUG, int(elmt[-3:]),N=True)
                     
                 elif elmt[:-3] == "2sideP":
-                    var = Wall(screen, x*32, y*32, 32, 32, 
+                    var = Wall(x*32, y*32, 32, 32, 
                                          TILE_2_SIDE_PARAL_DEBUG, int(elmt[-3:]),N=True, E=False, S=True)
 
                 elif elmt[:-3] == "2sideL":
-                    var = Wall(screen, x*32, y*32, 32, 32, 
+                    var = Wall(x*32, y*32, 32, 32, 
                                          TILE_2_SIDE_L_DEBUG, int(elmt[-3:]),N=True, E=True)
 
                 elif elmt[:-3] == "3side":
-                    var = Wall(screen, x*32, y*32, 32, 32, 
+                    var = Wall( x*32, y*32, 32, 32, 
                                          TILE_3_SIDE_DEBUG, int(elmt[-3:]),N=True, E=True, S=True)
                 elif elmt[:-3] == "4side":
-                    var = Wall(screen, x*32, y*32, 32, 32, 
+                    var = Wall( x*32, y*32, 32, 32, 
                                          TILE_4_SIDE_DEBUG, int(elmt[-3:]),N=True, E=True, S=True, O=True)
                     
             tilegroup.add(var) 
@@ -127,7 +127,7 @@ def add_templates_to_map(map:list, templates_list:list):
 
     for template in templates_list:  # Place chaque template selon des coordonees random
 
-        while not(is_template_placed) and iteration <= 15 : # 15 est totalement arbitraire
+        while not(is_template_placed) and iteration <= 50 : # 15 est totalement arbitraire
             x = rdm.randint(0, len(map[0]) - len(template[0]) - 3)       # Change les coordonees
             y = rdm.randint(0, len(map) - len(template) - 3)         
             is_template_placed = verify_template_placement(map, template, x, y) # Appele la fonction recursive 

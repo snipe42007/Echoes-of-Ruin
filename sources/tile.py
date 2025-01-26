@@ -25,11 +25,11 @@ import random as rd
 
 class Block(pg.sprite.Sprite):
     """ Reprensente un objet plein qui ne peut etre traverse"""
+
     # --- Init fonction ---
-    def __init__(self, screen, x:int, y:int, 
+    def __init__(self, x:int, y:int, 
                  width:int, height:int, image, angle:int=0):
         super().__init__()
-        self.screen = screen
         self.image = pg.transform.rotate(image,angle)
         self.rect = pg.Rect(x, y, width, height)
         self.pos = (x, y)
@@ -52,10 +52,10 @@ class Block(pg.sprite.Sprite):
 class Ground(pg.sprite.Sprite):
     """ Reprensente un sol vide qui peut etre traverse"""
     # --- Init fonction ---
-    def __init__(self, screen, x:int, y:int, width:int, height:int,
+    def __init__(self, x:int, y:int, width:int, height:int,
                   image:pg.image, is_random_rotate_enable:bool=True):
         super().__init__()
-        self.screen = screen
+
         self.image = image
         if is_random_rotate_enable:
             self.image = self.random_rotate(image)
@@ -86,11 +86,10 @@ class Ground(pg.sprite.Sprite):
 class Wall(pg.sprite.Sprite):
     """ Represente une image de 32x32 representant un morceau du labyrinthe.
         Une cellule possede des murs compris entre 1 et 3 inclus"""
-    def __init__(self, screen, x:int, y:int, width:int, height:int, img, angle:int,
+    def __init__(self, x:int, y:int, width:int, height:int, img, angle:int,
                  N:bool=False,  E:bool=False, S:bool=False,O:bool=False):
         
         super().__init__()
-        self.screen = screen
         self.image = pg.transform.rotate(img,angle)
         self.rect = pg.Rect(x, y, width, height)
         self.pos = (x, y)
