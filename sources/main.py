@@ -5,6 +5,7 @@
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
 import pygame as pg
+import random as rdm
 
 # Importation des fichiers secondaires
 from map_generator import map_generator, add_entities_to_groups
@@ -71,7 +72,7 @@ def main():
     Player.FPS = FPS
     Player.MAP = map
     spawn_pos = (rdm.choices(templates_list))[0].origin
-    player = Player(map, PLAYER_IMG, (spawn_pos[0]*32, spawn_pos[1]*32), (32, 32))
+    player = Player(PLAYER_IMG, (spawn_pos[0]*32, spawn_pos[1]*32), (32, 32))
     playergroup.add(player)
 
     # === GENERE DES GOBLIN ===
