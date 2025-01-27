@@ -70,7 +70,8 @@ def main():
     # === GENERE LE PLAYER ===
     Player.FPS = FPS
     Player.MAP = map
-    player = Player( PLAYER_IMG,(0, 0),(32, 32))
+    spawn_pos = (rdm.choices(templates_list))[0].origin
+    player = Player(map, PLAYER_IMG, (spawn_pos[0]*32, spawn_pos[1]*32), (32, 32))
     playergroup.add(player)
 
     # === GENERE DES GOBLIN ===
