@@ -61,7 +61,10 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
             # Par convention, le premier mur est toujours en haut et les autres suivent dans le sens horaire
             
             elif type(elmt) is str :   # <- Verifie que c'est une str
-                if elmt[:-3] == "0side":   # <- Verifie le code
+                if elmt == "0":
+                    var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG,0) # Un peu shlag !!!!!!!
+                    
+                elif elmt[:-3] == "0side":   # <- Verifie le code
                     var = Wall(x*32, y*32, 32, 32, 
                                          TILE_0_SIDE_DEBUG, int(elmt[-3:]))
                     
