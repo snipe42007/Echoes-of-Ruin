@@ -15,13 +15,15 @@ class Player(pg.sprite.Sprite):
     # Permet de partager des variables entre TOUTES les instances de la class
     # Pour cela il faut faire <NomClass>.<variable> et non self.<variable>
     FPS = 60
-    MAP = None
+    MAP = []
+    zoom = 1
 
     def __init__(self, image, pos:tuple, size:tuple):
         super().__init__()
         # === Init ===
+        self.base_image = image
         self.image = image
-        self.rect = pg.rect.Rect(pos[0], pos[1], size[0], size[1])
+        self.rect = pg.rect.Rect(pos, size)
         self.current_cell_pos = (pos[0]//32, pos[1]//32)
         self.previous_cell_pos = self.current_cell_pos
         
@@ -42,17 +44,23 @@ class Player(pg.sprite.Sprite):
         # --- Health ---
         self.health = 20   # La vie du mob
         # --- Movement speed ---
-        self.movement_speed = 1     # Le nombre de tours utilises pour faire un deplacement
+        self.movement_speed = 100     # Le nombre de point d'action utilises pour faire un deplacement
         # --- Attack ---
         self.attack = 5    # L'ataque du mob
         self.attack_range = 2
-        self.attack_speed = 0.5       # Le nombre de tours utilises pour faire une ataque
+        self.attack_speed = 50       # Le nombre de point d'action utilises pour faire une ataque
         self.is_attacking = False
     
     
-    # =================
-    # === FONCTIONS ===
-    # =================
+    # ================
+    # === METHODES ===
+    # ================
+
+    # === ZOOM ===
+
+    def zoom_img(self):
+        """Permet de changer la taille des images lors d'un zoom"""
+        self.image = pg.transform.scale(self.base_image, (32*Player.zoom, 32*Player.zoom))
 
     # === PATHFINDER ET DEPLACEMENT ===
 
@@ -106,7 +114,7 @@ class Player(pg.sprite.Sprite):
         Retourne None si n'est pas a portee
         """
         if (
-            abs(self.current_cell_pos[0] - mob_pos[0]) <= self.attack_range and
+            abs(self.current_cell_pos[0] - mob_pos[0]) +
             abs(self.current_cell_pos[1] - mob_pos[1]) <= self.attack_range
             ):
             self.is_attacking = True
@@ -115,9 +123,13 @@ class Player(pg.sprite.Sprite):
         return None
     
     def take_damage(self, raw_damage):
-        """Aplique les degats brute"""
-        self.health -= raw_damage
+        """Aplique les degats brute.
+        
+        Retourne les degats reelement infliges"""
+        damage = -(raw_damage)
+        self.health += damage
         self.is_moving = False
+        return damage
     
 
 
@@ -126,7 +138,7 @@ class Player(pg.sprite.Sprite):
     def update(self, deltatime, camera_gap, mob_coordinates):
         """Update la position du joueur"""
 
-        turn = 0 # Indique le nombre de tours qu'auront les mobs
+        action_points = 0 # Indique le nombre de tours qu'auront les mobs
 
         #  SI LE JOUEUR MEURT 
         if self.health <= 0:
@@ -139,12 +151,10 @@ class Player(pg.sprite.Sprite):
             if self.is_moving: # Si le joueur se deplace
 
                 if self.find_path(mob_coordinates):  # S'il existe un chemin
-                    self.previous_cell_pos = self.current_cell_pos
                     self.current_cell_pos = self.path.pop(0)
                     self.is_on_cell = False
-                    self.dx, self.dy = 0, 0
                     self.counter.start()
-                    turn += self.movement_speed
+                    action_points += self.movement_speed
 
                 else : # S'il n'y a pas de chemin
                     self.is_moving = False
@@ -152,7 +162,7 @@ class Player(pg.sprite.Sprite):
                 # SI LE JOUEUR ATAQUE 
             if self.is_attacking :
                 self.is_attacking = False
-                turn += self.attack_speed
+                action_points += self.attack_speed
 
         # SI LE JOUEUR EST ENTRE 2 CELULES
         else : 
@@ -172,15 +182,15 @@ class Player(pg.sprite.Sprite):
 
             else: # Lorsqu'il arrive sur une cellule
                 self.is_on_cell = True
-                self.dx = 32 * (self.current_cell_pos[0] - self.previous_cell_pos[0])
-                self.dy = 32 * (self.current_cell_pos[1] - self.previous_cell_pos[1])
+                self.dx, self.dy = 0, 0
+                self.previous_cell_pos = self.current_cell_pos
 
         # Update la position (px) du joueur
         self.rect.topleft = (
-                        self.previous_cell_pos[0]*32 + camera_gap[0] + self.dx,
-                        self.previous_cell_pos[1]*32 + camera_gap[1] + self.dy
+                        (self.previous_cell_pos[0]*32 + self.dx + camera_gap[0])*Player.zoom,
+                        (self.previous_cell_pos[1]*32 + self.dy + camera_gap[1])*Player.zoom
                         )
 
         # Retourne le nombre de tours que doivent executer les mobs
-        return turn
+        return action_points
         

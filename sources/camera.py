@@ -8,20 +8,29 @@ import pygame as pg
 
 
 class Camera():
-    def __init__(self, center_of_camera:tuple):
-        self.center_of_camera = center_of_camera
+
+    def __init__(self):
         self.is_camera_free = True
         self.camera_gap = (0, 0)
-
+        self.screen_width = None
+        self.screen_height = None
+        self.previous_zoom = 1
+        self.current_zoom = 1
 
     def toggle_free_camera(self):
         """Permet de se balader en camera libre"""
         self.is_camera_free = True
 
 
-    def toggle_camera_on_player(self):
+    def toggle_camera_on_player(self, screen, player_pos):
         """Centre la camera sur le joueur"""
+        self.camera_gap = (
+            player_pos[0]//self.previous_zoom,
+            player_pos[1]//self.previous_zoom
+            )
         self.is_camera_free = False
+        #self.update(screen,None,None,player_pos)
+        self.previous_zoom = self.current_zoom
 
 
     def get_is_camera_free(self):
@@ -31,10 +40,12 @@ class Camera():
 
     def update(
             self, screen:pg.Surface, key_pressed, deltatime,
-            center_of_camera:tuple=(0, 0)
+            player_pos:tuple=(0, 0)
             ):
         """Retourne le tuple camera_gap utilisé dans le positionement des elmts"""
-        
+
+        self.screen_width, self.screen_height = screen.get_width(), screen.get_height()
+
         if self.is_camera_free :
             # Permet de se deplacer en camera libre sur la map 
             # Ce n est qu une illusion car on decale en realite tous les elmt vers la direction inverse
@@ -50,14 +61,13 @@ class Camera():
                 camera_movement[0] -= camera_speed
             self.camera_gap = (round(self.camera_gap[0] + camera_movement[0]), 
                         round(self.camera_gap[1] + camera_movement[1]))
-            return self.camera_gap
+            return (self.camera_gap[0], self.camera_gap[1])
         
         else:
             # Camera centree sur le joueur
-            self.center_of_camera = center_of_camera
-            WIDTH, HEIGHT = screen.get_width(), screen.get_height()
             self.camera_gap = (
-                self.camera_gap[0] - self.center_of_camera[0] + WIDTH//2,
-                self.camera_gap[1] -self.center_of_camera[1] + HEIGHT//2
+                self.camera_gap[0] - player_pos[0]//self.current_zoom+(self.screen_width//2)//self.current_zoom,
+                self.camera_gap[1] - player_pos[1]//self.current_zoom+(self.screen_height//2)//self.current_zoom
             )
+            
             return self.camera_gap

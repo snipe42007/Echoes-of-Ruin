@@ -49,7 +49,7 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
                     var = Block(x*32, y*32, 32, 32, RED_FLOOR_IMG)
 
                 elif elmt == 0:
-                    var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG,0)
+                    var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG)
 
             
             # Si l'elmt est une str ET que son code et correct, on l'ajoute au group
@@ -61,10 +61,7 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
             # Par convention, le premier mur est toujours en haut et les autres suivent dans le sens horaire
             
             elif type(elmt) is str :   # <- Verifie que c'est une str
-                if elmt == "0":
-                    var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG,0) # Un peu shlag !!!!!!!
-                    
-                elif elmt[:-3] == "0side":   # <- Verifie le code
+                if elmt[:-3] == "0side":   # <- Verifie le code
                     var = Wall(x*32, y*32, 32, 32, 
                                          TILE_0_SIDE_DEBUG, int(elmt[-3:]))
                     
@@ -125,17 +122,16 @@ def add_templates_to_map(map:list, templates_list:list):
     """Place les templates sur la map aléatoirement"""
 
     x, y = 0, 0 # x : colonne, y : ligne
-    is_template_placed = False # Verifie que le template est place
+    is_template_placed = False # Verifie que le template est placee
     iteration = 0  # Compte le nombre d'iteration dans la boucle while
 
     for template in templates_list:  # Place chaque template selon des coordonees random
 
-        while not(is_template_placed) and iteration <= 15 : # 15 est totalement arbitraire
-            x = rdm.randint(0, len(map[0]) - template.size[1] - 3)       # Change les coordonees
-            y = rdm.randint(0, len(map) - template.size[0] - 3)         
-            is_template_placed = verify_template_placement(map, template.content, x, y) # Appele la fonction recursive 
+        while not(is_template_placed) and iteration <= 50 : # 50 est totalement arbitraire
+            x = rdm.randint(0, len(map[0]) - len(template[0]) - 3)       # Change les coordonees
+            y = rdm.randint(0, len(map) - len(template) - 3)         
+            is_template_placed = verify_template_placement(map, template, x, y) # Appele la fonction recursive 
             iteration += 1
-            template.origin = (x, y) # set l'origine du template
 
         # Reset tout en vue d'un nouveau passage dans la boucle for
         is_template_placed = False
@@ -150,8 +146,8 @@ def empty_map_size_finder(template_list) -> tuple:
         height, width = 10, 10   # Un peut de marge ne fait pas de mal ;-)
     
     for template in template_list:  # Aggrandit la map en fonction de la taille des templates
-        height += template.size[0]
-        width += template.size[1]
+        height += len(template)
+        width += len(template[0])
     return height, width
 
 

@@ -9,7 +9,7 @@ import pygame as pg
 import random as rdm
 import pandas as pd
 
-#from tile import Block
+from tile import Block
 
 # ============================
 # === DEFINITION DES CLASS ===
@@ -120,76 +120,18 @@ class Block(pg.sprite.Sprite):
 
 class Template(pg.sprite.Sprite):
     """ Représente les templates placés sur la map """
-    def __init__(self, content : list):
+    def __init__(self, x_start : int, y_start : int, size : tuple, content : list):
         super().__init__()
-        self.origin = None # x, y; coordonnée 0, 0 du template absolue dans la map
-        self.size = self.__size_get(content) # Contient la hauteur et la largeur
-        self.border = self.__get_border(content) # Liste des coordonnés des bordures 
+        self.x_origin = x_start
+        self.y_origin = y_start
+        self.size = size # Contient la largeur et la hauteur
         self.content = content
     
-    def __size_get(self, tab):
-        """ Renvoie un tuple de la largeur et de la hauteur du template
-
-        Args:
-            tab (list): template
-
-        Returns:
-            tuple: hauteur et largeur du template
-        """
-        return len(tab), self.__max_lenght_get(tab)
-
-    def __max_lenght_get(self, tab):
-        """ Récupère la largeur maximal d'un template, au cas ou ce dernier soit de forme non carré 
-            et donc prévoir suffisament d'espace pour son placement
-
-        Args:
-            tab (list): template
-
-        Returns:
-            int: largeur maximal du template
-        """
-        max_row_lenght = len(tab[0])
-        for row in tab:
-            for elt in row:
-                current_row_lenght = 0
-                if elt != "0":
-                    current_row_lenght += 1
-            if current_row_lenght > max_row_lenght:
-                max_row_lenght = current_row_lenght
-        return max_row_lenght
-    
-    def __get_border(self, content):
-        """ Renvoie la liste des coordonnées relatives des blocs du template qui sont des bords
-
-        Args:
-            content (list): template
-
-        Returns:
-            list: liste de tuples des coordonnées des blocs du template qui sont des bords
-        """
-        list_border = []
-        for row in range(self.size[0]):
-            for column in range(self.size[1]):
-                if (content[row][column] != '0' and # Si l'élément n'est pas 0
-                        # Si l'on se trouve à la première ou dernière colonne
-                        (column == 0 or column == self.size[1]-1 or 
-                            # Si l'on se trouve à la première ou dernière ligne
-                            row == 0 or row == self.size[0]-1)): 
-                    list_border.append((column, row)) # Ajoute les coordonnées
-                
-                elif (content[row][column] != '0' and # Si l'élément n'est pas 0
-                        # Si l'élément au dessus ou au dessus est 0
-                        (content[row-1][column] == '0' or content[row+1][column] == '0' or 
-                            # Si l'élément à droite ou à gauche est 0
-                            content[row][column-1] == '0' or content[row][column+1] == '0')): 
-                    list_border.append((column, row)) # Ajoute les coordonnées
-        return list_border
-
     def __str__(self):
-        return str(self.content)
+        return 'Template'
 
     def __repr__(self):
-        return 'Template'
+        return self.content
 
 
 # ================================
@@ -199,7 +141,7 @@ class Template(pg.sprite.Sprite):
 
 def template_getter_from_csv(link:str):
     """Fonction récupérant un template dans le fichier .csv passer en paramètre, et en retourne sa version sous
-        forme d'un tableau
+        forme d'un tableau Numpy
 
     Args:
         link (str): lien vers le fichier .csv
@@ -207,16 +149,17 @@ def template_getter_from_csv(link:str):
     Returns:
         list : template sous forme de tableau python
     """
-    return ((pd.read_csv(link)).values).tolist()
+    data = (pd.read_csv(link)).values
+    return data.tolist()
 
 def get_random_list_of_templates(number_of_templates:int):
-    # liste des noms des fichiers contenant les templates
-    templates_link_list = (pd.read_csv("data/debug_templates/templates_files_name.csv")).values
-    n = len(templates_link_list) # nombre de templates disponible
+    
+    templates_link_list = (pd.read_csv("data/debug_templates/templates_files_name.csv")).values # liste des noms des fichiers contenant les templates
+    n = len(templates_link_list)
     templates_list = []
     for i in range(number_of_templates): # rempli avec le nombre de templates voulu aléatoirement
-        templates_list.append(Template(template_getter_from_csv((templates_link_list[rdm.randint(0, n-1)])[0])))
+        templates_list.append(template_getter_from_csv((templates_link_list[rdm.randint(0, n-1)])[0]))
     return templates_list
 
 #print(len(template_getter_from_csv("data/debug_templates/empty_room-10x10.csv")[0]))
-#print(get_random_list_of_templates(3)[0])
+#print(get_random_list_of_templates(1))
