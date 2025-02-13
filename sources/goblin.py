@@ -72,7 +72,6 @@ class Goblin(pg.sprite.Sprite):
     def find_path(self, end_pos, mob_coordinates=[]) -> bool :
         """Trouve le chemin le plus court entre la position du goblin et la cible"""
         var = aStar(Goblin.MAP, self.current_cell_pos, end_pos, mob_coordinates)
-        print("test")
         if var is not None : # Si le chemin existe
             self.path = var[1:-1]
             return len(self.path) > 0

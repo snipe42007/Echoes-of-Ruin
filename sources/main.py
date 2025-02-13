@@ -14,6 +14,7 @@ from text_handler import TextHandler
 from camera import Camera
 from player import Player
 from goblin import Goblin
+from cursor import CellSelector
 from tile import *
 
 # === INIT PYGAME ===
@@ -99,6 +100,10 @@ def main():
     is_changing_camera_mode = False
     camera = Camera()
     camera_gap = (0,0) # Correspond au decalage total cause par la camera (en px)
+
+    # === GENERE LE CURSEUR ===
+    cursor = CellSelector(BLUE_CELL_SELECTOR, RED_CELL_SELECTOR, (0, 0))
+    cursor.set_alpha(100)
     
     # Recupere une liste des positions des entites
     mob_cell_pos = []
@@ -136,7 +141,7 @@ def main():
         # Recupere la position relative a camera_gap (utile pour le pathfinder)
         relative_mouse_pos = (mouse_pos_x- (camera_gap[0])*zoom , mouse_pos_y - (camera_gap[1])*zoom)
         if relative_mouse_pos[0] >= 0 and relative_mouse_pos[1] >= 0: 
-            mouse_cell_x, mouse_cell_y = relative_mouse_pos[0]//(32*zoom), relative_mouse_pos[1]//(32*zoom)
+            mouse_cell = relative_mouse_pos[0]//(32*zoom), relative_mouse_pos[1]//(32*zoom)
 
 
         # ==============
@@ -151,12 +156,12 @@ def main():
             if event.type == pg.MOUSEBUTTONDOWN :
 
                 if event.button == 3 : # Clic droit
-                        player.set_end_pos((mouse_cell_x, mouse_cell_y))
+                        player.set_end_pos(mouse_cell)
                         player.set_is_moving(True)
 
                 if event.button == 1 : # Clic Gauche
-                    if (mouse_cell_x, mouse_cell_y) in mob_cell_pos :
-                        player_raw_damage = player.attack_a_mob((mouse_cell_x, mouse_cell_y))
+                    if mouse_cell in mob_cell_pos :
+                        player_raw_damage = player.attack_a_mob(mouse_cell)
 
             # === CLAVIER ===
             if event.type == pg.KEYDOWN:
@@ -187,6 +192,7 @@ def main():
                         Wall.zoom = zoom
                         TextHandler.zoom = zoom
                         camera.current_zoom = zoom
+                        cursor.set_zoom(zoom)
                 # Zoom out
                 if event.key == pg.K_DOWN :
                     if zoom > 1 :
@@ -199,6 +205,7 @@ def main():
                         Wall.zoom = zoom
                         TextHandler.zoom = zoom
                         camera.current_zoom = zoom
+                        cursor.set_zoom(zoom)
 
 
         # ==========================
@@ -231,7 +238,7 @@ def main():
         # Update chaque goblin du group
         for goblin in goblingroup:
             # Si le goblin a pris des degats
-            if player_raw_damage is not None and goblin.get_current_cell() == (mouse_cell_x, mouse_cell_y) :
+            if player_raw_damage is not None and goblin.get_current_cell() == mouse_cell :
                 textgroup.add(
                     TextHandler(
                         "arial", str(goblin.take_damage(player_raw_damage)),
@@ -263,7 +270,6 @@ def main():
                     )
 
         # === TEXT HANDLER ===
-        
         for text in textgroup:
             # S'il y a un zoom
             if is_changing_zoom:
@@ -271,19 +277,23 @@ def main():
             text.update(deltatime,camera_gap)
 
 
+        # === CURSOR ===
+        cursor.update(camera_gap, mouse_cell, mob_cell_pos)
+        
+
         # ========================
         # === DRAW LES SPRITES ===
         # ========================
 
         # Permet de skip la frame que la camera a besoins pour se màj
-        # J'ai rien trouve d'autre pour l'instant
+        # J'ai rien trouve d'autre pour l'instant, dsl
         if not is_changing_zoom and not is_changing_camera_mode:
             draw_bg()
             tilegroup.draw(screen)
             playergroup.draw(screen)
             goblingroup.draw(screen)
-            
             textgroup.draw(screen)
+            cursor.draw(screen)
             
 
             # !!! ================ !!!
@@ -294,12 +304,6 @@ def main():
                 for coor in mob_cell_pos:
                     coor = ((coor[0]*32 + 16 + camera_gap[0])*zoom, (coor[1]*32 + 16 + camera_gap[1])*zoom)
                     pg.draw.circle(screen,"black",coor,5,5)
-
-            coor = ((mouse_cell_x*32 + camera_gap[0])*zoom, (mouse_cell_y*32 + camera_gap[1])*zoom)
-            BLUE_CELL_SELECTOR.set_alpha(100)
-            screen.blit(BLUE_CELL_SELECTOR,(coor[0],coor[1]))
-        
-        
 
         pg.display.update()  # Permet d'afficher les changements faits dans la boucle
     pg.quit()   # Ferme la fenetre si la boucle while s'arrete 
