@@ -3,6 +3,7 @@
 # ======================
 
 import pygame as pg
+import random as rd
 
 from pathfinder import aStar
 from counter import Counter
@@ -40,17 +41,24 @@ class Goblin(pg.sprite.Sprite):
         self.action_points = 0       # Indique le nbr de point d'action du mob
 
         # === STATS ===
+        # Correspond aux stats apres que les items les changent
         # --- Health ---
-        self.health = 15   # La vie du mob
+        self.health = 100   # La vie du mob
         self.is_alive = True # S'il est en vie
+        # --- Defense ---
+        self.defense = 0
         # --- Movement speed ---
         self.movement_speed = 100     # Le nombre de point d'action utilises pour faire un deplacement
         # --- Attack ---
-        self.attack = 5    # L'ataque du mob
+        self.attack = 25    # L'ataque du mob
         self.attack_range = 1  # Portee de l'ataque ( en celules )
         self.attack_speed = 100  # Le nombre de point d'action utilises pour faire une ataque
-
-
+        self.penetration = 50
+        # --- Dodge/Block ---
+        self.dodge_chance = 0
+        self.block_chance = 0
+        # --- Precision ---
+        self.precision = 0
     # ================
     # === METHODES ===
     # ================
@@ -108,13 +116,25 @@ class Goblin(pg.sprite.Sprite):
     def get_is_alive(self):
         return self.is_alive
     
-    def take_damage(self, raw_damage):
+    def take_damage(self, attack_data):
         """Aplique les degats brute.
         
         Retourne les degats reelement infliges"""
-        damage = -(raw_damage)
-        self.health += damage
-        return damage
+        raw_damage = attack_data[0]
+        penetration = attack_data[1]
+        precision = attack_data[2]
+        # Dodge
+        rd_int = rd.randint(0, 99)
+        if not rd_int < self.dodge_chance - precision:
+            # Block
+            rd_int = rd.randint(0, 99)
+            if not rd_int < self.block_chance :
+                # Applique les degats
+                damage = -round(raw_damage - raw_damage*max((self.defense - penetration), 0)*0.01)
+                self.health += damage
+                return damage
+            return "Blocked"
+        return "Dodged"
 
 
     # === UPDATE ===
@@ -129,28 +149,30 @@ class Goblin(pg.sprite.Sprite):
         # SI LE MOB MEURT
         if self.health <= 0:
             self.is_alive = False
-            return self.previous_cell_pos, self.kill()
+            return self.previous_cell_pos, (self.kill(), self.penetration, self.precision)
         
         if self.is_on_cell : # S'il est sur une celule
             # Si le mob peut ataquer
             if (abs(player_current_cell[0] - self.current_cell_pos[0]) <= self.attack_range and
-                abs(player_current_cell[1] - self.current_cell_pos[1]) <= self.attack_range and
-                self.action_points >= self.attack_speed
+                abs(player_current_cell[1] - self.current_cell_pos[1]) <= self.attack_range
                 ): # Si le joueur est a portee
-                damage_to_player = self.attack
-                self.action_points -= self.attack_speed
+                if self.action_points >= self.attack_speed : # Si le mob a assez de point d'action
+                    damage_to_player = self.attack
+                    self.action_points -= self.attack_speed
 
-            # S'il peut bouger
-            elif (self.find_path(player_current_cell, mob_coordinates) and
-                  self.action_points >= self.movement_speed):  # S'il existe un chemin
-                self.current_cell_pos = self.path.pop(0)
-                value_to_return = self.previous_cell_pos
-                self.is_on_cell = False
-                self.counter.start()
-                self.action_points -= self.movement_speed
+            # Si le mob n'est pas a portee d'attaque
+            else :# S'il peut bouger
+                is_a_valid_path = self.find_path(player_current_cell, mob_coordinates)
+                if ( is_a_valid_path and
+                    self.action_points >= self.movement_speed):  # S'il existe un chemin
+                    self.current_cell_pos = self.path.pop(0)
+                    value_to_return = self.previous_cell_pos
+                    self.is_on_cell = False
+                    self.counter.start()
+                    self.action_points -= self.movement_speed
 
-            else : # S'il ne peut rien faire
-                self.action_points = 0
+                elif not is_a_valid_path : # S'il n'y a pas de chemin
+                    self.action_points = 0
                         
         else : # S'il n'est pas sur une celule
             if not self.counter.update(deltatime): # S'il est en train de bouger entre 2 celules
@@ -176,4 +198,4 @@ class Goblin(pg.sprite.Sprite):
                         (self.previous_cell_pos[1]*32 + self.dy + camera_gap[1])*Goblin.zoom
                         )
         # Retourne la valeur de la celule precedente pour qu'elle soit suprimee de mob_coordinates
-        return value_to_return, damage_to_player
+        return value_to_return, (damage_to_player, self.penetration, self.precision)

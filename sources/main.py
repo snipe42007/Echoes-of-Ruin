@@ -128,7 +128,7 @@ def main():
         deltatime = clock.tick(FPS) * 0.001  # Garantit un deplacement en pixel/sec constant
         
         # --- Interaction entre entites ---
-        player_raw_damage = None
+        player_attack_data = None
 
 
         # ==============
@@ -161,7 +161,7 @@ def main():
 
                 if event.button == 1 : # Clic Gauche
                     if mouse_cell in mob_cell_pos :
-                        player_raw_damage = player.attack_a_mob(mouse_cell)
+                        player_attack_data= player.attack_a_mob(mouse_cell)
 
             # === CLAVIER ===
             if event.type == pg.KEYDOWN:
@@ -238,11 +238,11 @@ def main():
         # Update chaque goblin du group
         for goblin in goblingroup:
             # Si le goblin a pris des degats
-            if player_raw_damage is not None and goblin.get_current_cell() == mouse_cell :
+            if player_attack_data is not None and goblin.get_current_cell() == mouse_cell :
                 textgroup.add(
                     TextHandler(
-                        "arial", str(goblin.take_damage(player_raw_damage)),
-                        "red", 10, goblin.get_current_cell(), (0,-1), 2
+                        "arial", str(goblin.take_damage(player_attack_data)),
+                        "red", (8,10), goblin.get_current_cell(), (0,-1), 2
                         )
                     )
                 
@@ -251,21 +251,22 @@ def main():
                 goblin.zoom_img()
 
             # --- Update le goblin ---
-            previous_pos, raw_damage_to_player = goblin.update(
+            previous_pos, mob_attack_data = goblin.update(
                 deltatime, camera_gap, player.get_current_cell(), action_points, mob_cell_pos
                 )
+            
             # Change les positions des goblins dans mob_coordinates
             if previous_pos is not None and previous_pos in mob_cell_pos :
                 mob_cell_pos.remove(previous_pos)
                 if goblin.get_is_alive() :
                     mob_cell_pos.append(goblin.get_current_cell())
             # Gere les attaque vers le joueur
-            if raw_damage_to_player is not None :
+            if mob_attack_data[0] is not None :
                 # Applique les degats au joueur
                 textgroup.add(
                     TextHandler(
-                        "arial", str(player.take_damage(raw_damage_to_player)),
-                        "red", 10, player.get_current_cell(), (0,-1), 2
+                        "arial", str(player.take_damage(mob_attack_data)),
+                        "red", (8,10), player.get_current_cell(), (0,-1), 2
                         )
                     )
 

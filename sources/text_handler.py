@@ -27,13 +27,14 @@ class TextHandler(pg.sprite.Sprite):
     zoom =1 # Indique le multiplicateur de taille/position
 
     def __init__(
-            self, font:str, text:str, color, size:int, pos:tuple,
+            self, font:str, text:str, color, size:tuple, pos:tuple,
             movement:tuple=(0, 0), duration:int=None, antialias:bool=False
             ):
         super().__init__()
 
         # --- Font ---
-        self.font = pg.font.SysFont(font,size)
+        self.font = pg.font.SysFont(font,size[1])
+        self.text = text
         self.size = size
 
         # --- Image ---
@@ -41,9 +42,8 @@ class TextHandler(pg.sprite.Sprite):
         self.zoom_img()
 
         # --- Rect/Position ---
-        self.rect = self.image.get_rect()
-        self.pos = (pos[0]*(32) + 16, pos[1]*32)
-        self.rect.topleft = pos
+        self.px_pos = (pos[0]*(32) + 16 - len(text)*size[0]//2, pos[1]*32)
+        self.rect = pg.rect.Rect(self.px_pos, (len(text)*size[0],size[1]))
         self.movement = movement
         self.dx, self.dy = 0, 0
 
@@ -62,7 +62,9 @@ class TextHandler(pg.sprite.Sprite):
     def zoom_img(self):
         """Permet de changer la taille des images lors d'un zoom"""
         self.image = pg.transform.scale(
-                self.image, (self.size*TextHandler.zoom, self.size*TextHandler.zoom)
+                self.image, 
+                (len(self.text)*self.size[0]*TextHandler.zoom, 
+                self.size[1]*TextHandler.zoom)
             )
 
     # === UPDATE ===
@@ -75,6 +77,6 @@ class TextHandler(pg.sprite.Sprite):
         self.dy += self.movement[1]
 
         self.rect.topleft = (
-            (self.pos[0] + self.dx + camera_gap[0])*TextHandler.zoom,
-            (self.pos[1] + self.dy + camera_gap[1])*TextHandler.zoom
+            (self.px_pos[0] + self.dx + camera_gap[0])*TextHandler.zoom,
+            (self.px_pos[1] + self.dy + camera_gap[1])*TextHandler.zoom
         )

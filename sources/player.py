@@ -5,6 +5,7 @@
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
 import pygame as pg
+import random as rd
 
 from pathfinder import aStar
 from counter import Counter
@@ -40,17 +41,40 @@ class Player(pg.sprite.Sprite):
         self.counter = Counter(self.base_moving_time)
         self.dx, self.dy = 0, 0 # Correspond au decalage par frame pour l'animation de deplacements
 
-        # === STATS ===
+        # === BASE STATS ===
+        # Correspond aux stats avant que les items les changent
         # --- Health ---
-        self.health = 20   # La vie du mob
+        self.base_health = 100   # La vie du mob
+        # --- Defense ---
+        self.base_defense = 0
         # --- Movement speed ---
-        self.movement_speed = 100     # Le nombre de point d'action utilises pour faire un deplacement
+        self.base_movement_speed = 100     # Le nombre de point d'action utilises pour faire un deplacement
         # --- Attack ---
-        self.attack = 5    # L'ataque du mob
-        self.attack_range = 2
-        self.attack_speed = 50       # Le nombre de point d'action utilises pour faire une ataque
-        self.is_attacking = False
-    
+        self.base_attack = 50    # L'ataque brut du mob
+        self.base_attack_range = 2
+        self.base_attack_speed = 50       # Le nombre de point d'action utilises pour faire une ataque
+        self.base_penetration = 0
+        # --- Dodge/Block ---
+        self.base_dodge_chance = 0
+        self.base_block_chance = 0
+        # --- Precision ---
+        self.base_precision = 0
+
+        # === STATS ===
+        # Correspond aux stats apres que les items les changent
+        self.dic_stats = {
+            "health":self.base_health,
+            "defense":self.base_defense,
+            "movement_speed":self.base_movement_speed,
+            "attack":self.base_attack,
+            "attack_range":self.base_attack_range,
+            "attack_speed":self.base_attack_speed,
+            "penetration":self.base_penetration,
+            "dodge_chance":self.base_dodge_chance,
+            "block_chance":self.base_block_chance,
+            "precision":self.base_precision
+        }
+
     
     # ================
     # === METHODES ===
@@ -90,6 +114,9 @@ class Player(pg.sprite.Sprite):
         """Indique si le joueur bouge vers une autre celule"""
         return self.is_moving
 
+    def get_stat(self, stat):
+        return self.dic_stats[stat]
+
     # --- Setters ---
     def set_is_moving(self, booleen:bool):
         """Modifie la valeur du deplacement du joueur"""
@@ -98,6 +125,9 @@ class Player(pg.sprite.Sprite):
     def set_end_pos(self, tuple:tuple):
         """Modifie la valeur de end_pos"""
         self.end_pos = tuple
+
+    def set_stat(self, stat_name:str, stat_value:int):
+        self.dic_stats[stat_name] = stat_value
 
 
     # === INTERACTION ENTRE ENTITES ===
@@ -119,18 +149,30 @@ class Player(pg.sprite.Sprite):
             ):
             self.is_attacking = True
             self.is_moving = False
-            return self.attack
+            return (self.attack, self.penetration, self.precision)
         return None
     
-    def take_damage(self, raw_damage):
+    def take_damage(self, attack_data):
         """Aplique les degats brute.
         
         Retourne les degats reelement infliges"""
-        damage = -(raw_damage)
-        self.health += damage
+        raw_damage = attack_data[0]
+        penetration = attack_data[1]
+        precision = attack_data[2]
+        # Arrete le joueur
         self.is_moving = False
-        return damage
-    
+        # Dodge
+        rd_int = rd.randint(0, 99)
+        if not rd_int < self.dodge_chance - precision:
+            # Block
+            rd_int = rd.randint(0, 99)
+            if not rd_int < self.block_chance :
+                # Applique les degats
+                damage = -round(raw_damage - raw_damage*max((self.defense - penetration), 0)*0.01)
+                self.health += damage
+                return damage
+            return "Blocked"
+        return "Dodged"
 
 
     # === UPDATE ===
