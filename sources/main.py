@@ -62,11 +62,10 @@ def main():
     clock = pg.time.Clock()  # Permet de limiter le framerate
    
     # Listes des templates
-    templates_list = get_random_list_of_templates(5)
+    templates_list = get_random_list_of_templates(2)
 
     # === GENERE LA MAP ET LES COULOIRS ===
-    map = map_generator(templates_list) # Map principale
-    map = add_entities_to_groups(map, tilegroup)
+    map = map_generator(templates_list, tilegroup) # Map principale
 
     # === GENERE LE PLAYER ===
     Player.FPS = FPS

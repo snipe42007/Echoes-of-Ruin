@@ -216,8 +216,3 @@ def get_random_list_of_templates(number_of_templates:int):
     for i in range(number_of_templates): # rempli avec le nombre de templates voulu aléatoirement
         templates_list.append(Template(template_getter_from_csv((templates_link_list[rdm.randint(0, n-1)])[0])))
     return templates_list
-
-#data = Template(template_getter_from_csv("data/debug_templates/empty_L_room.csv"))
-#print(data.border, len(data.border))
-
-#print(get_random_list_of_templates(3)[0])

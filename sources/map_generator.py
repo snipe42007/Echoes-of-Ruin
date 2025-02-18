@@ -17,11 +17,20 @@ from corridor import *
 # ================================
 
 # Génération de toute la map
-def map_generator(templates_list:list) -> list:
+def map_generator(templates_list:list, tilegroup:pg.sprite.Group) -> list:
     """ Genere une carte avec les templates en fonction du nombre et de la taille des templates"""
     map = empty_map_generator(templates_list) # Genere une map vide
     add_templates_to_map( map, templates_list) # Ajoute les templates a la map
-    add_all_corridor_to_map(map, templates_list) # Ajoute les couloirs a la map
+    map = add_entities_to_groups(map, tilegroup)
+    
+    print(type(map[0][0]) == Ground)
+    #print(all_template_distance_founder(templates_list))
+    print(add_all_corridor_to_map(map, templates_list))
+    
+    
+    #add_all_corridor_to_map(map, templates_list) # Ajoute les couloirs a la map
+    
+    
     return map
 
 # Ajout des blocs au groupe
@@ -102,24 +111,33 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
 
 # === Ajout des couloirs entre les templates
 
-def add_all_corridor_to_map(map, template_list):
+def add_all_corridor_to_map(map, templates_list):
     corridor_list = []
     templates_linked_dico = {}
-    template_distance_list = all_template_distance_founder(template_list)
-    number_of_corridor = len(template_list)
+    template_distance_list = all_template_distance_founder(templates_list)
+    number_of_corridor = len(templates_list)
     all_template_linked = False
+    i = 0
     
     while not all_template_linked:
         distance_and_two_template = template_distance_list.pop(0)
-        corridor_list.append(Corridor(distance_and_two_template[1], distance_and_two_template[2]))
+        
+        corridor_list.append(Corridor(map, distance_and_two_template))
+        
+        i += 1 
+        if i == 1:
+            all_template_linked = True
+    
+    return corridor_list
         
         
-
 
 
 def add_corridor_to_map(map, template_list):
-    for corridor in corridor_list:
-        ...
+    ...
+
+
+
 
 
 # === Ajout des templates ===
