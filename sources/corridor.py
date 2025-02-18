@@ -180,7 +180,8 @@ class Corridor(pg.sprite.Sprite):
         return rdm.choice(possible_position)
 
     def __start_end_aStar_pos_founder__(self, map): # a commenter
-        
+        # c ici que jai un probleme, je ne parvient pas a recuperer les types correctement, je recupere Ground meme lorsque je suis sur un mur Wall
+        # Cette fonction vient recuperer les coordonnée du bloc adjacent (qui sera le debut du couloir en dehors du template) puisque les coo que jai deja recup sont celles dans le template
         pos_for_Astar = []
         pos = self.__corridor_absolute_pos_start_end_in_template__
         
