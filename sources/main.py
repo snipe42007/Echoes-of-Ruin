@@ -9,7 +9,7 @@ import pygame as pg
 # Importation des fichiers secondaires
 from map_generator import map_generator, add_entities_to_groups
 from template import get_random_list_of_templates
-from usefull_fonctions import *
+from usefull_fonctions import image_loader
 from text_handler import TextHandler
 from camera import Camera
 from player import Player
@@ -19,8 +19,10 @@ from tile import *
 
 # === INIT PYGAME ===
 pg.init()
+info_object = pg.display.Info()
 # Constantes
-WIDTH,HEIGHT = 1920,1080  # Taille de la fenetre
+WIDTH,HEIGHT = info_object.current_w, info_object.current_h  # Taille de la fenetre
+print(WIDTH,HEIGHT)
 # Creation de la fenetre
 pg.display.set_caption("Rogue-like")
 
@@ -28,7 +30,7 @@ pg.display.set_caption("Rogue-like")
 # FULLSCREEN permet d'etre en plein ecran
 # SCALED force le jeu a occuper seulement la taille donnee de l'ecran 
 # (meme s'il est redimentionee)
-screen = pg.display.set_mode((WIDTH,HEIGHT),flags=pg.FULLSCREEN|pg.SCALED|pg.RESIZABLE,vsync=1)
+screen = pg.display.set_mode((WIDTH,HEIGHT),flags=pg.FULLSCREEN,vsync=1)
 # === FONCTIONS === 
 
 def draw_bg(color="black"):
@@ -39,9 +41,9 @@ def draw_bg(color="black"):
 def change_display(is_window_fullscreen:bool):
     global screen
     if is_window_fullscreen :
-        screen = pg.display.set_mode((WIDTH, HEIGHT), pg.RESIZABLE, vsync=1)
+        screen = pg.display.set_mode((WIDTH, HEIGHT-60), flags=pg.RESIZABLE, vsync=1)
     else :
-        screen = pg.display.set_mode((WIDTH,HEIGHT),flags=pg.FULLSCREEN|pg.SCALED|pg.RESIZABLE,vsync=1)
+        screen = pg.display.set_mode((WIDTH,HEIGHT),flags=pg.FULLSCREEN,vsync=1)
 
 # === VARIABLES ET CONSTANTES ===
 
@@ -51,10 +53,10 @@ FPS = 60
 
 
 # Images
-PLAYER_IMG = image_loader("assets/images/player.png")
-GOBLIN_IMG = image_loader("assets/images/goblin.png")
-BLUE_CELL_SELECTOR = image_loader("assets/images/select_cell_blue.png")
-RED_CELL_SELECTOR = image_loader("assets/images/select_cell_red.png")
+PLAYER_IMG = image_loader("../assets/images/player.png")
+GOBLIN_IMG = image_loader("../assets/images/goblin.png")
+BLUE_CELL_SELECTOR = image_loader("../assets/images/select_cell_blue.png")
+RED_CELL_SELECTOR = image_loader("../assets/images/select_cell_red.png")
 
 
 # =====================

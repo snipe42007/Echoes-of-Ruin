@@ -77,6 +77,7 @@ class Inventory(pg.sprite.Sprite):
 
 
 
+
 class Item(pg.sprite.Sprite):
 
     def __init__(
@@ -97,7 +98,7 @@ class Item(pg.sprite.Sprite):
         return self.is_stackable
     
     def get_max_quantity(self):
-        return 1
+        return self.max_quantity
     
     def get_quantity(self):
         return self.quantity
@@ -124,6 +125,10 @@ class Item(pg.sprite.Sprite):
         return str((self.quantity, self.max_quantity, self.stats))
 
 
+class UnstackableItem(Item):
+    
+    def __init__(self):
+        super().__init__()
 
 
 

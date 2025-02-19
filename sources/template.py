@@ -154,7 +154,7 @@ def template_getter_from_csv(link:str):
 
 def get_random_list_of_templates(number_of_templates:int):
     
-    templates_link_list = (pd.read_csv("data/debug_templates/templates_files_name.csv")).values # liste des noms des fichiers contenant les templates
+    templates_link_list = (pd.read_csv("../data/debug_templates/templates_files_name.csv")).values # liste des noms des fichiers contenant les templates
     n = len(templates_link_list)
     templates_list = []
     for i in range(number_of_templates): # rempli avec le nombre de templates voulu aléatoirement
