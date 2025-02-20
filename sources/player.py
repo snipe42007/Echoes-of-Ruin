@@ -5,7 +5,6 @@
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
 import pygame as pg
-import random as rd
 
 from pathfinder import aStar
 from counter import Counter
@@ -16,94 +15,44 @@ class Player(pg.sprite.Sprite):
     # Permet de partager des variables entre TOUTES les instances de la class
     # Pour cela il faut faire <NomClass>.<variable> et non self.<variable>
     FPS = 60
-    MAP = []
-    zoom = 1
+    MAP = None
 
     def __init__(self, image, pos:tuple, size:tuple):
         super().__init__()
-        
         # === Init ===
-
-        self.base_image = image
-        self.image = image
-        self.rect = pg.rect.Rect(pos, size)
+        self.image = pg.transform.scale(image, (32, 32))
+        self.rect = pg.rect.Rect(pos[0], pos[1], size[0], size[1])
         self.current_cell_pos = (pos[0]//32, pos[1]//32)
         self.previous_cell_pos = self.current_cell_pos
         
-        # === Pathfinder ===
-
+        # === Pathfinder === 
         self.path = []       # Chemin vers cible
         self.temp_path = []  # Nouveau chemin stocké temporairement. Rend l'animation fluide
         self.is_moving = False  # Indique si le joueur bouge
         self.is_on_cell = True  # Verifie si le joueur est sur une celule ou entre 2
+       
         self.end_pos = self.current_cell_pos     # Garde en memoire la position a atteindre
 
         # === Moving animation ===
-
         self.base_moving_time = 0.3  # En seconde
         self.counter = Counter(self.base_moving_time)
         self.dx, self.dy = 0, 0 # Correspond au decalage par frame pour l'animation de deplacements
 
-        # === BASE STATS ===
-
-        # Correspond aux stats avant que les items les changent
-        self.dic_base_stats = {
-            # --- Health ---
-            "health":100,     # La vie du joueur
-            # --- Defense ---
-            "defense":0,
-            # --- Movement speed ---
-            "movement_speed":100, # Le nombre de point d'action utilises pour faire un deplacement
-            # --- Attack ---
-            "attack":50,       # L'ataque brut du mob
-            "attack_range":2,
-            "attack_speed":50, # Le nombre de point d'action utilises pour faire une ataque
-            "penetration":0,
-            # --- Dodge/Block ---
-            "dodge_chance":0,
-            "block_chance":0,
-            # --- Precision ---
-            "precision":0
-        }
-
         # === STATS ===
-
-        # Correspond aux stats apres que les items les changent
-        self.dic_stats = {
-            "health":self.dic_base_stats["health"],
-            "defense":self.dic_base_stats["defense"],
-            "movement_speed":self.dic_base_stats["movement_speed"],
-            "attack":self.dic_base_stats["attack"],
-            "attack_range":self.dic_base_stats["attack_range"],
-            "attack_speed":self.dic_base_stats["attack_speed"],
-            "penetration":self.dic_base_stats["penetration"],
-            "dodge_chance":self.dic_base_stats["dodge_chance"],
-            "block_chance":self.dic_base_stats["block_chance"],
-            "precision":self.dic_base_stats["precision"]
-        }
+        # --- Health ---
+        self.health = 20   # La vie du mob
+        # --- Movement speed ---
+        self.movement_speed = 1     # Le nombre de tours utilises pour faire un deplacement
+        # --- Attack ---
+        self.attack = 5    # L'ataque du mob
+        self.attack_range = 2
+        self.attack_speed = 0.5       # Le nombre de tours utilises pour faire une ataque
         self.is_attacking = False
-
-        # === INVENTAIRE ===
-        self.helmet = None
-        self.chestplate = None
-        self.gloves = None
-        self.pants = None
-        self.boots = None
-        self.necklace = None
-        self.ring = None
-        self.main_weapon = None
-        self.secondary_weapon = None
     
     
-    # ================
-    # === METHODES ===
-    # ================
-
-    # === ZOOM ===
-
-    def zoom_img(self):
-        """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale(self.base_image, (32*Player.zoom, 32*Player.zoom))
+    # =================
+    # === FONCTIONS ===
+    # =================
 
     # === PATHFINDER ET DEPLACEMENT ===
 
@@ -133,9 +82,6 @@ class Player(pg.sprite.Sprite):
         """Indique si le joueur bouge vers une autre celule"""
         return self.is_moving
 
-    def get_stat(self, stat):
-        return self.dic_stats[stat]
-
     # --- Setters ---
     def set_is_moving(self, booleen:bool):
         """Modifie la valeur du deplacement du joueur"""
@@ -145,17 +91,14 @@ class Player(pg.sprite.Sprite):
         """Modifie la valeur de end_pos"""
         self.end_pos = tuple
 
-    def set_stat(self, stat_name:str, stat_value:int):
-        self.dic_stats[stat_name] = stat_value
-
 
     # === INTERACTION ENTRE ENTITES ===
 
     def get_raw_attack(self):
-        return self.dic_stats["attack"]
+        return self.attack
     
     def get_range(self):
-        return self.dic_stats["attack_range"]
+        return self.attack_range
     
     def attack_a_mob(self, mob_pos):
         """Fait l'action d'ataquer.
@@ -163,37 +106,19 @@ class Player(pg.sprite.Sprite):
         Retourne None si n'est pas a portee
         """
         if (
-            abs(self.current_cell_pos[0] - mob_pos[0]) +
-            abs(self.current_cell_pos[1] - mob_pos[1]) <= self.dic_stats["attack_range"]
+            abs(self.current_cell_pos[0] - mob_pos[0]) <= self.attack_range and
+            abs(self.current_cell_pos[1] - mob_pos[1]) <= self.attack_range
             ):
             self.is_attacking = True
             self.is_moving = False
-            return (self.dic_stats["attack"], self.dic_stats["penetration"], self.dic_stats["precision"])
+            return self.attack
         return None
     
-    def take_damage(self, attack_data):
-        """Aplique les degats brute.
-        
-        Retourne les degats reelement infliges"""
-        raw_damage = attack_data[0]
-        penetration = attack_data[1]
-        precision = attack_data[2]
-        # Arrete le joueur
+    def take_damage(self, raw_damage):
+        """Aplique les degats brute"""
+        self.health -= raw_damage
         self.is_moving = False
-        # Dodge
-        rd_int = rd.randint(0, 99)
-        if not rd_int < self.dic_stats["dodge_chance"] - precision:
-            # Block
-            rd_int = rd.randint(0, 99)
-            if not rd_int < self.dic_stats["block_chance"] :
-                # Applique les degats
-                damage = -round(raw_damage - raw_damage*max(
-                    (self.dic_stats["defense"] - penetration), 0)*0.01
-                    )
-                self.dic_stats["health"] += damage
-                return damage
-            return "Blocked"
-        return "Dodged"
+    
 
 
     # === UPDATE ===
@@ -201,10 +126,10 @@ class Player(pg.sprite.Sprite):
     def update(self, deltatime, camera_gap, mob_coordinates):
         """Update la position du joueur"""
 
-        action_points = 0 # Indique le nombre de tours qu'auront les mobs
+        turn = 0 # Indique le nombre de tours qu'auront les mobs
 
         #  SI LE JOUEUR MEURT 
-        if self.dic_stats["health"] <= 0:
+        if self.health <= 0:
             self.kill()
 
         # SI LE JOUEUR EST SUR UNE CELULE
@@ -214,10 +139,12 @@ class Player(pg.sprite.Sprite):
             if self.is_moving: # Si le joueur se deplace
 
                 if self.find_path(mob_coordinates):  # S'il existe un chemin
+                    self.previous_cell_pos = self.current_cell_pos
                     self.current_cell_pos = self.path.pop(0)
                     self.is_on_cell = False
+                    self.dx, self.dy = 0, 0
                     self.counter.start()
-                    action_points += self.dic_stats["movement_speed"]
+                    turn += self.movement_speed
 
                 else : # S'il n'y a pas de chemin
                     self.is_moving = False
@@ -225,7 +152,7 @@ class Player(pg.sprite.Sprite):
                 # SI LE JOUEUR ATAQUE 
             if self.is_attacking :
                 self.is_attacking = False
-                action_points += self.dic_stats["attack_speed"]
+                turn += self.attack_speed
 
         # SI LE JOUEUR EST ENTRE 2 CELULES
         else : 
@@ -245,15 +172,15 @@ class Player(pg.sprite.Sprite):
 
             else: # Lorsqu'il arrive sur une cellule
                 self.is_on_cell = True
-                self.dx, self.dy = 0, 0
-                self.previous_cell_pos = self.current_cell_pos
+                self.dx = 32 * (self.current_cell_pos[0] - self.previous_cell_pos[0])
+                self.dy = 32 * (self.current_cell_pos[1] - self.previous_cell_pos[1])
 
         # Update la position (px) du joueur
         self.rect.topleft = (
-                        (self.previous_cell_pos[0]*32 + self.dx + camera_gap[0])*Player.zoom,
-                        (self.previous_cell_pos[1]*32 + self.dy + camera_gap[1])*Player.zoom
+                        self.previous_cell_pos[0]*32 + camera_gap[0] + self.dx,
+                        self.previous_cell_pos[1]*32 + camera_gap[1] + self.dy
                         )
 
         # Retourne le nombre de tours que doivent executer les mobs
-        return action_points
+        return turn
         
