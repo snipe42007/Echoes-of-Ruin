@@ -41,17 +41,17 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
 
 
     # --- Chargement des images ---
-    RED_FLOOR_IMG = image_loader('assets/images/red_tile1.png')
-    MAGENTA_FLOOR_IMG = image_loader('assets/images/magenta_tile1.png')
+    RED_FLOOR_IMG = image_loader('../assets/images/red_tile1.png')
+    MAGENTA_FLOOR_IMG = image_loader('../assets/images/magenta_tile1.png')
 
     # --- Debug (merci Luc)---
-    TILE_0_SIDE_DEBUG = image_loader('assets/images/debug_tile/0_side_tile_debug.png')
-    TILE_1_SIDE_DEBUG = image_loader('assets/images/debug_tile/1_side_tile_debug.png')
-    TILE_2_SIDE_L_DEBUG = image_loader('assets/images/debug_tile/2_side_tile_L_debug.png')
-    TILE_2_SIDE_PARAL_DEBUG = image_loader('assets/images/debug_tile/2_side_tile_paral_debug.png')
-    TILE_3_SIDE_DEBUG = image_loader('assets/images/debug_tile/3_side_tile_debug.png')
-    TILE_4_SIDE_DEBUG = image_loader('assets/images/debug_tile/4_side_tile_debug.png')
-    TILE_ALERT_DEBUG = image_loader('assets/images/debug_tile/alert_tile_debug.png')
+    TILE_0_SIDE_DEBUG = image_loader('../assets/images/debug_tile/0_side_tile_debug.png')
+    TILE_1_SIDE_DEBUG = image_loader('../assets/images/debug_tile/1_side_tile_debug.png')
+    TILE_2_SIDE_L_DEBUG = image_loader('../assets/images/debug_tile/2_side_tile_L_debug.png')
+    TILE_2_SIDE_PARAL_DEBUG = image_loader('../assets/images/debug_tile/2_side_tile_paral_debug.png')
+    TILE_3_SIDE_DEBUG = image_loader('../assets/images/debug_tile/3_side_tile_debug.png')
+    TILE_4_SIDE_DEBUG = image_loader('../assets/images/debug_tile/4_side_tile_debug.png')
+    TILE_ALERT_DEBUG = image_loader('../assets/images/debug_tile/alert_tile_debug.png')
 
     # On parcours chaque elmt de la map
     for y in range(len(map)):
@@ -66,7 +66,7 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
                     var = Block(x*32, y*32, 32, 32, RED_FLOOR_IMG)
 
                 elif elmt == 0:
-                        var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG,0)
+                        var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG)
                     
             
             # Si l'elmt est une str ET que son code et correct, on l'ajoute au group
@@ -79,7 +79,7 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
             
             elif type(elmt) is str :# <- Verifie que c'est une str
                 if elmt == "0":
-                    var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG,0) # Un peu shlag !!!!!!!
+                    var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG) # Un peu shlag !!!!!!!
                     
                 elif elmt[:-3] == "0side":   # <- Verifie le code
                     var = Wall(x*32, y*32, 32, 32, 
@@ -135,7 +135,7 @@ def create_all_corridor(map, templates_list):
 
 
 def add_corridor_to_map(map, corridor_list, tilegroup):
-    TILE_ALERT_DEBUG = image_loader('assets/images/debug_tile/alert_tile_debug.png')
+    TILE_ALERT_DEBUG = image_loader('../assets/images/debug_tile/alert_tile_debug.png')
     
     
     
