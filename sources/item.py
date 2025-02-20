@@ -9,11 +9,7 @@ import random as rd
 
 
 class Inventory(pg.sprite.Sprite):
-    """Inventaire fait d'un dictionnaire.
-    
-    Cle = nom arbitraire
-    
-    Valeur = [Item, quantite]"""
+    """Inventaire fait d'une liste."""
 
     def __init__(self, inventory_size):
         super().__init__()
@@ -66,6 +62,7 @@ class Inventory(pg.sprite.Sprite):
         self.inventory.remove(item)
 
     def change_index(self, previous_index, new_index):
+        """Change la position d'un item dans l'inventaire."""
         self.inventory.insert(new_index, self.inventory[previous_index])
         self.inventory.pop(previous_index + 1)
     
@@ -102,6 +99,9 @@ class Item(pg.sprite.Sprite):
     
     def get_quantity(self):
         return self.quantity
+    
+    def get_stat(self, stat_name:str):
+        return self.stats[stat_name]
 
     def set_quantity(self, value):
         self.quantity = value
@@ -122,21 +122,57 @@ class Item(pg.sprite.Sprite):
         return self.name
     
     def __str__(self):
-        return str((self.quantity, self.max_quantity, self.stats))
+        return str((self.name,self.quantity, self.max_quantity, self.stats))
 
 
-class UnstackableItem(Item):
+class UnstackableItem():
     
-    def __init__(self):
+    def __init__(self, name:str, is_stackable:bool, **kwargs):
         super().__init__()
+        self.name = name
+        self.is_stackable = is_stackable
+        self.stats = kwargs
+        
+        def get_name(self):
+            return self.name
+        
+        def get_is_stackable(self):
+            return self.is_stackable
+        
+        def get_max_quantity(self):
+            return 1
+        
+        def get_quantity(self):
+            return 1
+
+        def update(self, *args, **kwargs):
+            pass
+
+        def __repr__(self):
+            return self.name
+        
+        def __str__(self):
+            return str((self.name, self.stats))
 
 
+class ConsumableItem(Item):
+    
+    def __init__(self, name, quantity, max_quantity, is_stackable, **kwargs):
+        super().__init__(
+            name = name, quantity=quantity, 
+            max_quantity=max_quantity, is_stackable=is_stackable
+            )
+        self.stats = kwargs
+        
+    def use(self):
+        pass
 
 
 if __name__ == '__main__':
     item1 = Item("sword", 1, 2, False, damage=10)
     item2 = Item("gold",10, 100, True)
     item3 = Item("gold",90, 100, True)
+    item4 = ConsumableItem("Bread", 2, 5, True, weight=2)
     inv = Inventory(5)
 
     inv.add_item(Item("sword", 1, 2, False, damage=10))
@@ -150,3 +186,6 @@ if __name__ == '__main__':
     inv.add_item(Item("stone",50, 100, True))
     print(inv)
     print(inv.get_item_with_index(-1).get_quantity())
+    inv.add_item(ConsumableItem("Bread", 2, 5, True, weight=2))
+    print(inv)
+    print(item4.add_quantity(5))
