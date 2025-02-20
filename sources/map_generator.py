@@ -9,15 +9,32 @@ import random as rdm
 
 from usefull_fonctions import image_loader
 from tile import *
+from corridor import *
 
 
-def map_generator(templates_list:list) -> list:
+# ================================
+# === DEFINITION DES FONCTIONS ===
+# ================================
+
+# Génération de toute la map
+def map_generator(templates_list:list, tilegroup:pg.sprite.Group) -> list:
     """ Genere une carte avec les templates en fonction du nombre et de la taille des templates"""
+
+    # Création de la map
     map = empty_map_generator(templates_list) # Genere une map vide
-    add_templates_to_map( map, templates_list)   # Ajoute les templates a la map
+    add_templates_to_map( map, templates_list) # Ajoute les templates a la map
+    map = add_entities_to_groups(map, tilegroup)
+    
+    # Ajout des couloirs
+    list_corridor = create_all_corridor(map, templates_list)
+    add_corridor_to_map(map, list_corridor, tilegroup)
+    
+    #add_all_corridor_to_map(map, templates_list) # Ajoute les couloirs a la map
+    
+    
     return map
 
-
+# Ajout des blocs au groupe
 def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
     """Ajoute des entitees dans les groupes en fonction des donnees de la map"""
     map_with_object =[]
@@ -49,8 +66,8 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
                     var = Block(x*32, y*32, 32, 32, RED_FLOOR_IMG)
 
                 elif elmt == 0:
-                    var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG)
-
+                        var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG,0)
+                    
             
             # Si l'elmt est une str ET que son code et correct, on l'ajoute au group
             # On utilise une str pour transmettre + d'infos :
@@ -60,8 +77,11 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
             # # L'ANGLE NE DOIT PAS ETRE NEGATIF !
             # Par convention, le premier mur est toujours en haut et les autres suivent dans le sens horaire
             
-            elif type(elmt) is str :   # <- Verifie que c'est une str
-                if elmt[:-3] == "0side":   # <- Verifie le code
+            elif type(elmt) is str :# <- Verifie que c'est une str
+                if elmt == "0":
+                    var = Ground(x*32, y*32, 32, 32, MAGENTA_FLOOR_IMG,0) # Un peu shlag !!!!!!!
+                    
+                elif elmt[:-3] == "0side":   # <- Verifie le code
                     var = Wall(x*32, y*32, 32, 32, 
                                          TILE_0_SIDE_DEBUG, int(elmt[-3:]))
                     
@@ -90,11 +110,56 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group):
         map_with_object.append(new_row_for_map_object[:])
     return map_with_object
 
+# === Ajout des couloirs entre les templates
+
+def create_all_corridor(map, templates_list):
+    corridor_list = []
+    templates_linked_dico = {}
+    template_distance_list = all_template_distance_founder(templates_list)
+    number_of_corridor = len(templates_list)
+    all_template_linked = False
+    i = 0
+    
+    while not all_template_linked:
+        distance_and_two_template = template_distance_list.pop(0)
+        
+        corridor_list.append(Corridor(map, distance_and_two_template))
+        
+        i += 1 
+        if i == 1:
+            all_template_linked = True
+    
+    return corridor_list
+        
+        
+
+
+def add_corridor_to_map(map, corridor_list, tilegroup):
+    TILE_ALERT_DEBUG = image_loader('assets/images/debug_tile/alert_tile_debug.png')
+    
+    
+    
+    for corridor in corridor_list:
+        if corridor.is_templates_near :
+            for case in corridor.succesive_position:
+                x, y = case[0], case[1]
+                if not type(map[y][x]) == Wall:
+                    var = Block(x*32, y*32, 32, 32, TILE_ALERT_DEBUG)
+                    tilegroup.add(var)
+                    map[y][x] = var
+        else : # Casser les murs entre templates
+            pass
+
+
+
+
+
+
+# === Ajout des templates ===
 
 def verify_template_placement(map, template, x_start, y_start, x = 0, y = 0) -> bool:
     """Fonction recursive qui verifie que l'emplacement est libre durant la descente
      et qui place les valeurs du template lors de la remontee"""
-    
     # Si il y a autre chose que du vide, on arrete
     if map[y_start + y][x_start + x] != 0:
         return False
@@ -120,23 +185,25 @@ def verify_template_placement(map, template, x_start, y_start, x = 0, y = 0) -> 
         
 def add_templates_to_map(map:list, templates_list:list):
     """Place les templates sur la map aléatoirement"""
-
     x, y = 0, 0 # x : colonne, y : ligne
-    is_template_placed = False # Verifie que le template est placee
+    is_template_placed = False # Verifie que le template est place
     iteration = 0  # Compte le nombre d'iteration dans la boucle while
 
     for template in templates_list:  # Place chaque template selon des coordonees random
 
-        while not(is_template_placed) and iteration <= 50 : # 50 est totalement arbitraire
-            x = rdm.randint(0, len(map[0]) - len(template[0]) - 3)       # Change les coordonees
-            y = rdm.randint(0, len(map) - len(template) - 3)         
-            is_template_placed = verify_template_placement(map, template, x, y) # Appele la fonction recursive 
+        while not(is_template_placed) and iteration <= 150: # 15 est totalement arbitraire
+            x = rdm.randint(0, len(map[0]) - template.size[0] - 3)       # Change les coordonees
+            y = rdm.randint(0, len(map) - template.size[1] - 3)         
+            is_template_placed = verify_template_placement(map, template.content, x, y) # Appele la fonction recursive 
             iteration += 1
-
+            template.origin = (x, y) # set l'origine du template
+        
         # Reset tout en vue d'un nouveau passage dans la boucle for
         is_template_placed = False
         iteration = 0
 
+
+# === Génération de la map vide ===
 
 def empty_map_size_finder(template_list) -> tuple:
     """Détermine la taille de la map vide en fonction des templates à placer"""
@@ -146,8 +213,8 @@ def empty_map_size_finder(template_list) -> tuple:
         height, width = 10, 10   # Un peut de marge ne fait pas de mal ;-)
     
     for template in template_list:  # Aggrandit la map en fonction de la taille des templates
-        height += len(template)
-        width += len(template[0])
+        height += template.size[1]
+        width += template.size[0]
     return height, width
 
 
