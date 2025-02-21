@@ -35,7 +35,7 @@ class Inventory(pg.sprite.Sprite):
                 self.inventory.append(item)
 
     def search(self, item_name:str) -> bool :
-        """Recherche si le nom d'un item est dans l'inventaire."""
+        """Recherche si un item avec ce nom est dans l'inventaire."""
         for i in range(len(self.inventory)):
             if self.inventory[i].get_name() == item_name :
                 return True
@@ -79,7 +79,8 @@ class Item(pg.sprite.Sprite):
 
     def __init__(
             self, name:str, quantity:int, 
-            max_quantity:int, is_stackable:bool,**kwargs
+            max_quantity:int, is_stackable:bool,
+            **kwargs
             ):
         super().__init__()
         self.name = name
@@ -102,6 +103,9 @@ class Item(pg.sprite.Sprite):
     
     def get_stat(self, stat_name:str):
         return self.stats[stat_name]
+    
+    def get_all_stats(self):
+        return self.stats
 
     def set_quantity(self, value):
         self.quantity = value
@@ -127,32 +131,37 @@ class Item(pg.sprite.Sprite):
 
 class UnstackableItem():
     
-    def __init__(self, name:str, is_stackable:bool, **kwargs):
+    def __init__(self, name:str, **kwargs):
         super().__init__()
         self.name = name
-        self.is_stackable = is_stackable
         self.stats = kwargs
         
-        def get_name(self):
-            return self.name
-        
-        def get_is_stackable(self):
-            return self.is_stackable
-        
-        def get_max_quantity(self):
-            return 1
-        
-        def get_quantity(self):
-            return 1
+    def get_name(self):
+        return self.name
+    
+    def get_is_stackable(self):
+        return False
+    
+    def get_max_quantity(self):
+        return 1
+    
+    def get_quantity(self):
+        return 1
+    
+    def get_stat(self, stat_name:str):
+        return self.stats[stat_name]
+    
+    def get_all_stats(self):
+        return self.stats
 
-        def update(self, *args, **kwargs):
-            pass
+    def update(self, *args, **kwargs):
+        pass
 
-        def __repr__(self):
-            return self.name
-        
-        def __str__(self):
-            return str((self.name, self.stats))
+    def __repr__(self):
+        return self.name
+    
+    def __str__(self):
+        return str((self.name, self.stats))
 
 
 class ConsumableItem(Item):
@@ -160,21 +169,36 @@ class ConsumableItem(Item):
     def __init__(self, name, quantity, max_quantity, is_stackable, **kwargs):
         super().__init__(
             name = name, quantity=quantity, 
-            max_quantity=max_quantity, is_stackable=is_stackable
+            max_quantity=max_quantity, is_stackable=is_stackable,
             )
         self.stats = kwargs
         
     def use(self):
-        pass
+        print(self.stats)
 
+
+class EquipableItem(UnstackableItem):
+    
+    def __init__(self, name:str, equipement_type:str, **kwargs):
+        # equipement_type est le type de l'item ( chestplate, helmet, main_weapon...)
+        # Utile pour savoir ou l'equiper
+        super().__init__(name = name)
+        self.equipement_type = equipement_type
+        self.stats = kwargs
+    
+    def get_equipement_type(self):
+        return self.equipement_type
+        
+    
 
 if __name__ == '__main__':
-    item1 = Item("sword", 1, 2, False, damage=10)
+    item1 = UnstackableItem("sword", damage=10)
     item2 = Item("gold",10, 100, True)
     item3 = Item("gold",90, 100, True)
     item4 = ConsumableItem("Bread", 2, 5, True, weight=2)
     inv = Inventory(5)
-
+    item4.use()
+    
     inv.add_item(Item("sword", 1, 2, False, damage=10))
     inv.add_item(Item("sword", 1, 2, False, damage=10))
     inv.add_item(Item("gold",10, 100, True))

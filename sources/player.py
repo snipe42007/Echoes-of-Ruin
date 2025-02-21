@@ -8,7 +8,9 @@ import pygame as pg
 import random as rd
 
 from pathfinder import aStar
+from item import EquipableItem
 from counter import Counter
+from item import Inventory
 
 class Player(pg.sprite.Sprite):
     
@@ -84,15 +86,18 @@ class Player(pg.sprite.Sprite):
         self.is_attacking = False
 
         # === INVENTAIRE ===
-        self.helmet = None
-        self.chestplate = None
-        self.gloves = None
-        self.pants = None
-        self.boots = None
-        self.necklace = None
-        self.ring = None
-        self.main_weapon = None
-        self.secondary_weapon = None
+        self.inventory = Inventory(10)
+        self.dic_equiped_item = {
+            "helmet" : None,
+            "chestplate" : None,
+            "gloves" : None,
+            "pants" : None,
+            "boots" : None,
+            "necklace" : None,
+            "ring" : None,
+            "main_weapon" : None,
+            "secondary_weapon" : None
+            }
     
     
     # ================
@@ -194,11 +199,81 @@ class Player(pg.sprite.Sprite):
                 return damage
             return "Blocked"
         return "Dodged"
+    
+    
+    # === INVENTORY ===
+    
+    def add_item(self, item):
+        """Ajoute l'item a l'inventaire s'il y a de la place.
+        
+        La fonction priorise le stackage et ajoute le reste dans une nouvelle case."""
+        
+        self.inventory.add_item(item)
+        
+    def equipe_item(self, item_index):
+        """Change les stats du joueur en fonction de l'item equipee"""
+        # Recupere les infos de l'item dans l'inventaire
+        item = self.get_item_with_index(item_index)
+        item_type = item.get_equipement_type()
+        # test si l'item est equipable
+        if type(item) is EquipableItem :
+            # test si l'emplacement est vide
+            if self.dic_equiped_item[item_type] is None :
+                # Ajoute l'item au dico dic_equiped_item
+                # et calcule ses effets sur le joueur
+                self.pop_item(item_index)
+                self.dic_equiped_item[item_type] = item
+                self.calculate_effects_item(item_type)
+        #!!! DEBUGAGE !!!        
+            else:
+                print("error: emplacement pas libre")
+        else:
+            print("error: pas equipable")
+            
+    def unequipe_item(self, item_type):
+        """Change les stats du joueur en fonction de l'item equipee"""
+        if self.dic_equiped_item[item_type] is not None :
+            item = self.dic_equiped_item[item_type]
+            self.calculate_effects_item(item_type, False)
+            self.dic_equiped_item[item_type] = None
+            self.add_item(item)
+        
+    def remove_item(self, item_name:str):
+        self.inventory.remove_item(item_name)
+    
+    def pop_item(self, index:int):
+        self.inventory.pop_item(index)
+        
+    def search_item(self, item_name:str):
+        return self.inventory.search(item_name)
 
+    def get_item_with_name(self, item_name:str) -> any:
+        return self.inventory.get_item_with_name(item_name)
+    
+    def get_item_with_index(self, index:int) -> any:
+        """Retourn l'item avec l'indice passe en argument"""
+        return self.inventory.get_item_with_index(index)
+
+    def change_index(self, previous_index:int, new_index:int):
+        """Change la position d'un item dans l'inventaire."""
+        self.inventory.change_index(previous_index, new_index)
+        
+    def calculate_effects_item(self, item_type:int, is_adding_stat_to_player:bool=True):
+        item = self.dic_equiped_item[item_type]
+        if item is not None :
+            if is_adding_stat_to_player :
+                for key, value in item.get_all_stats().items():
+                    self.dic_stats[key] = value + self.dic_stats[key]
+            else:
+                for key, value in item.get_all_stats().items():
+                    self.dic_stats[key] = self.dic_stats[key] - value
 
     # === UPDATE ===
 
-    def update(self, deltatime, camera_gap, mob_coordinates):
+    def update(
+            self, deltatime:float, camera_gap:tuple,
+            mob_coordinates:tuple
+            ):
         """Update la position du joueur"""
 
         action_points = 0 # Indique le nombre de tours qu'auront les mobs

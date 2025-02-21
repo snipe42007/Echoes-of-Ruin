@@ -7,9 +7,10 @@
 import pygame as pg
 
 # Importation des fichiers secondaires
-from map_generator import map_generator, add_entities_to_groups
+from item import Inventory, Item, UnstackableItem, ConsumableItem, EquipableItem
 from template import get_random_list_of_templates
 from usefull_fonctions import image_loader
+from map_generator import map_generator
 from text_handler import TextHandler
 from camera import Camera
 from player import Player
@@ -78,17 +79,26 @@ def main():
     is_window_fullscreen = True
    
     # Listes des templates
-    templates_list = get_random_list_of_templates(3)
+    templates_list = get_random_list_of_templates(5)
     
-    # === GENERE LA MAP ===
-    map = map_generator(templates_list) # Map principale
-    map = add_entities_to_groups(map, tilegroup)
+    # === GENERE LA MAP ET LES COULOIRS ===
+    map = map_generator(templates_list, tilegroup) # Map principale
 
     # === GENERE LE PLAYER ===
     Player.FPS = FPS
     Player.MAP = map
     player = Player( PLAYER_IMG,(0, 0),(32, 32))
     playergroup.add(player)
+    player.add_item(EquipableItem("Sword", "main_weapon", attack=20))
+    player.equipe_item(0)
+    print(player.dic_equiped_item)
+    print(player.inventory)
+    print("==========================")
+    player.unequipe_item("main_weapon")
+    print(player.dic_equiped_item)
+    print(player.dic_base_stats)
+    print(player.dic_stats)
+    print(player.inventory)
 
     # === GENERE DES GOBLIN ===
     Goblin.FPS = FPS
@@ -168,7 +178,7 @@ def main():
             # === CLAVIER ===
             if event.type == pg.KEYDOWN:
                 # MODE PLEIN ECRAN
-                if event.key == pg.K_F11:
+                if event.key == pg.K_F11 or event.key == pg.K_ESCAPE:
                     change_display(is_window_fullscreen)
                     is_window_fullscreen = not is_window_fullscreen
 
