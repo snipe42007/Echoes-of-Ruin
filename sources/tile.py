@@ -5,7 +5,6 @@
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
 import pygame as pg
-import random as rd
 
 
 # ========================
@@ -27,7 +26,7 @@ class Block(pg.sprite.Sprite):
     zoom = 1 # Indique le multiplicateur de taille/position
     
     def __init__(self, x:int, y:int, 
-                 width:int, height:int, image, angle:int=0
+                 width:int, height:int, image:pg.Surface, angle:int=0
                  ):
         super().__init__()
         self.image = pg.transform.rotate(image,angle)
@@ -38,21 +37,21 @@ class Block(pg.sprite.Sprite):
     # --- Image ---
     def zoom_img(self):
         """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale(self.base_image, (32*Block.zoom, 32*Block.zoom))
+        self.image = pg.transform.scale_by(self.base_image, Block.zoom)
     
     # --- Getters ---
-    def get_wall(self, arg):
+    def get_wall(self, arg:str):
         """ Renvoie "True" lorsque l'on demande le mur, car un block est forcement plein. """
         return True
 
     # === UPDATE ===
-    def update(self,camera_gap):
+    def update(self, camera_gap:tuple[int,int]):
         self.rect.x = (self.pos[0] + camera_gap[0])*Block.zoom
         self.rect.y = (self.pos[1] + camera_gap[1])*Block.zoom
 
     # --- Surcharge d'operateur ---
-    def __str__(self):
-        return self.image
+    def __str__(self) -> str:
+        return str(self.rect)
 
     def __repr__(self):
         return 'Block'
@@ -69,7 +68,7 @@ class Ground(pg.sprite.Sprite):
     zoom = 1 # Indique le multiplicateur de taille/position
 
     def __init__(self, x:int, y:int, width:int, height:int,
-                  image:pg.image
+                  image:pg.Surface
                   ):
         super().__init__()
         self.image = image
@@ -80,21 +79,21 @@ class Ground(pg.sprite.Sprite):
     # --- Image ---
     def zoom_img(self):
         """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale(self.base_image, (32*Ground.zoom, 32*Ground.zoom))
+        self.image = pg.transform.scale_by(self.base_image,Ground.zoom)
 
     # --- Getters ---
-    def get_wall(self, arg):
+    def get_wall(self, arg:str):
         """ Renvoie "False" lorsque l'on demande le mur, car un sol est forcement vide. """
         return False
 
     # === UPDATE ===
-    def update(self, camera_gap):
+    def update(self, camera_gap:tuple[int, int]):
         self.rect.x = (self.pos[0]  + camera_gap[0])*Ground.zoom
         self.rect.y = (self.pos[1]  + camera_gap[1])*Ground.zoom
     
     # --- Surcharge d'operateur ---
     def __str__(self):
-        return self.image
+        return str(self.rect)
 
     def __repr__(self):
         return 'Ground'
@@ -111,11 +110,11 @@ class Wall(pg.sprite.Sprite):
     
     zoom = 1 # Indique le multiplicateur de taille/position
     
-    def __init__(self, x:int, y:int, width:int, height:int, img, angle:int,
+    def __init__(self, x:int, y:int, width:int, height:int, image:pg.Surface, angle:int,
                  N:bool=False,  E:bool=False, S:bool=False,O:bool=False
                  ):
         super().__init__()
-        self.image = pg.transform.rotate(img,angle)
+        self.image = pg.transform.rotate(image,angle)
         self.base_image = self.image
         self.rect = pg.Rect(x, y, width, height)
         self.pos = (x, y)
@@ -135,7 +134,7 @@ class Wall(pg.sprite.Sprite):
     # --- Image ---
     def zoom_img(self):
         """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale(self.base_image, (32*Wall.zoom, 32*Wall.zoom))
+        self.image = pg.transform.scale_by(self.base_image, Wall.zoom)
 
     # --- Getters ---
     def get_wall(self, string:str):
@@ -146,13 +145,13 @@ class Wall(pg.sprite.Sprite):
         return self.rect.x, self.rect.y
 
     # === UPDATE ===
-    def update(self,camera_gap):
+    def update(self,camera_gap:tuple[int, int]):
         self.rect.x = (self.pos[0] + camera_gap[0])*Wall.zoom
         self.rect.y = (self.pos[1] + camera_gap[1])*Wall.zoom
     
     # --- Surcharge d'operateur ---
-    def __str__(self):
-        return self.image, self.walls
+    def __str__(self) -> str:
+        return str(self.rect)
 
     def __repr__(self):
         return 'Wall'

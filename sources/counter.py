@@ -72,7 +72,7 @@ class Counter():
                 else:
                     self.value = 0
                     self.is_counting = False
-                    return True
+                    
             else :
                 if self.value > 0 :
                     self.value -= value_to_add
@@ -80,4 +80,5 @@ class Counter():
                 else :
                     self.value = self.default_value
                     self.is_counting = False
-                    return True
+
+        return True

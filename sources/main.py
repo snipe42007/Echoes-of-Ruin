@@ -7,11 +7,12 @@
 import pygame as pg
 
 # Importation des fichiers secondaires
-from item import Inventory, Item, UnstackableItem, ConsumableItem, EquipableItem
+from item import Inventory, Item, ConsumableItem, EquipableItem
+from status_effect import StatusEffect
 from template import get_random_list_of_templates
 from usefull_fonctions import image_loader
 from map_generator import map_generator
-from text_handler import TextHandler
+from text_handler import Text
 from camera import Camera
 from player import Player
 from goblin import Goblin
@@ -23,7 +24,7 @@ pg.init()
 info_object = pg.display.Info()
 # Constantes
 WIDTH,HEIGHT = info_object.current_w, info_object.current_h  # Taille de la fenetre
-print(WIDTH,HEIGHT)
+
 # Creation de la fenetre
 pg.display.set_caption("Rogue-like")
 
@@ -64,7 +65,6 @@ RED_CELL_SELECTOR = image_loader("../assets/images/select_cell_red.png")
 # === SPRITE GROUPS ===
 # =====================
 tilegroup = pg.sprite.Group()
-playergroup = pg.sprite.Group()
 goblingroup = pg.sprite.Group()
 textgroup = pg.sprite.Group()
 
@@ -88,17 +88,18 @@ def main():
     Player.FPS = FPS
     Player.MAP = map
     player = Player( PLAYER_IMG,(0, 0),(32, 32))
-    playergroup.add(player)
-    player.add_item(EquipableItem("Sword", "main_weapon", attack=20))
-    player.equipe_item(0)
-    print(player.dic_equiped_item)
-    print(player.inventory)
-    print("==========================")
-    player.unequipe_item("main_weapon")
-    print(player.dic_equiped_item)
-    print(player.dic_base_stats)
-    print(player.dic_stats)
-    print(player.inventory)
+    # player.add_item(EquipableItem("Sword", "main_weapon", attack=20))
+    # player.add_item(EquipableItem("Iron Chestplate", "chestplate", defense=100))
+    # player.add_item(EquipableItem("Bottes","boots", False, dodge_chance=50))
+    # player.add_item(ConsumableItem("Bread", 2, 10, True, [StatusEffect("Heal", 1, health=10)]))
+    # player.equipe_item(0)
+    # player.equipe_item(0)
+    # player.equipe_item(0)
+
+    # player.effects.add_status_effect(StatusEffect("poison", 5, health=-5))
+    # for effect in player.inventory.get_item_with_index(0).use():
+    #     player.effects.add_status_effect(effect)
+
 
     # === GENERE DES GOBLIN ===
     Goblin.FPS = FPS
@@ -127,7 +128,6 @@ def main():
     # === BOUCLE PRINCIPALE ===
     # =========================
     while run :   # <-- Tant que run est vrai, le jeu continue de tourner
-
 
         # =====================
         # === PRELIMINAIRES ===
@@ -159,29 +159,19 @@ def main():
         # ==============
         # === EVENTS ===
         # ==============
+        
+        # === MAIN EVENT ===
+        # Event qui doivent etre constement actifs
         for event in pg.event.get(): # Recupere tous les event chaque frame
             if event.type == pg.QUIT : # Permet de fermet la fenetre
                 run = False
-
-            # === SOURIE ===
-            # Set le nouveau point de depart du pathfinder lors d'un clic sourie
-            if event.type == pg.MOUSEBUTTONDOWN :
-
-                if event.button == 3 : # Clic droit
-                        player.set_end_pos(mouse_cell)
-                        player.set_is_moving(True)
-
-                if event.button == 1 : # Clic Gauche
-                    if mouse_cell in mob_cell_pos :
-                        player_attack_data= player.attack_a_mob(mouse_cell)
-
-            # === CLAVIER ===
             if event.type == pg.KEYDOWN:
                 # MODE PLEIN ECRAN
                 if event.key == pg.K_F11 or event.key == pg.K_ESCAPE:
                     change_display(is_window_fullscreen)
                     is_window_fullscreen = not is_window_fullscreen
-
+            
+            # === CLAVIER ===
             # --- CAMERA ---
             # Change entre la camera libre et la camera centre sur le joueur        
                 if event.key == pg.K_SPACE:
@@ -202,7 +192,7 @@ def main():
                         Ground.zoom = zoom
                         Block.zoom = zoom
                         Wall.zoom = zoom
-                        TextHandler.zoom = zoom
+                        Text.zoom = zoom
                         camera.current_zoom = zoom
                         cursor.set_zoom(zoom)
                 # Zoom out
@@ -215,9 +205,22 @@ def main():
                         Ground.zoom = zoom
                         Block.zoom = zoom
                         Wall.zoom = zoom
-                        TextHandler.zoom = zoom
+                        Text.zoom = zoom
                         camera.current_zoom = zoom
                         cursor.set_zoom(zoom)
+            # === SOURIE ===
+            # Set le nouveau point de depart du pathfinder lors d'un clic sourie
+            if event.type == pg.MOUSEBUTTONDOWN :
+
+                if event.button == 3 : # Clic droit
+                        player.set_end_pos(mouse_cell)
+                        player.set_is_moving(True)
+
+                if event.button == 1 : # Clic Gauche
+                    if mouse_cell in mob_cell_pos :
+                        player_attack_data= player.attack_a_mob(mouse_cell)
+
+            
 
 
         # ==========================
@@ -243,20 +246,16 @@ def main():
         # S'il y a un zoom
         if is_changing_zoom:
                 player.zoom_img()
-        action_points = player.update(deltatime, camera_gap, mob_cell_pos)
+        action_points = player.update(deltatime, camera_gap, mob_cell_pos, textgroup)
         
         
         # === GOBLIN ===
         # Update chaque goblin du group
         for goblin in goblingroup:
+            goblin:Goblin
             # Si le goblin a pris des degats
             if player_attack_data is not None and goblin.get_current_cell() == mouse_cell :
-                textgroup.add(
-                    TextHandler(
-                        "arial", str(goblin.take_damage(player_attack_data)),
-                        "red", (8,10), goblin.get_current_cell(), (0,-1), 2
-                        )
-                    )
+                goblin.take_damage(player_attack_data)
                 
             # S'il y a un zoom
             if is_changing_zoom :
@@ -264,7 +263,8 @@ def main():
 
             # --- Update le goblin ---
             previous_pos, mob_attack_data = goblin.update(
-                deltatime, camera_gap, player.get_current_cell(), action_points, mob_cell_pos
+                deltatime, camera_gap, player.get_current_cell(), action_points, mob_cell_pos,
+                textgroup
                 )
             
             # Change les positions des goblins dans mob_coordinates
@@ -275,20 +275,10 @@ def main():
             # Gere les attaque vers le joueur
             if mob_attack_data[0] is not None :
                 # Applique les degats au joueur
-                textgroup.add(
-                    TextHandler(
-                        "arial", str(player.take_damage(mob_attack_data)),
-                        "red", (8,10), player.get_current_cell(), (0,-1), 2
-                        )
-                    )
+                player.take_damage(mob_attack_data)
 
-        # === TEXT HANDLER ===
-        for text in textgroup:
-            # S'il y a un zoom
-            if is_changing_zoom:
-                text.zoom_img()
-            text.update(deltatime,camera_gap)
-
+        # === TEXTGROUP ===
+        textgroup.update(deltatime, camera_gap)
 
         # === CURSOR ===
         cursor.update(camera_gap, mouse_cell, mob_cell_pos)
@@ -303,7 +293,7 @@ def main():
         if not is_changing_zoom and not is_changing_camera_mode:
             draw_bg()
             tilegroup.draw(screen)
-            playergroup.draw(screen)
+            player.draw(screen)
             goblingroup.draw(screen)
             textgroup.draw(screen)
             cursor.draw(screen)
@@ -320,7 +310,8 @@ def main():
 
         pg.display.update()  # Permet d'afficher les changements faits dans la boucle
     pg.quit()   # Ferme la fenetre si la boucle while s'arrete 
-    pg.quit()
+
+
 
 if __name__=='__main__':
     main()

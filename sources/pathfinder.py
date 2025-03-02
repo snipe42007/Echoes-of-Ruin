@@ -4,7 +4,6 @@
 
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
-import pygame as pgs
 
 from queue import PriorityQueue
 
@@ -20,7 +19,10 @@ def h(cell1, cell2):
     return abs(x1 - x2) + abs(y1 - y2)
 
 
-def aStar(map:list, start:tuple, end:tuple, mob_coordinates:list=[]):
+def aStar(
+        map:list, start:tuple[int, int], 
+        end:tuple[int, int], mob_coordinates:list=[]
+        ) -> list[tuple[int, int]]:
     """Retourne une liste contenant les cellules sur le chemin vers la cellule finale.
     Le debut et la fin apparraissent dans cette liste"""
     # --- Verif des infos transmises ---
@@ -47,7 +49,7 @@ def aStar(map:list, start:tuple, end:tuple, mob_coordinates:list=[]):
     neighbor_direction = {"N":"S", "S":"N", "E":"O", "O":"E"}
 
     while not open_set.empty():
-        current = open_set.get()[1]
+        current:tuple[int, int] = open_set.get()[1]
 
         # Si la destination est atteinte
         if current == end:

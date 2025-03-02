@@ -6,6 +6,8 @@ import pygame as pg
 import random as rd
 
 from pathfinder import aStar
+from text_handler import TextHandler, Text
+from status_effect import StatusEffectsHandler
 from counter import Counter
 
 
@@ -22,43 +24,84 @@ class Goblin(pg.sprite.Sprite):
 
     def __init__(self, image, pos, size):
         super().__init__()
+
+        # === Init ===
         self.image = image
         self.base_image = self.image
         self.rect = pg.rect.Rect(pos, size)
         self.current_cell_pos = pos[0]//32, pos[1]//32
         self.previous_cell_pos = self.current_cell_pos
 
-        # --- Pathfinder --- 
+        # === Pathfinder ===
         self.path = []       # Chemin vers cible
         self.is_on_cell = True  # Verifie si le mob est sur une celule ou entre 2
 
-        # --- Moving animation ---
+        # === Moving animation ===
         self.base_moving_time = 0.3
         self.counter = Counter(self.base_moving_time)
         self.dx, self.dy = 0, 0 # Correspond au decalage par frame pour l'animation de deplacements
 
-        # --- Point d'action du mob ---
+        # === Point d'action du mob ===
         self.action_points = 0       # Indique le nbr de point d'action du mob
+        self.is_alive = True # S'il est en vie
+        
+        # === BASE STATS ===
+
+        # Correspond aux stats avant que les items les changent
+        self.dic_base_stats = {
+            # --- Health ---
+            "health":100,     # La vie du joueur
+            # --- Defense ---
+            "defense":0,
+            # --- Movement speed ---
+            "movement_speed":100, # Le nombre de point d'action utilises pour faire un deplacement
+            # --- Attack ---
+            "attack":25,       # L'ataque brut du mob
+            "attack_range":1,
+            "attack_speed":100, # Le nombre de point d'action utilises pour faire une ataque
+            "penetration":50,
+            # --- Dodge/Block ---
+            "dodge_chance":0,
+            "block_chance":0,
+            # --- Precision ---
+            "precision":0
+        }
 
         # === STATS ===
+
         # Correspond aux stats apres que les items les changent
-        # --- Health ---
-        self.health = 100   # La vie du mob
-        self.is_alive = True # S'il est en vie
-        # --- Defense ---
-        self.defense = 0
-        # --- Movement speed ---
-        self.movement_speed = 100     # Le nombre de point d'action utilises pour faire un deplacement
-        # --- Attack ---
-        self.attack = 25    # L'ataque du mob
-        self.attack_range = 1  # Portee de l'ataque ( en celules )
-        self.attack_speed = 100  # Le nombre de point d'action utilises pour faire une ataque
-        self.penetration = 50
-        # --- Dodge/Block ---
-        self.dodge_chance = 0
-        self.block_chance = 0
-        # --- Precision ---
-        self.precision = 0
+        self.dic_stats = {
+            "health":self.dic_base_stats["health"],
+            "defense":self.dic_base_stats["defense"],
+            "movement_speed":self.dic_base_stats["movement_speed"],
+            "attack":self.dic_base_stats["attack"],
+            "attack_range":self.dic_base_stats["attack_range"],
+            "attack_speed":self.dic_base_stats["attack_speed"],
+            "penetration":self.dic_base_stats["penetration"],
+            "dodge_chance":self.dic_base_stats["dodge_chance"],
+            "block_chance":self.dic_base_stats["block_chance"],
+            "precision":self.dic_base_stats["precision"]
+        }
+        self.is_attacking = False
+
+        # === EFFETS===
+        self.effects = StatusEffectsHandler()
+        self.dic_equiped_item = {
+            "helmet" : None,
+            "chestplate" : None,
+            "gloves" : None,
+            "pants" : None,
+            "boots" : None,
+            "necklace" : None,
+            "ring" : None,
+            "main_weapon" : None,
+            "secondary_weapon" : None
+            }
+
+        # === TEXT ===
+        self.text_list = TextHandler()
+
+
     # ================
     # === METHODES ===
     # ================
@@ -66,7 +109,7 @@ class Goblin(pg.sprite.Sprite):
     # --- Image ---
     def zoom_img(self):
         """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale(self.base_image, (32*Goblin.zoom, 32*Goblin.zoom))
+        self.image = pg.transform.scale_by(self.base_image, Goblin.zoom)
 
 
     # --- Path ---
@@ -123,58 +166,84 @@ class Goblin(pg.sprite.Sprite):
         raw_damage = attack_data[0]
         penetration = attack_data[1]
         precision = attack_data[2]
+        # Arrete le joueur
+        self.is_moving = False
         # Dodge
         rd_int = rd.randint(0, 99)
-        if not rd_int < self.dodge_chance - precision:
+        if not rd_int < self.dic_stats["dodge_chance"] - precision:
             # Block
             rd_int = rd.randint(0, 99)
-            if not rd_int < self.block_chance :
+            if not rd_int < self.dic_stats["block_chance"] :
                 # Applique les degats
-                damage = -round(raw_damage - raw_damage*max((self.defense - penetration), 0)*0.01)
-                self.health += damage
-                return damage
-            return "Blocked"
-        return "Dodged"
+                damage = -round(raw_damage - raw_damage*max(
+                    (self.dic_stats["defense"] - penetration), 0)*0.01
+                    )
+                self.dic_stats["health"] += damage
+                text = damage
+            else:
+                text = "Blocked"
+        else:
+            text = "Dodged"
+        self.text_list.add_text(
+                    Text(
+                        "arial", str(text),
+                        (255,0,0), (10,10), 
+                        (self.current_cell_pos[0]*32 + 16, self.current_cell_pos[1]*32),
+                        movement=(0,-1.5), duration=1,
+                        is_border=True, is_text_fadding=True
+                        )
+                    )
 
 
+    # ==============
     # === UPDATE ===
+    # ==============
     
-    def update(self, deltatime, camera_gap, player_current_cell, action_points, mob_coordinates):
+    def update(self, deltatime, camera_gap, player_current_cell, action_points, mob_coordinates, textgroup:pg.sprite.Group=None):
         """Update le mob"""
+
+        # ======================
+        # === A CHAQUE FRAME ===
+        # ======================
+        self.text_list.update(deltatime)
+        textgroup.add(self.text_list.get_updatable_text())
+        self.text_list.clear_updatable_text_list()
 
         value_to_return = None
         damage_to_player = None
         self.action_points += action_points
 
         # SI LE MOB MEURT
-        if self.health <= 0:
+        if self.dic_stats["health"] <= 0:
             self.is_alive = False
-            return self.previous_cell_pos, (self.kill(), self.penetration, self.precision)
+            return self.previous_cell_pos, (self.kill(), self.dic_stats["penetration"], self.dic_stats["precision"])
         
-        if self.is_on_cell : # S'il est sur une celule
+        # S'IL EST SUR UNE CELLULE
+        if self.is_on_cell : 
             # Si le mob peut ataquer
-            if (abs(player_current_cell[0] - self.current_cell_pos[0]) <= self.attack_range and
-                abs(player_current_cell[1] - self.current_cell_pos[1]) <= self.attack_range
+            if (abs(player_current_cell[0] - self.current_cell_pos[0]) <= self.dic_stats["attack_range"] and
+                abs(player_current_cell[1] - self.current_cell_pos[1]) <= self.dic_stats["attack_range"]
                 ): # Si le joueur est a portee
-                if self.action_points >= self.attack_speed : # Si le mob a assez de point d'action
-                    damage_to_player = self.attack
-                    self.action_points -= self.attack_speed
+                if self.action_points >= self.dic_stats["attack_speed"] : # Si le mob a assez de point d'action
+                    damage_to_player = self.dic_stats["attack"]
+                    self.action_points -= self.dic_stats["attack_speed"]
 
             # Si le mob n'est pas a portee d'attaque
             else :# S'il peut bouger
                 is_a_valid_path = self.find_path(player_current_cell, mob_coordinates)
                 if ( is_a_valid_path and
-                    self.action_points >= self.movement_speed):  # S'il existe un chemin
+                    self.action_points >= self.dic_stats["movement_speed"]):  # S'il existe un chemin
                     self.current_cell_pos = self.path.pop(0)
                     value_to_return = self.previous_cell_pos
                     self.is_on_cell = False
                     self.counter.start()
-                    self.action_points -= self.movement_speed
+                    self.action_points -= self.dic_stats["movement_speed"]
 
                 elif not is_a_valid_path : # S'il n'y a pas de chemin
                     self.action_points = 0
-                        
-        else : # S'il n'est pas sur une celule
+        
+        # S'IL N'EST PAS SUR UNE CELLULE
+        else :
             if not self.counter.update(deltatime): # S'il est en train de bouger entre 2 celules
 
                 if self.current_cell_pos[0] - self.previous_cell_pos[0] != 0 :
@@ -198,4 +267,4 @@ class Goblin(pg.sprite.Sprite):
                         (self.previous_cell_pos[1]*32 + self.dy + camera_gap[1])*Goblin.zoom
                         )
         # Retourne la valeur de la celule precedente pour qu'elle soit suprimee de mob_coordinates
-        return value_to_return, (damage_to_player, self.penetration, self.precision)
+        return value_to_return, (damage_to_player, self.dic_stats["penetration"], self.dic_stats["precision"])
