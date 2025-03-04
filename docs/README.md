@@ -1,8 +1,6 @@
-
-## Les bibliotheques necessaires : 
-  - <ins> pygame </ins>	 ( non native à python ) à installer avec les commande :
-
-```sudo apt install python3-pip``` et ``` pip install pygame ``` ou ```sudo apt install python3-pygame```
+## Instalation
+ - Pour l'instalation du projet, utiliser le requirements.txt
+ ```pip install -r docs/requirements.txt```
 
 ## Definition
  - Template = "moule", mini tilemap qui représente une piège créée préalablement
@@ -15,3 +13,4 @@
  - faire les fonctions en minucules avec les espaces signalé par des _
  - ecrire les variables en minuscules et les constantes en majuscule
  - COMMENTEZ VOTRE CODE !
+
