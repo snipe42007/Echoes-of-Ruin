@@ -8,22 +8,28 @@ import random as rd
 from pathfinder import aStar
 from text_handler import TextHandler, Text
 from status_effect import StatusEffectsHandler
+from usefull_fonctions import scale_by
 from counter import Counter
+from entity import Entity
+
+class Enemy(pg.sprite.Sprite,Entity):
+
+    def __init__(self):
+        super().__init__()
 
 
-class Goblin(pg.sprite.Sprite):
+class Goblin(Enemy):
 
     # Variable de class
     # Permet de partager des variables entre TOUTES les instances de la class
     # Pour cela il faut faire <NomClass>.<variable> et non self.<variable>
     # On peut modifier la variable en dehors de la class (ex: dans le main)
 
-    FPS = 60
-    MAP = None # Evite de passer la MAP a chaque frame et chaque instance
-    zoom = 1 # Indique le multiplicateur de taille/position
 
     def __init__(self, image, pos, size):
         super().__init__()
+
+        print(Goblin.screen_ratio)
 
         # === Init ===
         self.image = image
@@ -40,6 +46,7 @@ class Goblin(pg.sprite.Sprite):
         self.base_moving_time = 0.3
         self.counter = Counter(self.base_moving_time)
         self.dx, self.dy = 0, 0 # Correspond au decalage par frame pour l'animation de deplacements
+        self.animation_speed_multiplier = 1  # Accelere l'animation quand le mob est plus rapide
 
         # === Point d'action du mob ===
         self.action_points = 0       # Indique le nbr de point d'action du mob
@@ -105,12 +112,6 @@ class Goblin(pg.sprite.Sprite):
     # ================
     # === METHODES ===
     # ================
-    
-    # --- Image ---
-    def zoom_img(self):
-        """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale_by(self.base_image, Goblin.zoom)
-
 
     # --- Path ---
     def get_current_path(self):
@@ -236,25 +237,28 @@ class Goblin(pg.sprite.Sprite):
                     self.current_cell_pos = self.path.pop(0)
                     value_to_return = self.previous_cell_pos
                     self.is_on_cell = False
-                    self.counter.start()
+                    self.animation_speed_multiplier = self.action_points//self.dic_stats["movement_speed"]
                     self.action_points -= self.dic_stats["movement_speed"]
-
+                    self.counter.start()
+                    
                 elif not is_a_valid_path : # S'il n'y a pas de chemin
                     self.action_points = 0
         
         # S'IL N'EST PAS SUR UNE CELLULE
         else :
-            if not self.counter.update(deltatime): # S'il est en train de bouger entre 2 celules
+            if not self.counter.update(
+                deltatime * self.animation_speed_multiplier
+                ): # S'il est en train de bouger entre 2 celules
 
                 if self.current_cell_pos[0] - self.previous_cell_pos[0] != 0 :
-                    self.dx += 32 / (
+                    self.dx += (32 * self.animation_speed_multiplier) / (
                         (self.current_cell_pos[0] - self.previous_cell_pos[0]) *
-                            self.base_moving_time * Goblin.FPS
+                        self.base_moving_time * Goblin.FPS 
                         )
                 if self.current_cell_pos[1] - self.previous_cell_pos[1] != 0 :
-                    self.dy += 32 / (
+                    self.dy += (32 * self.animation_speed_multiplier) / (
                         (self.current_cell_pos[1] - self.previous_cell_pos[1]) *
-                            self.base_moving_time * Goblin.FPS
+                        self.base_moving_time * Goblin.FPS 
                         )
             else: # Lorsqu'il arrive sur une cellule
                 self.is_on_cell = True
@@ -263,8 +267,8 @@ class Goblin(pg.sprite.Sprite):
 
         # Update la position (px) du mob
         self.rect.topleft = (
-                        (self.previous_cell_pos[0]*32 + self.dx + camera_gap[0])*Goblin.zoom,
-                        (self.previous_cell_pos[1]*32 + self.dy + camera_gap[1])*Goblin.zoom
+                        (self.previous_cell_pos[0]*32 + self.dx + camera_gap[0])*Entity.zoom,
+                        (self.previous_cell_pos[1]*32 + self.dy + camera_gap[1])*Entity.zoom
                         )
         # Retourne la valeur de la celule precedente pour qu'elle soit suprimee de mob_coordinates
         return value_to_return, (damage_to_player, self.dic_stats["penetration"], self.dic_stats["precision"])

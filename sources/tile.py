@@ -5,7 +5,7 @@
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
 import pygame as pg
-
+from entity import Entity
 
 # ========================
 #      CLASSE BLOCK
@@ -20,10 +20,9 @@ import pygame as pg
 # et pour que chaque classe puissent avoir leur propre contenue
 
 
-class Block(pg.sprite.Sprite):
+class Block(pg.sprite.Sprite, Entity):
     """ Reprensente un objet plein qui ne peut etre traverse"""
-    
-    zoom = 1 # Indique le multiplicateur de taille/position
+
     
     def __init__(self, x:int, y:int, 
                  width:int, height:int, image:pg.Surface, angle:int=0
@@ -34,10 +33,6 @@ class Block(pg.sprite.Sprite):
         self.rect = pg.Rect(x, y, width, height)
         self.pos = (x, y)
 
-    # --- Image ---
-    def zoom_img(self):
-        """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale_by(self.base_image, Block.zoom)
     
     # --- Getters ---
     def get_wall(self, arg:str):
@@ -46,8 +41,8 @@ class Block(pg.sprite.Sprite):
 
     # === UPDATE ===
     def update(self, camera_gap:tuple[int,int]):
-        self.rect.x = (self.pos[0] + camera_gap[0])*Block.zoom
-        self.rect.y = (self.pos[1] + camera_gap[1])*Block.zoom
+        self.rect.x = (self.pos[0] + camera_gap[0])*Entity.zoom
+        self.rect.y = (self.pos[1] + camera_gap[1])*Entity.zoom
 
     # --- Surcharge d'operateur ---
     def __str__(self) -> str:
@@ -62,10 +57,8 @@ class Block(pg.sprite.Sprite):
 #      CLASSE GROUND
 # ========================
 
-class Ground(pg.sprite.Sprite):
+class Ground(pg.sprite.Sprite, Entity):
     """ Reprensente un sol vide qui peut etre traverse"""
-    
-    zoom = 1 # Indique le multiplicateur de taille/position
 
     def __init__(self, x:int, y:int, width:int, height:int,
                   image:pg.Surface
@@ -75,11 +68,6 @@ class Ground(pg.sprite.Sprite):
         self.base_image = self.image
         self.rect = pg.Rect(x, y, width, height)
         self.pos = (x, y)
-    
-    # --- Image ---
-    def zoom_img(self):
-        """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale_by(self.base_image,Ground.zoom)
 
     # --- Getters ---
     def get_wall(self, arg:str):
@@ -88,8 +76,8 @@ class Ground(pg.sprite.Sprite):
 
     # === UPDATE ===
     def update(self, camera_gap:tuple[int, int]):
-        self.rect.x = (self.pos[0]  + camera_gap[0])*Ground.zoom
-        self.rect.y = (self.pos[1]  + camera_gap[1])*Ground.zoom
+        self.rect.x = (self.pos[0]  + camera_gap[0])*Entity.zoom
+        self.rect.y = (self.pos[1]  + camera_gap[1])*Entity.zoom
     
     # --- Surcharge d'operateur ---
     def __str__(self):
@@ -103,12 +91,11 @@ class Ground(pg.sprite.Sprite):
 #      CLASSE WALL
 # ========================
 
-class Wall(pg.sprite.Sprite):
+class Wall(pg.sprite.Sprite, Entity):
     """ Represente une image de 32x32 representant un morceau du labyrinthe.
 
     Une cellule possede des murs compris entre 1 et 3 inclus"""
-    
-    zoom = 1 # Indique le multiplicateur de taille/position
+
     
     def __init__(self, x:int, y:int, width:int, height:int, image:pg.Surface, angle:int,
                  N:bool=False,  E:bool=False, S:bool=False,O:bool=False
@@ -131,10 +118,6 @@ class Wall(pg.sprite.Sprite):
              self.walls["S"],self.walls["O"])=(self.walls["E"],self.walls["S"],
                                                 self.walls["O"],self.walls["N"])
     
-    # --- Image ---
-    def zoom_img(self):
-        """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale_by(self.base_image, Wall.zoom)
 
     # --- Getters ---
     def get_wall(self, string:str):
@@ -146,8 +129,8 @@ class Wall(pg.sprite.Sprite):
 
     # === UPDATE ===
     def update(self,camera_gap:tuple[int, int]):
-        self.rect.x = (self.pos[0] + camera_gap[0])*Wall.zoom
-        self.rect.y = (self.pos[1] + camera_gap[1])*Wall.zoom
+        self.rect.x = (self.pos[0] + camera_gap[0])*Entity.zoom
+        self.rect.y = (self.pos[1] + camera_gap[1])*Entity.zoom
     
     # --- Surcharge d'operateur ---
     def __str__(self) -> str:

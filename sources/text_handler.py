@@ -7,6 +7,8 @@
 import pygame as pg
 
 from counter import Counter
+from usefull_fonctions import scale_by
+from entity import Entity
 pg.font.init()
 
 
@@ -36,7 +38,7 @@ def add_outline_to_image(image: pg.Surface, thickness: int, color: tuple, color_
 
 
 
-class Text(pg.sprite.Sprite):
+class Text(pg.sprite.Sprite, Entity):
     """Permet d'afficher du text.
     
     font = Police du text
@@ -54,7 +56,6 @@ class Text(pg.sprite.Sprite):
     antialias = Permet d'empecher que le text soit pixelise
     
     """
-    zoom =1 # Indique le multiplicateur de taille/position
 
     def __init__(self,
             font:str, 
@@ -68,7 +69,8 @@ class Text(pg.sprite.Sprite):
             is_border:bool=False,
             border_color:tuple=(0,0,0),
             is_text_fadding:bool=False,
-            antialias:bool=False
+            antialias:bool=False,
+            is_resizable:bool=True
             ):
         
         # --- Init ---
@@ -78,17 +80,21 @@ class Text(pg.sprite.Sprite):
         self.is_text_fadding = is_text_fadding
         self.is_text_centered = is_text_centered
         self.is_border = is_border
+        self.is_resizable = is_resizable
 
         # --- Font ---
-        self.font = pg.font.SysFont(font,size[1])
+        if self.is_resizable :
+            self.font = pg.font.SysFont(font,round(size[1]*Entity.zoom))
+        else:
+            self.font = pg.font.SysFont(font,round(size[1]))
         if self.is_border :
-            self.border_font = pg.font.SysFont(font, size[1], True)
+            self.border_font = pg.font.SysFont(font, round(size[1]), True)
 
         # --- Image ---
         self.image = self.font.render(text, antialias, color).convert_alpha()
         if self.is_border :
             self.image = add_outline_to_image(self.image, 1, border_color)
-        self.zoom_img()
+        self.base_image = self.image
 
         # --- Rect/Position ---
         if self.is_text_centered : 
@@ -112,15 +118,16 @@ class Text(pg.sprite.Sprite):
 
     # === ZOOM ===
     def zoom_img(self):
-        """Permet de changer la taille des images lors d'un zoom"""
-        if self.is_text_centered :
-            self.image = pg.transform.scale(
-                                    self.image, 
-                                    (len(self.text)*self.size[0]*Text.zoom, 
-                                    self.size[1]*Text.zoom)
-                                    )
-        else :
-            self.image = pg.transform.scale_by(self.image, Text.zoom)
+        if self.is_resizable:
+            """Permet de changer la taille des images lors d'un zoom"""
+            if self.is_text_centered :
+                self.image = pg.transform.scale(
+                                        self.image, 
+                                        (len(self.text)*round(self.size[0]*Entity.zoom), 
+                                        round(self.size[1]*Entity.zoom))
+                                        )
+            else :
+                self.image = scale_by(self.image, Entity.zoom)
 
     def draw(self, screen:pg.Surface):
         screen.blit(self.image, self.rect)
@@ -137,8 +144,8 @@ class Text(pg.sprite.Sprite):
         self.dy += self.movement[1]
 
         self.rect.topleft = (
-            (self.px_pos[0] + self.dx + camera_gap[0])*Text.zoom,
-            (self.px_pos[1] + self.dy + camera_gap[1])*Text.zoom
+            (self.px_pos[0] + self.dx + camera_gap[0])*Entity.zoom,
+            (self.px_pos[1] + self.dy + camera_gap[1])*Entity.zoom
         )
 
 
@@ -169,3 +176,5 @@ class TextHandler():
                 self.counter.start()
                 self.updatable_text_list.append(text)
                 self.text_list.remove(text)
+
+print(pg.version.ver)

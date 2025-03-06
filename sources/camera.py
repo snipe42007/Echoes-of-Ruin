@@ -6,16 +6,17 @@
 # Iportation de toutes les bibliotheques
 import pygame as pg
 
+from entity import Entity
 
-class Camera():
+
+class Camera(Entity):
 
     def __init__(self):
         self.is_camera_free = True
         self.camera_gap = (0, 0)
         self.screen_width = None
         self.screen_height = None
-        self.previous_zoom = 1
-        self.current_zoom = 1
+        self.previous_zoom = Entity.zoom
 
     def toggle_free_camera(self):
         """Permet de se balader en camera libre"""
@@ -30,7 +31,7 @@ class Camera():
             )
         self.is_camera_free = False
         #self.update(screen,None,None,player_pos)
-        self.previous_zoom = self.current_zoom
+        self.previous_zoom = Entity.zoom
 
 
     def get_is_camera_free(self):
@@ -69,8 +70,8 @@ class Camera():
         else:
             # Camera centree sur le joueur
             self.camera_gap = (
-                self.camera_gap[0] - player_pos[0]//self.current_zoom+(self.screen_width//2)//self.current_zoom,
-                self.camera_gap[1] - player_pos[1]//self.current_zoom+(self.screen_height//2)//self.current_zoom
+                self.camera_gap[0] - player_pos[0]//Entity.zoom+(self.screen_width//2)//Entity.zoom,
+                self.camera_gap[1] - player_pos[1]//Entity.zoom+(self.screen_height//2)//Entity.zoom
             )
             
             return self.camera_gap
