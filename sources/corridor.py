@@ -27,27 +27,33 @@ class Corridor(pg.sprite.Sprite):
         self.template2 = information[2]
         self.template1_relative_pos = information[3]
         
-        self.is_templates_near = False
+        self.is_templates_near = self.determine_is_template_near()
         
         self.corridor_absolute_pos_start_end_in_template = self.define_corridor_abs_pos_start_end_in_template()
         
-        if not self.distance_beetween_templates <= 1:
+        if not self.is_templates_near:
             self.corridor_absolute_pos_start_end_out_template = self.start_end_aStar_pos_founder(map)
-            self.is_templates_near = True
             self.succesive_position = self.found_succesive_position(map)
-        # if self.distance_beetween_templates <= 1:
-        #     self.corridor_absolute_pos_start_end_in_template == self.__found_opening_beetween_two_templates__()
-        
-        # else:    
-        #     self.corridor_absolute_pos_start_end_in_template = self.start_end_absolute_pos_founder()
-        #     self.corridor_absolute_pos_start_end_out_template = self.start_end_aStar_pos_founder(map)
-            
-        #     self.succesive_position = self.found_succesive_position(map)
+
+
+    def determine_is_template_near(self):
+        """ Renvoi True si les templates sont coller, False sinon
+
+        Returns:
+            bool: proche ou non
+        """
+        return self.distance_beetween_templates <= 0
 
 
     def define_corridor_abs_pos_start_end_in_template(self):
-        if self.distance_beetween_templates <= 1:
-            return self.__found_opening_beetween_two_templates__()
+        """ En fonction de si le template et proche ou non, créer soit une ouverture droite,
+            soit un couloir utilisant le aStar
+
+        Returns:
+            tupple: positions dans les deux templates du départ et de l'arrivé du couloir
+        """
+        if self.is_templates_near:
+            return self.found_opening_beetween_two_templates()
         return self.start_end_absolute_pos_founder()
 
 
@@ -253,7 +259,7 @@ class Corridor(pg.sprite.Sprite):
         return aStar(map, start_end[0], start_end[1])
     
     
-    def __found_opening_beetween_two_templates__(self): # a verifier que ca marche dans toute les circonstances
+    def found_opening_beetween_two_templates(self): # a verifier que ca marche dans toute les circonstances
         
         if self.template1_relative_pos[0] == 'left':
             x1 = (self.template1.origin[0] + self.template1.size[0])

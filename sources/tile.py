@@ -7,6 +7,8 @@
 import pygame as pg
 from entity import Entity
 
+from usefull_fonctions import image_loader
+
 # ========================
 #      CLASSE BLOCK
 # ========================
@@ -97,28 +99,22 @@ class Wall(pg.sprite.Sprite, Entity):
     Une cellule possede des murs compris entre 1 et 3 inclus"""
 
     
-    def __init__(self, x:int, y:int, width:int, height:int, image:pg.Surface, angle:int,
+    def __init__(self, x:int, y:int, width:int, height:int, img_link:str,
                  N:bool=False,  E:bool=False, S:bool=False,O:bool=False
                  ):
         super().__init__()
-        self.image = pg.transform.rotate(image,angle)
+        self.img_link = img_link
+        self.image = image_loader(self.img_link)
         self.base_image = self.image
         self.rect = pg.Rect(x, y, width, height)
         self.pos = (x, y)
-        self.angle = angle
         self.walls={'N':N, 'E':E, 'S':S, 'O':O}
-        if not angle == 0:
-            self.rotate_walls()
-    
-    # --- Gestion Murs ---
-    def rotate_walls(self):
-        """ Tourne les murs en fonction de l'angle de rotation"""
-        for i in range(self.angle//90):
-            (self.walls["N"],self.walls["E"],
-             self.walls["S"],self.walls["O"])=(self.walls["E"],self.walls["S"],
-                                                self.walls["O"],self.walls["N"])
-    
 
+    # --- Image ---
+    def zoom_img(self):
+        """Permet de changer la taille des images lors d'un zoom"""
+        self.image = pg.transform.scale(self.base_image, (32*Wall.zoom, 32*Wall.zoom))
+        
     # --- Getters ---
     def get_wall(self, string:str):
         """ Renvoie la valeur du mur demande"""
@@ -127,6 +123,12 @@ class Wall(pg.sprite.Sprite, Entity):
     def get_pos(self):
         return self.rect.x, self.rect.y
 
+    # --- Setters ---
+    def image_setter(self, img_link):
+        self.img_link = img_link
+        self.image = image_loader(img_link)
+        self.base_image = self.image
+        
     # === UPDATE ===
     def update(self,camera_gap:tuple[int, int]):
         self.rect.x = (self.pos[0] + camera_gap[0])*Entity.zoom
