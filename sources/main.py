@@ -45,10 +45,10 @@ FPS = 30
 
 
 # Images
-PLAYER_IMG = image_loader("../assets/images/player.png")
-GOBLIN_IMG = image_loader("../assets/images/goblin.png")
-BLUE_CELL_SELECTOR = image_loader("../assets/images/select_cell_blue.png")
-RED_CELL_SELECTOR = image_loader("../assets/images/select_cell_red.png")
+PLAYER_IMG = image_loader("../assets/images/debug/debug_entity/player.png")
+GOBLIN_IMG = image_loader("../assets/images/debug/debug_entity/goblin.png")
+BLUE_CELL_SELECTOR = image_loader("../assets/images/useful/select_cell_blue.png")
+RED_CELL_SELECTOR = image_loader("../assets/images/useful/select_cell_red.png")
 
 path = "../assets/images/items/weapons/"
 DEFAULT = pg.image.load("../assets/images/items/others/gold_coin.png")

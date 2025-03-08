@@ -84,7 +84,7 @@ def create_all_corridor(map, templates_list):
     template_distance_list = all_template_distance_founder(templates_list) # Liste des toutes les distances entre les templates
     all_templates_linked = False # booléen qui passe à vrai si tous les templates sont liées
     
-    print('template liste', len(template_distance_list))
+    
     # Ajoutes les templates au dico d'adjacence
     for template in templates_list:
         template_graph[template] = []
@@ -107,7 +107,7 @@ def create_all_corridor(map, templates_list):
                 # Ajoute le couloir à la liste des couloirs
                 corridor_list.append(Corridor(map, information_of_2_templates))
 
-        all_templates_linked = verify_all_template_linked(template_graph, len(corridor_list), len(templates_list) + 1)
+        all_templates_linked = verify_all_template_linked(template_graph, len(corridor_list), len(templates_list) + len(templates_list)//5)
     
     return corridor_list
         
