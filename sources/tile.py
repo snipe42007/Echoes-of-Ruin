@@ -109,11 +109,6 @@ class Wall(pg.sprite.Sprite, Entity):
         self.rect = pg.Rect(x, y, width, height)
         self.pos = (x, y)
         self.walls={'N':N, 'E':E, 'S':S, 'O':O}
-
-    # --- Image ---
-    def zoom_img(self):
-        """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale(self.base_image, (32*Wall.zoom, 32*Wall.zoom))
         
     # --- Getters ---
     def get_wall(self, string:str):
