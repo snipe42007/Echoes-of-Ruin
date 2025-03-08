@@ -8,16 +8,14 @@ import pygame as pg
 import random as rd
 
 from pathfinder import aStar
+from status_effect import StatusEffectsHandler, StatusEffect
+from entity import Entity
+from item import Inventory
 from counter import Counter
+from text_handler import Text, TextHandler
 
-class Player(pg.sprite.Sprite):
-    
-    # Variable de class
-    # Permet de partager des variables entre TOUTES les instances de la class
-    # Pour cela il faut faire <NomClass>.<variable> et non self.<variable>
-    FPS = 60
-    MAP = []
-    zoom = 1
+class Player(Entity):
+
 
     def __init__(self, image, pos:tuple, size:tuple):
         super().__init__()
@@ -50,6 +48,7 @@ class Player(pg.sprite.Sprite):
         self.dic_base_stats = {
             # --- Health ---
             "health":100,     # La vie du joueur
+            "max_health":100,
             # --- Defense ---
             "defense":0,
             # --- Movement speed ---
@@ -71,6 +70,7 @@ class Player(pg.sprite.Sprite):
         # Correspond aux stats apres que les items les changent
         self.dic_stats = {
             "health":self.dic_base_stats["health"],
+            "max_health":self.dic_base_stats["max_health"],
             "defense":self.dic_base_stats["defense"],
             "movement_speed":self.dic_base_stats["movement_speed"],
             "attack":self.dic_base_stats["attack"],
@@ -83,29 +83,22 @@ class Player(pg.sprite.Sprite):
         }
         self.is_attacking = False
 
-        # === INVENTAIRE ===
-        self.helmet = None
-        self.chestplate = None
-        self.gloves = None
-        self.pants = None
-        self.boots = None
-        self.necklace = None
-        self.ring = None
-        self.main_weapon = None
-        self.secondary_weapon = None
+        # === INVENTAIRE ET EFFETS===
+        self.inventory = Inventory(10)
+        self.effects_handler = StatusEffectsHandler()
+        
+        # === TEXT ===
+        self.text_list = TextHandler()
     
     
-    # ================
-    # === METHODES ===
-    # ================
+    # |||================|||
+    # |||=== METHODES ===|||
+    # |||================|||
 
-    # === ZOOM ===
 
-    def zoom_img(self):
-        """Permet de changer la taille des images lors d'un zoom"""
-        self.image = pg.transform.scale(self.base_image, (32*Player.zoom, 32*Player.zoom))
-
+    # =================================
     # === PATHFINDER ET DEPLACEMENT ===
+    # =================================
 
     def find_path(self, mob_coordinates=[]):
         """Trouve le chemin le plus court entre la position du joueur et la cible"""
@@ -117,39 +110,15 @@ class Player(pg.sprite.Sprite):
             return False
 
     # --- Getters ---
-    def get_current_path(self):
-        """Retourne le chemin actuel du joueur"""
-        return self.path
 
-    def get_pos(self):
+    def get_px_pos(self):
         """Retourne la position du joueur (en px)"""
         return self.rect.topleft
 
-    def get_current_cell(self):
-        """Retourne la position du joueur (en celules)"""
-        return self.current_cell_pos
-    
-    def get_is_moving(self):
-        """Indique si le joueur bouge vers une autre celule"""
-        return self.is_moving
 
-    def get_stat(self, stat):
-        return self.dic_stats[stat]
-
-    # --- Setters ---
-    def set_is_moving(self, booleen:bool):
-        """Modifie la valeur du deplacement du joueur"""
-        self.is_moving = booleen
-    
-    def set_end_pos(self, tuple:tuple):
-        """Modifie la valeur de end_pos"""
-        self.end_pos = tuple
-
-    def set_stat(self, stat_name:str, stat_value:int):
-        self.dic_stats[stat_name] = stat_value
-
-
+    # =================================
     # === INTERACTION ENTRE ENTITES ===
+    # =================================
 
     def get_raw_attack(self):
         return self.dic_stats["attack"]
@@ -157,13 +126,16 @@ class Player(pg.sprite.Sprite):
     def get_range(self):
         return self.dic_stats["attack_range"]
     
-    def attack_a_mob(self, mob_pos):
+    def get_is_alive(self):
+        return self.dic_stats["health"] > 0
+    
+    def attack_a_mob(self, mob_pos:tuple):
         """Fait l'action d'ataquer.
 
         Retourne None si n'est pas a portee
         """
         if (
-            abs(self.current_cell_pos[0] - mob_pos[0]) +
+            abs(self.current_cell_pos[0] - mob_pos[0]) <= self.dic_stats["attack_range"] and
             abs(self.current_cell_pos[1] - mob_pos[1]) <= self.dic_stats["attack_range"]
             ):
             self.is_attacking = True
@@ -191,21 +163,97 @@ class Player(pg.sprite.Sprite):
                     (self.dic_stats["defense"] - penetration), 0)*0.01
                     )
                 self.dic_stats["health"] += damage
-                return damage
-            return "Blocked"
-        return "Dodged"
+                text = damage
+            else:
+                text = "Blocked"
+        else:
+            text = "Dodged"
+        self.text_list.add_text(
+                    Text(
+                        "arial", str(text),
+                        (255,0,0), (10,10), 
+                        (self.current_cell_pos[0]*32 + 16, self.current_cell_pos[1]*32), 
+                        movement=(0,-1.5), duration=1,
+                        is_border=True, is_text_fadding=True
+                        )
+                    )
+    
+
+    # ============================
+    # === INVENTORY ET EFFECTS ===
+    # ============================
+
+    # === INVENTORY ===
+    
+    def add_item(self, item):
+        """Ajoute l'item a l'inventaire s'il y a de la place.
+        
+        La fonction priorise le stackage et ajoute le reste dans une nouvelle case."""
+        return self.inventory.add_item(item)
+
+    def remove_item(self, item_name:str, quantity:int=1):
+
+        return self.inventory.remove_item(item_name, quantity)
+        
+    def equipe_item(self, item_index):
+        """Change les stats du joueur en fonction de l'item equipee"""
+        # Recupere les infos de l'item dans l'inventaire
+        item = self.inventory.equipe_item(item_index)
+        if item is not None :
+            self.add_stat_to_player(item.stats)
+            
+    def unequipe_item(self, item_type):
+        """Change les stats du joueur en fonction de l'item equipee"""
+        item = self.inventory.unequipe_item(item_type)
+        if item is not None :
+            self.remove_stat_from_player(item.stats)
+
+    def use_item(self, item_index):
+        effects_list = self.inventory.use_item(item_index)
+        for effect in effects_list :
+            if type(effect) is StatusEffect :
+                self.effects_handler.add_status_effect(effect)
+    
+    def add_stat_to_player(self, dictionary:dict):
+        for key, value in dictionary.items():
+                    self.dic_stats[key] = value + self.dic_stats[key]
+
+    def remove_stat_from_player(self, dictionary:dict):
+        for key, value in dictionary.items():
+                    self.dic_stats[key] = self.dic_stats[key] - value
+
+    # ============
+    # === DRAW ===
+    # ============
+
+    def draw(self, screen:pg.Surface):
+        screen.blit(self.image, self.rect)
+        
 
 
+    # ==============
     # === UPDATE ===
+    # ==============
 
-    def update(self, deltatime, camera_gap, mob_coordinates):
+    def update(
+            self, deltatime:float, camera_gap:tuple,
+            mob_coordinates:tuple, textgroup:pg.sprite.Group
+            ):
         """Update la position du joueur"""
+
+        # ======================
+        # === A CHAQUE FRAME ===
+        # ======================
+        self.text_list.update(deltatime)
+        textgroup.add(self.text_list.get_updatable_text())
+        self.text_list.clear_updatable_text_list()
 
         action_points = 0 # Indique le nombre de tours qu'auront les mobs
 
         #  SI LE JOUEUR MEURT 
         if self.dic_stats["health"] <= 0:
-            self.kill()
+            pass
+            #self.kill()
 
         # SI LE JOUEUR EST SUR UNE CELULE
         if self.is_on_cell :
@@ -250,10 +298,23 @@ class Player(pg.sprite.Sprite):
 
         # Update la position (px) du joueur
         self.rect.topleft = (
-                        (self.previous_cell_pos[0]*32 + self.dx + camera_gap[0])*Player.zoom,
-                        (self.previous_cell_pos[1]*32 + self.dy + camera_gap[1])*Player.zoom
+                        (self.previous_cell_pos[0]*32 + self.dx + camera_gap[0])*Entity.zoom,
+                        (self.previous_cell_pos[1]*32 + self.dy + camera_gap[1])*Entity.zoom
                         )
+        
+        # =============================================================
+        # === SI LE JOUEUR A FAIT UNE ACTION / SI UN TOUR EST PASSE ===
+        # =============================================================
+        if action_points > 0: 
 
+            # Gere les effets de status
+            for effect_stats in self.effects_handler.update():
+                self.add_stat_to_player(effect_stats)
+            print(self.dic_stats["health"])
+            print(self.dic_stats["movement_speed"])
+            print("===================")
+
+        # =========================================================
         # Retourne le nombre de tours que doivent executer les mobs
         return action_points
         

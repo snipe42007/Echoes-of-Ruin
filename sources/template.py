@@ -81,10 +81,6 @@ class Template(pg.sprite.Sprite):
                     list_border.append((column, row)) # Ajoute les coordonnées
         return list_border
 
-    # def __eq__(self, template):
-    #     # Deux templates sont égaux si ils ont la même origine
-    #     return self.origin == template.origin
-
     def __str__(self):
         return str(self.content)
 

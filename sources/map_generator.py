@@ -57,8 +57,8 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group, tile_style:str, 
                     var = Ground(x*32, y*32, 32, 32, image_loader('../assets/images/useful/ground_tile.png'))
                 else:
                     var = Wall( x*32, y*32, 32, 32, 
-                                         image_loader(f'../assets/images/{biome}/{tile_style}/{tile_style}{elmt}.png'), N = elmt[0]=='w', E = elmt[1]=='w', 
-                                                                                                                        S = elmt[2]=='w', O = elmt[3]=='w')
+                                         f'../assets/images/{biome}/{tile_style}/{tile_style}{elmt}.png', N = elmt[0]=='w', E = elmt[1]=='w', 
+                                                                                                          S = elmt[2]=='w', O = elmt[3]=='w')
                     
             tilegroup.add(var) 
             new_row_for_map_object.append(var)
@@ -69,12 +69,21 @@ def add_entities_to_groups(map:list, tilegroup:pg.sprite.Group, tile_style:str, 
 # === Ajout des couloirs entre les templates
 
 def create_all_corridor(map, templates_list):
-    
+    """ Créer la liste contenant tous les couloirs à placer sur la map
+
+    Args:
+        map (list): map avec les templates placée
+        templates_list (list): liste des templates
+
+    Returns:
+        list: liste des couloirs
+    """
     # === Définition des variables === 
-    corridor_list = [] # Liste des couloirs sous forme d'objet Corridr, utilisé pour les ajouter à la map plus tard
+    corridor_list = [] # Liste des couloirs sous forme d'objet Corridor, utilisé pour les ajouter à la map plus tard
     template_graph = {} # Dictionnaire d'adjacences pour connaître les liens entre les templates
     template_distance_list = all_template_distance_founder(templates_list) # Liste des toutes les distances entre les templates
     all_templates_linked = False # booléen qui passe à vrai si tous les templates sont liées
+    
     
     # Ajoutes les templates au dico d'adjacence
     for template in templates_list:
@@ -98,111 +107,123 @@ def create_all_corridor(map, templates_list):
                 # Ajoute le couloir à la liste des couloirs
                 corridor_list.append(Corridor(map, information_of_2_templates))
 
-
-
-        # for template, link in template_graph.items():
-        #     if link == []:
-                
-        #         for information_of_2_templates in template_distance_list:
-                    
-        #             if template == information_of_2_templates[1]:
-        #                 template_distance_list.remove(information_of_2_templates) # Retire le tupple d'informations de la liste
-                        
-        #                 # Ajoute l'arc au dico d'adjacences
-        #                 template_graph[template].append(information_of_2_templates[2])
-        #                 template_graph[information_of_2_templates[2]].append(template)
-                        
-        #                 # Ajoute le couloir à la liste des couloirs
-        #                 corridor_list.append(Corridor(map, information_of_2_templates))
-                    
-        #             elif template == information_of_2_templates[2]:
-        #                 template_distance_list.remove(information_of_2_templates) # Retire le tupple d'informations de la liste
-                        
-        #                 # Ajoute l'arc au dico d'adjacences
-        #                 template_graph[template].append(information_of_2_templates[1])
-        #                 template_graph[information_of_2_templates[1]].append(template)
-                        
-        #                 # Ajoute le couloir à la liste des couloirs
-        #                 corridor_list.append(Corridor(map, information_of_2_templates))
-
-
-
-        all_templates_linked = verify_all_template_linked(template_graph)
+        all_templates_linked = verify_all_template_linked(template_graph, len(corridor_list), len(templates_list) + len(templates_list)//5)
     
     return corridor_list
         
 
-def verify_all_template_linked(template_graphe:dict):
+def verify_all_template_linked(template_graphe:dict, nb_corridor:int, min_nb_of_corridor:int):
     """ Fonction qui vérifie dans le dico d'adjacences des templates si ils sont tous liés
 
     Args:
         template_graphe (dict): dico d'adjacences
+        nb_corridor (int): taille de la liste des couloirs existant au moment de la vérification
+        min_nb_of_corridor (int): nombre minimum de templtes à placer si l'on veut être sûr que tous les templates sont relier
 
     Returns:
         bool: True s'ils sont tous liés, False sinon
     """
-    print('nice')
     for elt in template_graphe.values():
-        if elt == []:
+        if elt == [] or nb_corridor < min_nb_of_corridor:
             return False
     return True
 
 
 def add_corridor_to_map(map, corridor_list, tilegroup, tile_style:str, biome:str):
-    TILE_ALERT_DEBUG = image_loader('../assets/images/debug/debug_tile/alert_tile_debug.png')
+    """ Ajoute les couloirs fonctionnels à la map
+
+    Args:
+        map (list): map avec les templates
+        corridor_list (list): liste des couloirs à placer
+        tilegroup (pg.sprite.Group): groupe des tiles pygame
+        tile_style (str): style des tiles (ex: stone, sand, etc...)
+        biome (str): biome des images (pour les variantes)
+    """
+    # On ajoute les couloirs mais sous forme de Wall avec 4 murs à la map
+    add_brut_corridor_to_map(map, corridor_list, tilegroup, tile_style, biome)
     
     
+    # On parcours la liste des couloirs
+    for corridor in corridor_list:
+        # Si les templates sont coller
+        if corridor.is_templates_near:
+            
+            # On créer une ouverture dans chaque template vers l'autres templates templates 
+            open_tile(map, corridor.corridor_absolute_pos_start_end_in_template[0], corridor.corridor_absolute_pos_start_end_in_template[1])
+            open_tile(map, corridor.corridor_absolute_pos_start_end_in_template[1], corridor.corridor_absolute_pos_start_end_in_template[0])
+        
+        
+        # Si les templates ne sont pas proche
+        elif not corridor.is_templates_near:
+            
+            # On créer une liste contenant toutes les positions du couloirs + les positions dans les templates
+            all_positions = [corridor.corridor_absolute_pos_start_end_in_template[0]] + corridor.succesive_position + [corridor.corridor_absolute_pos_start_end_in_template[1]]
+            
+            # On ouvre les templates
+            open_tile(map, all_positions[0], all_positions[1])
+            open_tile(map, all_positions[-1], all_positions[-2])
+            
+            # Puis on ouvre chaque case du couloir une par une
+            for index_pos in range(1, len(all_positions) - 1):
+                # Ouverture avec la case suivante
+                open_tile(map, all_positions[index_pos], all_positions[index_pos + 1])
+                # Ouverture avec la case precedante
+                open_tile(map, all_positions[index_pos], all_positions[index_pos - 1])
+        
+        
+def open_tile(map:list, pos:tuple, next_pos:tuple):
+    """ Modifie le Wall au coordonné pos qui mène sur le Wall au coordonné next_pos
+
+    Args:
+        map (list): map avec les templates de placés
+        pos (tuple): position de la case que l'on veut modifier
+        next_pos (tuple): position de la case vers laquelle on veut qu'il y est un passage
+    """
+    tile_pos = map[pos[1]][pos[0]] # Récupère la case que l'on veut modifier pour plus de facilité
+
+    if pos[0] == next_pos[0]: # Les cases sont sur la même ligne
+        if pos[1] > next_pos[1]: # Si la case d'après est au dessus
+            tile_pos.walls['N'] = False
+            tile_pos.image_setter(tile_pos.img_link[:-8] + '0' + tile_pos.img_link[-7:])
+        
+        else: # Si la case d'après est au dessous
+            tile_pos.walls['S'] = False
+            tile_pos.image_setter(tile_pos.img_link[:-6] + '0' + tile_pos.img_link[-5:])
     
+    else: # Les cases sont sur la même colonne
+        if pos[0] > next_pos[0]: # Si la case d'après est à gauche
+            tile_pos.walls['O'] = False
+            tile_pos.image_setter(tile_pos.img_link[:-5] + '0' + tile_pos.img_link[-4:])
+        
+        else: # Si la case d'après est à droite
+            tile_pos.walls['E'] = False
+            tile_pos.image_setter(tile_pos.img_link[:-7] + '0' + tile_pos.img_link[-6:])
+
+
+def add_brut_corridor_to_map(map, corridor_list, tilegroup, tile_style:str, biome:str):
+    """ Ajoute les couloirs mais sous forme de Wall avec 4 murs
+
+    Args:
+        map (list): map avec les templates
+        corridor_list (list): liste des couloirs à placer
+        tilegroup (pg.sprite.Group): groupe des tiles pygame
+        tile_style (str): style des tiles (ex: stone, sand, etc...)
+        biome (str): biome des images (pour les variantes)
+    """
+    # On parcours laliste des couloirs
     for corridor in corridor_list:
         
-        open_template(map, corridor.corridor_absolute_pos_start_end_in_template[0], corridor.succesive_position[0])
-        open_template(map, corridor.corridor_absolute_pos_start_end_in_template[1], corridor.succesive_position[-1])
-        
-        
-        if not corridor.is_templates_near :
+        # Si les templates sont à plus de 1 de distance
+        if not corridor.is_templates_near:
             
-            for case in corridor.succesive_position:
-                x, y = case[0], case[1]
-                if not type(map[y][x]) == Wall:
-                    var = Block(x*32, y*32, 32, 32, TILE_ALERT_DEBUG)
-                tilegroup.add(var)
-                map[y][x] = var
-        
-        else : # Casser les murs entre templates
-            x1 = corridor.corridor_absolute_pos_start_end_in_template[0][0]
-            y1 = corridor.corridor_absolute_pos_start_end_in_template[0][1]
-            
-            x2 = corridor.corridor_absolute_pos_start_end_in_template[1][0]
-            y2 = corridor.corridor_absolute_pos_start_end_in_template[1][1]
-            
-            if corridor.distance_beetween_templates == 1:
-
-                if x1 == x2:
-                    x, y = x1, max([y1, y2]) - 1
-                    var = Block(x*32, y*32, 32, 32, TILE_ALERT_DEBUG)
-                
-                elif y2 == y2:
-                    x, y = max([x1, x2]) - 1, y1
-                    var = Block(x*32, y*32, 32, 32, TILE_ALERT_DEBUG)
+            # On parcours les positions successives du couloirs et on remplace dans la map par un Wall complet (4 murs)
+            for x, y in corridor.succesive_position:
+                var = Wall( x*32, y*32, 32, 32,
+                                        f'../assets/images/{biome}/{tile_style}/{tile_style}wwww.png', N = True, E = True,
+                                                                                                       S = True, O = True)
                 
                 tilegroup.add(var)
                 map[y][x] = var
-            
-            else:
-                
-                if x1 == x2:
-                    ...
-                
-                elif y1 == y2:
-                    ...
-
-        
-def open_template(map, pos, next_pos):
-    if pos[0]== next_pos[0]:
-        ...
-
-
-
 
 
 # === Ajout des templates ===
