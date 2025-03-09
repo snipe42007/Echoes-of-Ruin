@@ -38,7 +38,7 @@ def add_outline_to_image(image: pg.Surface, thickness: int, color: tuple, color_
 
 
 
-class Text(pg.sprite.Sprite, Entity):
+class Text(Entity, pg.sprite.Sprite):
     """Permet d'afficher du text.
     
     font = Police du text
@@ -74,7 +74,7 @@ class Text(pg.sprite.Sprite, Entity):
             ):
         
         # --- Init ---
-        super().__init__()
+        
         self.text = str(text)
         self.size = size
         self.is_text_fadding = is_text_fadding
@@ -90,20 +90,20 @@ class Text(pg.sprite.Sprite, Entity):
         if self.is_border :
             self.border_font = pg.font.SysFont(font, round(size[1]), True)
 
-        # --- Image ---
-        self.image = self.font.render(text, antialias, color).convert_alpha()
-        if self.is_border :
-            self.image = add_outline_to_image(self.image, 1, border_color)
-        self.base_image = self.image
-
         # --- Rect/Position ---
         if self.is_text_centered : 
-            self.px_pos = (px_pos[0] - len(text)*size[0]//2, px_pos[1])
+            self.px_pos = (px_pos[0] - len(text)*size[0]//4, px_pos[1])
         else :
             self.px_pos = px_pos
-        self.rect = pg.rect.Rect(self.px_pos, (len(text)*size[0],size[1]))
         self.movement = movement
         self.dx, self.dy = 0, 0
+
+        Entity.__init__(self, self.font.render(text, antialias, color).convert_alpha(), (0,0), px_pos)
+        pg.sprite.Sprite.__init__(self)
+        
+        # --- Image ---
+        if self.is_border :
+            self.image = add_outline_to_image(self.image, 1, border_color)
 
         # --- Duration ---
         if duration is not None :
@@ -111,7 +111,7 @@ class Text(pg.sprite.Sprite, Entity):
             self.counter = Counter(duration)
             self.counter.start()
     
-
+        
     # ================
     # === METHODES ===
     # ================
@@ -172,9 +172,9 @@ class TextHandler():
 
     def update(self, deltatime:float):
         if self.counter.update(deltatime):
-            for text in self.text_list :
+            if len(self.text_list) > 0 :
                 self.counter.start()
-                self.updatable_text_list.append(text)
-                self.text_list.remove(text)
+                self.updatable_text_list.append(self.text_list[0])
+                self.text_list.remove(self.text_list[0])
 
 print(pg.version.ver)

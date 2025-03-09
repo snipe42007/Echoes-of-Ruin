@@ -9,8 +9,8 @@ import pygame as pg
 from usefull_fonctions import scale_by
 
 
-class Entity():
-    
+class Entity:
+
     # Variable de class
     # Permet de partager des variables entre TOUTES les instances de la class
     # Pour cela il faut faire <NomClass>.<variable> et non self.<variable>
@@ -19,22 +19,42 @@ class Entity():
     MAP = [[]]
 
     zoom = 1
-    screen_ratio = (1,1)
+    screen_ratio = (1, 1)
     is_resize = False
 
-    def __init__(self):
+    def __init__(self, image, cell_pos, px_pos=None):
 
-        self.base_image = pg.Surface((100,100))
+        self.base_image = image
         self.image = self.base_image
-        self.rect = self.image.get_rect()
-        
+        if px_pos is None :
+            self.rect = self.image.get_rect(topleft=(cell_pos[0]*32, cell_pos[1]*32))
+            self.cell_pos = cell_pos
+        else:
+            self.rect = self.image.get_rect(topleft=px_pos)
+            self.cell_pos = (px_pos[0]//32, px_pos[1]//32)
 
     def zoom_img(self):
         """Permet de changer la taille des images lors d'un zoom"""
         self.image = scale_by(self.base_image, Entity.zoom)
+        self.rect = self.image.get_rect()
 
     def resize(self):
         """Permet de changer la taille des images lors d'un zoom"""
-        self.image = scale_by(scale_by(self.base_image, Entity.screen_ratio), Entity.zoom)
-        self.rect = self.image.get_rect(topleft=(self.rect.x*Entity.screen_ratio[0],
-                                                 self.rect.y*Entity.screen_ratio[1]))
+        self.image = scale_by(
+            scale_by(self.base_image, Entity.screen_ratio), Entity.zoom
+        )
+        self.rect = self.image.get_rect(
+            topleft=(
+                self.rect.x * Entity.screen_ratio[0],
+                self.rect.y * Entity.screen_ratio[1],
+            )
+        )
+
+    def draw(self, screen):
+        screen.blit(self.image, self.rect)
+
+    def update(self, camera_gap):
+        self.rect.topleft = (
+            (self.cell_pos[0] + camera_gap[0]) * Entity.zoom,
+            (self.cell_pos[1] + camera_gap[1]) * Entity.zoom,
+        )

@@ -22,99 +22,109 @@ from usefull_fonctions import image_loader
 # et pour que chaque classe puissent avoir leur propre contenue
 
 
-class Block(pg.sprite.Sprite, Entity):
-    """ Reprensente un objet plein qui ne peut etre traverse"""
+class Block(Entity, pg.sprite.Sprite):
+    """Reprensente un objet plein qui ne peut etre traverse"""
 
-    
-    def __init__(self, x:int, y:int, 
-                 width:int, height:int, image:pg.Surface, angle:int=0
-                 ):
-        super().__init__()
-        self.image = pg.transform.rotate(image,angle)
-        self.base_image = self.image
-        self.rect = pg.Rect(x, y, width, height)
-        self.pos = (x, y)
+    def __init__(
+        self,
+        cell_pos:tuple,
+        image = pg.Surface((32, 32))
+    ):
+        Entity.__init__(self, image, cell_pos)
+        pg.sprite.Sprite.__init__(self)
 
-    
+        self.cell_pos = cell_pos
+
     # --- Getters ---
-    def get_wall(self, arg:str):
-        """ Renvoie "True" lorsque l'on demande le mur, car un block est forcement plein. """
+    def get_wall(self, arg: str):
+        """Renvoie "True" lorsque l'on demande le mur, car un block est forcement plein."""
         return True
 
     # === UPDATE ===
-    def update(self, camera_gap:tuple[int,int]):
-        self.rect.x = (self.pos[0] + camera_gap[0])*Entity.zoom
-        self.rect.y = (self.pos[1] + camera_gap[1])*Entity.zoom
+    def update(self, camera_gap: tuple[int, int], *arg):
+        self.rect.x = (self.cell_pos[0] * 32 + camera_gap[0]) * Entity.zoom
+        self.rect.y = (self.cell_pos[1] * 32 + camera_gap[1]) * Entity.zoom
 
     # --- Surcharge d'operateur ---
     def __str__(self) -> str:
         return str(self.rect)
 
     def __repr__(self):
-        return 'Block'
-
+        return "Block"
 
 
 # ========================
 #      CLASSE GROUND
 # ========================
 
-class Ground(pg.sprite.Sprite, Entity):
-    """ Reprensente un sol vide qui peut etre traverse"""
 
-    def __init__(self, x:int, y:int, width:int, height:int,
-                  image:pg.Surface
-                  ):
-        super().__init__()
-        self.image = image
-        self.base_image = self.image
-        self.rect = pg.Rect(x, y, width, height)
-        self.pos = (x, y)
+class Ground(Entity, pg.sprite.Sprite):
+    """Reprensente un sol vide qui peut etre traverse"""
+
+    def __init__(
+        self,
+        cell_pos:tuple
+    ):
+        Entity.__init__(self,pg.Surface((32, 32)), cell_pos)
+        pg.sprite.Sprite.__init__(self)
+
+        self.cell_pos = cell_pos
+        
+        self.image.fill((10, 10, 10, 255))
 
     # --- Getters ---
-    def get_wall(self, arg:str):
-        """ Renvoie "False" lorsque l'on demande le mur, car un sol est forcement vide. """
+    def get_wall(self, arg: str):
+        """Renvoie "False" lorsque l'on demande le mur, car un sol est forcement vide."""
         return False
 
     # === UPDATE ===
-    def update(self, camera_gap:tuple[int, int]):
-        self.rect.x = (self.pos[0]  + camera_gap[0])*Entity.zoom
-        self.rect.y = (self.pos[1]  + camera_gap[1])*Entity.zoom
-    
+    def update(self, camera_gap: tuple[int, int], *arg):
+        self.rect.x = (self.cell_pos[0] * 32 + camera_gap[0]) * Entity.zoom
+        self.rect.y = (self.cell_pos[1] * 32 + camera_gap[1]) * Entity.zoom
+
     # --- Surcharge d'operateur ---
     def __str__(self):
         return str(self.rect)
 
     def __repr__(self):
-        return 'Ground'
+        return "Ground"
 
 
 # ========================
 #      CLASSE WALL
 # ========================
 
-class Wall(pg.sprite.Sprite, Entity):
-    """ Represente une image de 32x32 representant un morceau du labyrinthe.
+
+class Wall(Entity, pg.sprite.Sprite):
+    """Represente une image de 32x32 representant un morceau du labyrinthe.
 
     Une cellule possede des murs compris entre 1 et 3 inclus"""
 
-    
-    def __init__(self, x:int, y:int, width:int, height:int, img_link:str,
-                 N:bool=False,  E:bool=False, S:bool=False,O:bool=False
-                 ):
-        super().__init__()
+    def __init__(
+        self,
+        cell_pos:tuple,
+        img_link: str,
+        N: bool = False,
+        E: bool = False,
+        S: bool = False,
+        O: bool = False,
+    ):
+        Entity.__init__(self,pg.Surface((32, 32)), cell_pos)
+        pg.sprite.Sprite.__init__(self)
         self.img_link = img_link
-        self.image = image_loader(self.img_link)
-        self.base_image = self.image
-        self.rect = pg.Rect(x, y, width, height)
-        self.pos = (x, y)
-        self.walls={'N':N, 'E':E, 'S':S, 'O':O}
-        
+
+        self.is_active = False
+        self.is_seen = False
+
+        self.cell_pos = cell_pos
+        self.walls = {"N": N, "E": E, "S": S, "O": O}
+
+        self.image_setter(self.img_link)
     # --- Getters ---
-    def get_wall(self, string:str):
-        """ Renvoie la valeur du mur demande"""
+    def get_wall(self, string: str):
+        """Renvoie la valeur du mur demande"""
         return self.walls[string]
-    
+
     def get_pos(self):
         return self.rect.x, self.rect.y
 
@@ -123,15 +133,30 @@ class Wall(pg.sprite.Sprite, Entity):
         self.img_link = img_link
         self.image = image_loader(img_link)
         self.base_image = self.image
-        
+
+    def draw(self, screen):
+        if self.is_active:
+            screen.blit(self.image, self.rect)
+            if not self.is_seen:
+                fog = pg.Surface((self.rect.width, self.rect.height))
+                fog.set_alpha(100)
+                screen.blit(fog, self.rect)
+
     # === UPDATE ===
-    def update(self,camera_gap:tuple[int, int]):
-        self.rect.x = (self.pos[0] + camera_gap[0])*Entity.zoom
-        self.rect.y = (self.pos[1] + camera_gap[1])*Entity.zoom
-    
+    def update(self, camera_gap: tuple[int, int], cell_pos_seen):
+
+        if cell_pos_seen is not None:
+            self.is_seen = False
+            if self.cell_pos in cell_pos_seen:
+                self.is_seen = True
+                self.is_active = True
+
+        self.rect.x = (self.cell_pos[0] * 32 + camera_gap[0]) * Entity.zoom
+        self.rect.y = (self.cell_pos[1] * 32 + camera_gap[1]) * Entity.zoom
+
     # --- Surcharge d'operateur ---
     def __str__(self) -> str:
         return str(self.rect)
 
     def __repr__(self):
-        return 'Wall'
+        return "Wall"

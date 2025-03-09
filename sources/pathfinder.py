@@ -12,6 +12,7 @@ from queue import PriorityQueue
 # === FONCTIONS ===
 # =================
 
+
 def h(cell1, cell2):
     """Heuristique : distance de Manhattan."""
     x1, y1 = cell1
@@ -20,23 +21,30 @@ def h(cell1, cell2):
 
 
 def aStar(
-        map:list, start:tuple[int, int], 
-        end:tuple[int, int], mob_coordinates:list=[]
-        ) -> list[tuple[int, int]]:
+    map: list, start: tuple[int, int], end: tuple[int, int], mob_coordinates: list = []
+) -> list[tuple[int, int]]:
     """Retourne une liste contenant les cellules sur le chemin vers la cellule finale.
     Le debut et la fin apparraissent dans cette liste"""
     # --- Verif des infos transmises ---
-    if (not type(map) == list and type(map[0]) == list and 
-        not len(map[0]) >= start[0] >= 0 and len(map) >= start[1] >= 0 and 
-        not len(map[0]) >= end[0] >= 0 and len(map) >= end[1] >= 0 and
-        not end in mob_coordinates
+    if (
+        not type(map) == list
+        and type(map[0]) == list
+        and not len(map[0]) >= start[0] >= 0
+        and len(map) >= start[1] >= 0
+        and not len(map[0]) >= end[0] >= 0
+        and len(map) >= end[1] >= 0
+        and not end in mob_coordinates
     ):
         return None
-    
+
     # Initialisation des scores
-    g_score = {(x,y): float('inf') for x in range(len(map[0])) for y in range(len(map))}
+    g_score = {
+        (x, y): float("inf") for x in range(len(map[0])) for y in range(len(map))
+    }
     g_score[start] = 0
-    f_score = {(x,y): float('inf') for x in range(len(map[0])) for y in range(len(map))}
+    f_score = {
+        (x, y): float("inf") for x in range(len(map[0])) for y in range(len(map))
+    }
     f_score[start] = h(start, end)
 
     # File des priorités
@@ -46,10 +54,10 @@ def aStar(
     # Stockage des chemins
     came_from = {}
     # Direction des voisins
-    neighbor_direction = {"N":"S", "S":"N", "E":"O", "O":"E"}
+    neighbor_direction = {"N": "S", "S": "N", "E": "O", "O": "E"}
 
     while not open_set.empty():
-        current:tuple[int, int] = open_set.get()[1]
+        current: tuple[int, int] = open_set.get()[1]
 
         # Si la destination est atteinte
         if current == end:
@@ -61,16 +69,26 @@ def aStar(
             path.reverse()
             return path
 
-        
         # Vérification des voisins
         x, y = current
-        for direction, (dx, dy) in {'N': (0, -1), 'S': (0, 1), 'E': (1, 0), 'O': (-1, 0)}.items():
+        for direction, (dx, dy) in {
+            "N": (0, -1),
+            "S": (0, 1),
+            "E": (1, 0),
+            "O": (-1, 0),
+        }.items():
             neighbor = (x + dx, y + dy)
-            
+
             # Vérification des limites et des murs
-            if (0 <= neighbor[0] < len(map[0]) and 0 <= neighbor[1] < len(map) and 
-                not map[y][x].get_wall(direction) and not map[neighbor[1]][neighbor[0]].get_wall(neighbor_direction[direction])
-                and neighbor not in mob_coordinates):
+            if (
+                0 <= neighbor[0] < len(map[0])
+                and 0 <= neighbor[1] < len(map)
+                and not map[y][x].get_wall(direction)
+                and not map[neighbor[1]][neighbor[0]].get_wall(
+                    neighbor_direction[direction]
+                )
+                and neighbor not in mob_coordinates
+            ):
 
                 temp_g_score = g_score[current] + 1
 
