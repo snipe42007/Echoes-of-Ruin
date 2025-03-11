@@ -24,7 +24,6 @@ def game_loop(
     droped_item_group,
     mob_cell_pos,
     camera_gap,
-    is_window_fullscreen,
     WIDTH,
     HEIGHT,
     exit
@@ -76,9 +75,8 @@ def game_loop(
         if event.type == pg.KEYDOWN:
             # MODE PLEIN ECRAN
             if event.key == pg.K_F11 or event.key == pg.K_ESCAPE:
-                change_display(WIDTH, HEIGHT, is_window_fullscreen)
-                is_window_fullscreen = not is_window_fullscreen
-
+                pg.display.toggle_fullscreen()
+                
             # === CLAVIER ===
             # --- CAMERA ---
             # Change entre la camera libre et la camera centre sur le joueur
@@ -223,4 +221,4 @@ def game_loop(
     hud.draw(screen)
 
     pg.display.update()  # Permet d'afficher les changements faits dans la boucle
-    return run, mode, is_window_fullscreen, camera_gap
+    return run, mode, camera_gap

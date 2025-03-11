@@ -267,7 +267,7 @@ class ItemSlotHolder(Entity):
 
         # Item Slot
         self.item_slot_img = pg.image.load(
-            "assets/images/items/item_slots/item_slot.png"
+            "sources/assets/images/items/item_slots/item_slot.png"
         )
         self.item_slot_list = []
 
@@ -343,7 +343,7 @@ class EquipementSlotHolder(Entity):
         self.margin_height = max((height // 2 - 4 * 32 * InventoryViewer.zoom) // 2, 0)
 
         # Item Slot
-        path = "assets/images/items/item_slots/"
+        path = "sources/assets/images/items/item_slots/"
         self.empty_slot_img = pg.image.load(path + "item_slot.png")
         self.locked_slot_img = pg.image.load(path + "locked_item_slot.png")
 
@@ -655,7 +655,7 @@ def check_if_ratio_changed(current_screen_ratio, screen_ratio):
 
 
 def inventory_view_loop(
-    screen, clock, inv_viewer, player, is_window_fullscreen, WIDTH, HEIGHT
+    screen, clock, inv_viewer, player, WIDTH, HEIGHT
 ):
     run = True
     mode = "inventory"
@@ -686,8 +686,7 @@ def inventory_view_loop(
         if event.type == pg.KEYDOWN:
             # MODE PLEIN ECRAN
             if event.key == pg.K_F11 or event.key == pg.K_ESCAPE:
-                change_display(WIDTH, HEIGHT, is_window_fullscreen)
-                is_window_fullscreen = not is_window_fullscreen
+                pg.display.toggle_fullscreen()
             if event.key == pg.K_e:
                 mode = "game"
 
@@ -699,12 +698,12 @@ def inventory_view_loop(
     inv_viewer.draw(screen)
 
     pg.display.update()
-    return run, mode, is_window_fullscreen
+    return run, mode
 
 
 if __name__ == "__main__":
 
-    path = "assets/images/items/weapons/"
+    path = "sources/assets/images/items/weapons/"
     DEFAULT = pg.image.load(path + "Dagger.png")
     SWORD = pg.image.load(path + "Sword.png")
     CLUB = pg.image.load(path + "Wooden_club.png")

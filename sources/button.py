@@ -6,6 +6,7 @@
 # Iportation de toutes les bibliotheques
 import pygame as pg
 
+from text_handler import Text
 
 class ClickableObject:
 
@@ -42,10 +43,12 @@ class ClickableObject:
 
 class Button(ClickableObject):
 
-    def __init__(self, x, y, size, text, bg_color):
+    def __init__(self, x, y, size:tuple, text:Text, bg_color:tuple):
 
         self.text = text
         self.image = pg.Surface(size)
+        self.bg_color = bg_color
+        
         self.image.fill(bg_color)
         self.image.blit(self.text.image, self.text.rect)
         self.rect = self.image.get_rect(topleft=(x, y))
@@ -57,6 +60,12 @@ class Button(ClickableObject):
         self.is_active = True
 
         super().__init__(self.rect)
+        
+    def resize(self, size:tuple):
+        self.image = pg.Surface(size)
+        self.image.fill(self.bg_color)
+        self.image.blit(self.text.image, (self.rect.width // 2- self.text.rect.width//2 , self.rect.height // 2- self.text.rect.height//2))
+        self.rect = self.image.get_rect(topleft=(self.rect.x, self.rect.y))
 
     def draw(self, screen: pg.Surface):
         if self.is_active:

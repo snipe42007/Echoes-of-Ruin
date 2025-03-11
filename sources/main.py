@@ -10,16 +10,18 @@ import pygame as pg
 from item import ConsumableItem, EquipableItem, DropedItem
 from inventory_loop import InventoryViewer, inventory_view_loop
 from status_effect import StatusEffect
-from template import get_random_list_of_templates
+from button import Button
+from text_handler import Text
 from usefull_fonctions import image_loader
-from map_generator import map_generator
-from event_listener import generate_map, generate_goblin
+from event_listener import generate_map, generate_goblin, create_button
 from camera import Camera
 from player import Player
 from exit import Exit
 from entity import Entity
 from cursor import CellSelector
 from game_loop import game_loop
+from menu_loop import menu_loop
+from settings_loop import settings_loop
 from tile import *
 from spawn import get_all_spawn_pos, get_random_spawn_pos
 
@@ -28,7 +30,7 @@ pg.init()
 info_object = pg.display.Info()
 # Constantes
 WIDTH, HEIGHT = info_object.current_w, info_object.current_h  # Taille de la fenetre
-
+WIDTH, HEIGHT = 1920, 1080
 # Creation de la fenetre
 pg.display.set_caption("Rogue-like")
 
@@ -38,12 +40,12 @@ FPS = 60
 
 
 # Images
-PLAYER_IMG = image_loader("assets/images/debug/debug_entity/player.png")
-BLUE_CELL_SELECTOR = image_loader("assets/images/useful/select_cell_blue.png")
-RED_CELL_SELECTOR = image_loader("assets/images/useful/select_cell_red.png")
+PLAYER_IMG = image_loader("sources/assets/images/debug/debug_entity/player.png")
+BLUE_CELL_SELECTOR = image_loader("sources/assets/images/useful/select_cell_blue.png")
+RED_CELL_SELECTOR = image_loader("sources/assets/images/useful/select_cell_red.png")
 
-path = "assets/images/items/weapons/"
-DEFAULT = pg.image.load("assets/images/items/others/gold_coin.png")
+path = "sources/assets/images/items/weapons/"
+DEFAULT = pg.image.load("sources/assets/images/items/others/gold_coin.png")
 SWORD = pg.image.load(path + "Sword.png")
 CLUB = pg.image.load(path + "Wooden_club.png")
 SPIKED_CLUB = pg.image.load(path + "Spiked_wooden_club.png")
@@ -70,7 +72,6 @@ def main():
     # === PRELIMINAIRES ===
     run = True  # Booleen permetant au jeu de tourner
     clock = pg.time.Clock()  # Permet de limiter le framerate
-    is_window_fullscreen = True
     mob_cell_pos = []
 
     all_spawn_cell_pos = generate_map(tile_group)
@@ -124,12 +125,14 @@ def main():
             get_random_spawn_pos(all_spawn_cell_pos),
         )
     )
-
+    
+    
+    button_list = create_button("Jouer", "Parametres", "Quitter")
     # === AUTRE ===
     # Recupere une liste des positions des entites
 
     pause = False
-    mode = "game"
+    mode = "main_menu"
 
     # =========================
     # === BOUCLE PRINCIPALE ===
@@ -137,8 +140,26 @@ def main():
 
     while run:
         match mode:
+            case "main_menu":
+                run, mode = menu_loop(
+                    screen,
+                    clock, 
+                    run, 
+                    mode,
+                    button_list)
+            
+            case "settings":
+                run, mode = settings_loop(
+                    screen,
+                    clock, 
+                    run, 
+                    mode, 
+                    button_play,
+                    button_settings,
+                    button_quit)
+                
             case "game":
-                run, mode, is_window_fullscreen, camera_gap = game_loop(
+                run, mode, camera_gap = game_loop(
                     screen,
                     clock,
                     camera,
@@ -150,19 +171,17 @@ def main():
                     droped_item_group,
                     mob_cell_pos,
                     camera_gap,
-                    is_window_fullscreen,
                     WIDTH,
                     HEIGHT,
                     exit,
                 )
 
             case "inventory":
-                run, mode, is_window_fullscreen = inventory_view_loop(
+                run, mode = inventory_view_loop(
                     screen,
                     clock,
                     inv_viewer,
                     player,
-                    is_window_fullscreen,
                     WIDTH,
                     HEIGHT,
                 )

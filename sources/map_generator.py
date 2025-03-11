@@ -59,7 +59,7 @@ def add_entities_to_groups(
             elmt = map[y][x]
             var = Block(
                 (x, y),
-                image_loader("assets/images/debug/debug_tile/alert_tile_debug.png"),
+                image_loader("sources/assets/images/debug/debug_tile/alert_tile_debug.png"),
             )  # <- Block qui indique une erreur
             # Si l'elmt est un entier ET que son code et correct, on l'ajoute au group
             if type(elmt) is int:  # <- Check si elmt est un entier
@@ -73,7 +73,7 @@ def add_entities_to_groups(
                 else:
                     var = Wall(
                         (x, y),
-                        f"assets/images/{biome}/{tile_style}/{tile_style}{elmt}.png",
+                        f"sources/assets/images/{biome}/{tile_style}/{tile_style}{elmt}.png",
                         N= elmt[0] == "w",
                         E= elmt[1] == "w",
                         S= elmt[2] == "w",
@@ -285,7 +285,7 @@ def add_brut_corridor_to_map(
             for x, y in corridor.succesive_position:
                 var = Wall(
                     (x, y),
-                    f"assets/images/{biome}/{tile_style}/{tile_style}wwww.png",
+                    f"sources/assets/images/{biome}/{tile_style}/{tile_style}wwww.png",
                     N=True,
                     E=True,
                     S=True,

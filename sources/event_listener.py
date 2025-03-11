@@ -18,7 +18,8 @@ from camera import Camera
 from player import Player
 from goblin import Goblin
 from entity import Entity
-from cursor import CellSelector
+from button import Button
+from text_handler import Text
 from tile import *
 from spawn import get_all_spawn_pos, get_random_spawn_pos
 
@@ -46,7 +47,7 @@ def generate_map(tile_group):
 
 def generate_goblin(goblin_group, all_spawn_cell_pos, mob_cell_pos):
     nb_goblin = rd.randint(4,8)
-    GOBLIN_IMG = image_loader("assets/images/debug/debug_entity/goblin.png")
+    GOBLIN_IMG = image_loader("sources/assets/images/debug/debug_entity/goblin.png")
     for _ in range(nb_goblin):
         goblin = Goblin(GOBLIN_IMG, get_random_spawn_pos(all_spawn_cell_pos), (32, 32))
         goblin_group.add(goblin)
@@ -62,3 +63,17 @@ def generate_level():
     mob_cell_pos = []
     
     generate_goblin(goblin_group,generate_map(tile_group), mob_cell_pos)
+    
+def create_button(*text):
+    list_button = []
+    print(text)
+    for txt in text:
+        print(txt)
+        list_button.append(Button(100, 400, (200, 100),
+                                Text(
+                                "arial", txt, (0,0,0), (40,40), (100, 50)
+                                )
+                                , (100,100,100)
+                                )
+                           )
+    return list_button
