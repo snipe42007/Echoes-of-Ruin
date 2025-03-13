@@ -1,28 +1,21 @@
 # Projet Echoes of Ruin
 
 ## Description  
-Echoes of Ruin est une application qui permet de [fonctionnalité principale].  
-Elle a été développée dans le cadre des Trophées de la NSI 2025 pour [but du projet].  
+Echoes of Ruin est un jeu style Rogue, l’objectif est d’aller le plus loin possible dans une suite de niveau tous différents. Et si le joueur vient à mourir, alors il perd tous son inventaire et doit recommencer de zéro.
+Il a été développée dans le cadre des Trophées de la NSI 2025 car nous avions comme problématique de départ de faire un jeu basé sur un labyrinthe aléatoire.
 
 ## Installation  
 Clonez le dépôt
 
 ## Utilisation
 - Via un IDE Python, exécuter le fichier main.py
-- Ouvrir un navigateur (Chrome ou Firefox)
-- Dans la barre d'adresse du navigateur, entrer : localhost/index.py
-- Puis, laissez-vous guider  
+- Puis, laissez-vous guider
 
 ## Technologies utilisées
-Python 3.10
-HTML/CSS
-JavaScript
+Python 3.14
 
 ## Modules à installer
-- http.server
-- cgi
-- cgitb
-- csv
+- pygame
 
 ## Auteurs
 - Rhein Kilyan
