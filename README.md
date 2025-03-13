@@ -5,7 +5,7 @@ Echoes of Ruin est un jeu style Rogue, l’objectif est d’aller le plus loin p
 Il a été développée dans le cadre des Trophées de la NSI 2025 et nous avions comme problématique de départ de faire un jeu basé sur un labyrinthe aléatoire.
 
 ## Installation  
-Clonez le dépôt
+Clonez le dépôt ou installer le fichier ZIP et l'extraire.
 
 ## Utilisation
 - Via un IDE Python, exécuter le fichier main.py
