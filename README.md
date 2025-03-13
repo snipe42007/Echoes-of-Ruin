@@ -9,6 +9,7 @@ Clonez le dépôt ou installer le fichier ZIP et l'extraire.
 
 ## Utilisation
 - Via un IDE Python, ouvrir le dossier Echoes_of_Ruin. Dans le dossier sources, exécuter le fichier main.py
+- L'IDE python doit etre capable d'ouvrir les dossiers et non des fichiers seuls. (par exemple : spyder est a eviter, visual studio code est recommandé)
 
 ## Technologies utilisées
 Python 3.14
