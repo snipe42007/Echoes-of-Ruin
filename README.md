@@ -8,14 +8,15 @@ Il a été développée dans le cadre des Trophées de la NSI 2025 et nous avion
 Clonez le dépôt ou installer le fichier ZIP et l'extraire.
 
 ## Utilisation
-- Via un IDE Python, exécuter le fichier main.py
-- Puis, laissez-vous guider
+- Via un IDE Python, ouvrir le dossier Echoes_of_Ruin. Dans le dossier sources, exécuter le fichier main.py
 
 ## Technologies utilisées
 Python 3.14
 
 ## Modules à installer
 - pygame
+- pandas
+- os
 
 ## Auteurs
 - Rhein Kilyan
