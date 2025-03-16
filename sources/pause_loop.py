@@ -47,6 +47,7 @@ def pause_loop(screen:pg.Surface, clock, run, mode, button_list):
         if button_list[1].update():
             mode = "main_menu"
             
+            
     # Actualisation de l'affichage
     screen.fill("black")
     # Récupération des dimensions actuelles de la fenêtre

@@ -42,7 +42,7 @@ def menu_loop(screen:pg.Surface, clock, run, mode, button_list):
                 ClickableObject.is_m3_pressed = False
     
         if button_list[0].update():
-            mode = "generate_level"
+            mode = "stash"
         if button_list[1].update():
             mode = "settings"
         if button_list[2].update():

@@ -23,6 +23,7 @@ class Entity:
     zoom = 1
     screen_ratio = (1, 1)
     is_resize = False
+    is_changing_zoom = False
 
     def __init__(self, image, cell_pos, px_pos=None):
 

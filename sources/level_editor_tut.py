@@ -251,12 +251,12 @@ def level_editor_loop():
 	
 			template = add_nb_template(template_replace_name(change_format(world_data),creator_list_tile_clear()))
 	
-			with open(f'sources/data/rooms_load/room_load{room}_data.csv', 'w', newline='') as csvfile:
+			with open(f'data/rooms_load/room_load{room}_data.csv', 'w', newline='') as csvfile:
 				writer = csv.writer(csvfile, delimiter = ',')
 				for row in world_data:
 					writer.writerow(row)
 		
-			with open(f'sources/data/debug_templates/rooms{room}_data.csv', 'w', newline='') as csvfile:
+			with open(f'data/debug_templates/rooms{room}_data.csv', 'w', newline='') as csvfile:
 				writer = csv.writer(csvfile, delimiter = ',')
 				for row in template:
 					writer.writerow(row)    

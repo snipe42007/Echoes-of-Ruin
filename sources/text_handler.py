@@ -94,7 +94,7 @@ class Text(Entity, pg.sprite.Sprite):
 
         # --- Rect/Position ---
         if self.is_text_centered : 
-            self.px_pos = (px_pos[0] - len(text)*size[0]//4, px_pos[1])
+            self.px_pos = (px_pos[0] - len(text)*size[0]//2, px_pos[1])
         else :
             self.px_pos = px_pos
         self.movement = movement

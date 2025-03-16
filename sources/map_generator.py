@@ -77,10 +77,10 @@ def add_entities_to_groups(
                     var = Wall(
                         (x, y),
                         f"sources/assets/images/{biome}/{tile_style}/tile_dungeon/{elmt}.png",
-                        N= elmt[0] == "w",
-                        E= elmt[1] == "w",
-                        S= elmt[2] == "w",
-                        O= elmt[3] == "w",
+                        N= elmt[-4] == "w",
+                        E= elmt[-3] == "w",
+                        S= elmt[-2] == "w",
+                        O= elmt[-1] == "w",
                     )
 
             tilegroup.add(var)

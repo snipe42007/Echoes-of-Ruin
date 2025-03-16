@@ -216,6 +216,8 @@ class DropedItem(Entity, pg.sprite.Sprite):
         self.is_hidden = False
         if self.cell_pos in mob_cell_pos:
             self.is_hidden = True
+        if self.cell_pos == player.previous_cell_pos :
+            self.is_hidden = True
 
         # Update la position (px) du joueur
         self.rect.topleft = (

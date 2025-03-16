@@ -7,7 +7,7 @@ from template import get_random_list_of_templates
 from usefull_fonctions import image_loader, csv_to_list
 from item import DropedItem, EquipableItem, ConsumableItem, StatusEffect
 from map_generator import map_generator
-from goblin import Goblin
+from goblin import Ennemy
 from entity import Entity
 from spawn import get_all_spawn_pos, get_random_spawn_pos
 from player import Player
@@ -114,12 +114,12 @@ def generate_goblin(goblin_group, all_spawn_cell_pos, mob_cell_pos):
     nb_goblin = rd.randint(4,8)
     GOBLIN_IMG = image_loader("sources/assets/images/entity/goblin.png")
     for _ in range(nb_goblin):
-        goblin = Goblin(GOBLIN_IMG, get_random_spawn_pos(all_spawn_cell_pos), (32, 32))
+        goblin = Ennemy(GOBLIN_IMG, get_random_spawn_pos(all_spawn_cell_pos), (32, 32))
         goblin_group.add(goblin)
         mob_cell_pos.append(goblin.get_current_cell())
     
         
-def generate_level(screen):
+def generate_level():
     
     #exit = Exit(D_DAGGER, get_random_spawn_pos(all_spawn_cell_pos))
     # === GENERE LE PLAYER ===
@@ -148,46 +148,23 @@ def level_generator_loop(screen:pg.Surface, text, dropped_item_group, player):
     text.draw(screen)
     pg.display.update()
     
-    tile_group, goblin_group, dropped_item_group, text_group, mob_cell_pos, all_spawn_cell_pos = generate_level(screen)
+    tile_group, goblin_group, dropped_item_group, text_group, mob_cell_pos, all_spawn_cell_pos = generate_level()
     
     generate_items(dropped_item_group, all_spawn_cell_pos)
     
     PLAYER_IMG = image_loader("sources/assets/images/entity/player.png")
     exit = Exit(PLAYER_IMG, get_random_spawn_pos(all_spawn_cell_pos))
     
-    if player is None :
-        
-        # Images
-        PLAYER_IMG = image_loader("sources/assets/images/entity/player.png")
-        BLUE_CELL_SELECTOR = image_loader("sources/assets/images/usefull/select_cell_blue.png")
-        RED_CELL_SELECTOR = image_loader("sources/assets/images/usefull/select_cell_red.png")
 
-        player = Player(PLAYER_IMG, get_random_spawn_pos(all_spawn_cell_pos))
-        inv_viewer = InventoryViewer(player.inventory, screen.get_size())
-        
-        # === GENERE LA CAMERA ===
-        camera = Camera()
-        
-        # === GENERE LE CURSEUR ===
-        cursor = CellSelector(BLUE_CELL_SELECTOR, RED_CELL_SELECTOR, (0, 0))
-        cursor.set_alpha(100)
-        
-        hud = HUD(5, 5, (150, 18))
-        
-        return ("game",
-                tile_group,
-                goblin_group,
-                dropped_item_group,
-                text_group,
-                mob_cell_pos,
-                player, 
-                inv_viewer, 
-                camera, 
-                cursor,
-                hud,
-                exit)
-    player.current_cell_pos = get_random_spawn_pos(all_spawn_cell_pos)
+    
+    player.previous_cell_pos = get_random_spawn_pos(all_spawn_cell_pos)
+    player.current_cell_pos = player.previous_cell_pos
+    player.rect.topleft = (
+            player.previous_cell_pos[0] * 32 * Entity.zoom,
+            player.previous_cell_pos[1] * 32 * Entity.zoom,
+        )
     player.end_pos = player.current_cell_pos
+    Entity.is_changing_zoom = True
     return ("game",
             tile_group,
             goblin_group,

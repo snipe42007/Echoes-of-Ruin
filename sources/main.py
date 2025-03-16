@@ -8,15 +8,18 @@
 # Iportation de toutes les bibliotheques
 import pygame as pg
 
+
+
 # Importation des fichiers secondaires
-from inventory_loop import inventory_view_loop
 from text_handler import Text
-from event_listener import create_button
+from event_listener import generate_player, generate_hud, generate_inv_viewer, generate_stash, create_button
+
+from inventory_loop import inventory_view_loop
 from level_generator import level_generator_loop
 from game_loop import game_loop
 from menu_loop import menu_loop
 from settings_loop import settings_loop
-from tile import *
+from stash import stash_loop
 from game_over_loop import game_over_loop
 from pause_loop import pause_loop
 from level_editor_tut import level_editor_loop
@@ -47,11 +50,11 @@ def main():
     clock = pg.time.Clock()  # Permet de limiter le framerate
     
     
-    button_list_main_menu = create_button("Jouer", "Parametres", "Editeur de niveaux", "Quitter")
-    button_list_settings = create_button("Plein Ecran", "Fenetré", "Retour")
-    button_pause_list = create_button("Reprendre", "Menu principal")
+    button_list_main_menu = create_button((400, 100), "Jouer", "Parametres", "Editeur de niveaux", "Quitter")
+    button_list_settings = create_button((400, 100), "Plein Ecran", "Fenetré", "Retour")
+    button_pause_list = create_button((400, 100), "Reprendre", "Menu principal")
     
-    button_game_over = create_button("Menu principal")[0]
+    button_game_over = create_button((400, 100), "Menu principal")[0]
     text_game_over = Text("arial", "Vous êtes mort.", (180, 20, 20), (50, 50), (0, 50))
     text_map_generator = Text("arial", "Chargement", (180, 20, 20), (50, 50), (0, 100))
     
@@ -60,14 +63,17 @@ def main():
     dropped_item_group = None
     text_group = None
     mob_cell_pos = None
-    player = None
-    inv_viewer = None
-    camera = None 
-    camera_gap = None
-    cursor = None
-    hud = None
-    exit = None
 
+    camera_gap = None
+    exit = None
+    
+    player = generate_player()
+    stash = generate_stash(screen.get_size(), player)
+    
+    camera, cursor, hud = generate_hud()
+    
+    inv_viewer = generate_inv_viewer(screen, player)
+    
     mode = "main_menu"
     is_map_editor = False
 
@@ -110,8 +116,7 @@ def main():
                     exit
                 )
 
-            case "inventory":
-                WIDTH, HEIGHT = screen.get_size()
+            case "inventory": 
                 run, mode = inventory_view_loop(
                     screen,
                     clock,
@@ -120,36 +125,25 @@ def main():
                 )
                 
             case "generate_level":
-                if player is None : 
-                    (mode,
-                    tile_group,
-                    goblin_group,
-                    dropped_item_group,
-                    text_group,
-                    mob_cell_pos,
-                    player, 
-                    inv_viewer, 
-                    camera, 
-                    cursor,
-                    hud,
-                    exit) = level_generator_loop(screen, text_map_generator, dropped_item_group, player)
-                    
-                else :
-                    (mode,
-                    tile_group,
-                    goblin_group,
-                    dropped_item_group,
-                    text_group,
-                    mob_cell_pos,
-                    exit) = level_generator_loop(screen, text_map_generator, dropped_item_group, player)
+                (mode,
+                tile_group,
+                goblin_group,
+                dropped_item_group,
+                text_group,
+                mob_cell_pos,
+                exit) = level_generator_loop(screen, text_map_generator, dropped_item_group, player)
                 
                 player_px_pos = player.get_px_pos()
                 camera_gap = (
                     (player_px_pos[0]//2, player_px_pos[1]//2)
                 )  # Correspond au decalage total cause par la camera (en px)
+                
+            case "stash":
+                run, mode = stash_loop(screen, clock, stash, player)
+                
             case "game_over":
                 run, mode = game_over_loop(screen, clock, run, mode, button_game_over, text_game_over)
-                player = None # Reset le joueur
+                player = generate_player()
                 
             case "pause" :
                 run, mode = pause_loop(screen, clock, run, mode, button_pause_list)
