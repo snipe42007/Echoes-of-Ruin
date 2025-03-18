@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # ======================
 # === INITIALISATION ===
 # ======================
@@ -9,30 +11,30 @@
 class StatusEffect:
     """Un effet de status dont les effets sont permanent (soin, poison, etc...)
 
-    le parametre 'is_not_continuous' indique si les effets ont lieu chaque tour"""
+    le parametre 'is_continuous' indique si les effets ont lieu chaque tour"""
 
     def __init__(
-        self, name: str, duration: int, is_not_continuous: bool = False, **kwargs
+        self, name: str, duration: int, is_continuous: bool = True, kwargs={}
     ):
         self.name = name
         self.duration = duration
-        self.is_not_continuous = is_not_continuous
+        self.is_continuous = is_continuous
         self.stats = kwargs
-        if self.is_not_continuous:
+        if not self.is_continuous:
             self.first_update = True
 
     def change_duration(self, value: int):
         self.duration += value
 
     def copy(self):
-        var = StatusEffect(self.name, self.duration, self.is_not_continuous)
+        var = StatusEffect(self.name, self.duration, self.is_continuous)
         var.stats = self.stats.copy()
         return var
 
     def update(self):
         if self.duration > 0:
             self.duration -= 1
-            if self.is_not_continuous:
+            if not self.is_continuous:
                 if self.first_update:
                     self.first_update = False
                     return self.stats
@@ -81,7 +83,7 @@ class StatusEffectsHandler:
 
             if effect.duration <= 0:
 
-                if effect.is_not_continuous:
+                if not effect.is_continuous:
                     for key, value in effect.stats.items():
                         effect_stats_dict[key] = effect_stats_dict.get(key, 0) - value
 

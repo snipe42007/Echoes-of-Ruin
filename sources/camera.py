@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # ======================
 # === INITIALISATION ===
 # ======================
@@ -29,7 +31,6 @@ class Camera(Entity):
             player_pos[1] // self.previous_zoom,
         )
         self.is_camera_free = False
-        # self.update(screen,None,None,player_pos)
         self.previous_zoom = Entity.zoom
 
     def get_is_camera_free(self):

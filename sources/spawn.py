@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # =======================================================================
 # === Créer la liste de toutes les cases où les entités peuvent spawn ===
 # =======================================================================
@@ -26,7 +28,7 @@ def get_all_spawn_pos(map):
     spawn_pos = []
     # On parcours la map
     for y in range(len(map)):
-        for x in range(len(map)):
+        for x in range(len(map[0])):
             # Si la case est un mur, on l'ajoute à la liste des positions de spawn
             if type(map[y][x]) == Wall:
                 spawn_pos.append((x, y))

@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # =============================
 # === Création des couloirs ===
 # =============================
@@ -325,6 +327,15 @@ class Corridor(pg.sprite.Sprite):
                     (current_template_pos[0], current_template_pos[1] - 1)
                 )
 
+            else:
+                print(pos_for_Astar)
+                print(pos)
+                print(type(map[current_template_pos[1]][current_template_pos[0]]))
+                print(type(map[current_template_pos[1] - 1][current_template_pos[0]]))
+                print(type(map[current_template_pos[1]][current_template_pos[0] + 1]))
+                print(type(map[current_template_pos[1] + 1][current_template_pos[0]]))
+                print(type(map[current_template_pos[1]][current_template_pos[0] - 1]))
+                print(self.distance_beetween_templates)
         return tuple(pos_for_Astar)
 
     def found_succesive_position(self, map):
@@ -518,8 +529,8 @@ def all_template_distance_founder(template_list):
 
 
 def determine_vertical_position_of_two_templates(current_template, other_template):
-    """Renvoie une chaîne de charactère présisant où se trouve le premier template
-        verticalement par rapport à l'autre
+    """ Renvoie une chaîne de charactère présisant où se trouve le premier template
+        verticalement par rapport à l'autre en comparant les origines des templates
 
     Args:
         current_template (Template): template de référence, c'est de lui dont on présisera la position par rapport à l'autre
@@ -528,7 +539,7 @@ def determine_vertical_position_of_two_templates(current_template, other_templat
     Returns:
         str: présice où se trouve le premier template par rapport à l'autre
     """
-    if current_template.origin[1] < other_template.origin[1]:  # S'il est en-dessous
+    if current_template.origin[1] < other_template.origin[1]:  # S'il est au dessus
         return "above"
     elif current_template.origin[1] > other_template.origin[1]:  # S'il est en-desous
         return "under"
@@ -537,8 +548,8 @@ def determine_vertical_position_of_two_templates(current_template, other_templat
 
 
 def determine_horizontal_position_of_two_templates(current_template, other_template):
-    """Renvoie une chaîne de charactère présisant où se trouve le premier template
-        horizontalement par rapport à l'autre
+    """ Renvoie une chaîne de charactère présisant où se trouve le premier template
+        horizontalement par rapport à l'autre en comparant les origines des templates
 
     Args:
         current_template (Template): template de référence, c'est de lui dont on présisera la position par rapport à l'autre
@@ -556,7 +567,8 @@ def determine_horizontal_position_of_two_templates(current_template, other_templ
 
 
 def distance_caltulator_beetween_two_template(template1, template2, template1_position):
-    """Renvoi la distance entre deux templates en fonction de leurs bords les plus proche
+    """ Renvoi la distance entre deux templates en fonction de leurs bords les plus proche
+        qui sont déterminés à partir de leurs positions relatives
 
     Args:
         template1 (Template): template dont on dira la position
@@ -570,39 +582,7 @@ def distance_caltulator_beetween_two_template(template1, template2, template1_po
     if template1_position[0] == "left":
 
         if template1_position[1] == "above":
-            # Calcul de la différence entre les coordonnées des bords
-            horizontal_soustraction = template2.origin[0] - (
-                template1.origin[0] + template1.size[0]
-            )
-            vertical_soustraction = template2.origin[1] - (
-                template1.origin[1] + template1.size[1]
-            )
-
-            # Si aucune des droites passant par les bords du template1 ne passe par template2
-            if horizontal_soustraction >= 0 and vertical_soustraction >= 0:
-                # On renvoi la distance de manathan entre les deux templates
-                return (
-                    horizontal_soustraction + vertical_soustraction,
-                    template1,
-                    template2,
-                    template1_position,
-                )
-            else:
-                # Sinon la distance entre deux qui n'est pas négative
-                if horizontal_soustraction > vertical_soustraction:
-                    return (
-                        horizontal_soustraction,
-                        template1,
-                        template2,
-                        (template1_position[0], None),
-                    )
-                else:
-                    return (
-                        vertical_soustraction,
-                        template1,
-                        template2,
-                        (None, template1_position[1]),
-                    )
+            return(distance_left_above(template1, template2, template1_position))
 
         elif template1_position[1] == "same":
             return (
@@ -746,8 +726,76 @@ def distance_caltulator_beetween_two_template(template1, template2, template1_po
             )
 
 
+# L'origine du template1 se trouve à gauche de celle du template2 
+def distance_left_above(template1, template2, template1_position):
+    # Calcul de la différence entre les coordonnées des bords
+    horizontal_soustraction = template2.origin[0] - (
+        template1.origin[0] + template1.size[0]
+    )
+    vertical_soustraction = template2.origin[1] - (
+        template1.origin[1] + template1.size[1]
+    )
+
+    # Si aucune des droites passant par les bords du template1 ne passe par template2
+    if horizontal_soustraction >= 0 and vertical_soustraction >= 0:
+        # On renvoi la distance de manathan entre les deux templates
+        return (
+            horizontal_soustraction + vertical_soustraction,
+            template1,
+            template2,
+            template1_position,
+        )
+    else:
+        # Sinon la distance entre deux qui n'est pas négative
+        if horizontal_soustraction > vertical_soustraction:
+            return (
+                horizontal_soustraction,
+                template1,
+                template2,
+                (template1_position[0], None),
+            )
+        else:
+            return (
+                vertical_soustraction,
+                template1,
+                template2,
+                (None, template1_position[1]),
+            )
+
+
+def distance_left_same(template1, template2, template1_position):
+    ...
+
+
+def distance_left_under(template1, template2, template1_position):
+    ...
+
+
+# L'origine du template1 se trouve à droite de celle du template2
+def distance_right_above(template1, template2, template1_position):
+    ...
+
+
+def distance_right_same(template1, template2, template1_position):
+    ...
+
+
+def distance_right_under(template1, template2, template1_position):
+    ...
+
+
+# L'origine du template1 se trouve sur la même ligne que celle du template2
+def distance_same_above(template1, template2, template1_position):
+    ...
+
+
+def distance_same_under(template1, template2, template1_position):
+    ...
+
+
 def insertion_sort(list, elt):
-    """Tri récusivement les distances entre les templates au moment de les ajouters à la liste
+    """ Tri récusivement les distances entre les templates au moment de les ajouters à la liste
+        pour que les templates soient triés dans l'ordre croissant
 
     Args:
         list (list): list des distances entre les templates

@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 from item import Item, ConsumableItem, EquipableItem
 
 class Inventory:
@@ -38,6 +40,8 @@ class Inventory:
                     return item
         elif len(self.item_list) < self.item_list_size:
             self.item_list.append(item)
+        else:
+            return item
         self.update()
 
     def stack_items(self, item_to_stack: Item) -> Item:
@@ -54,18 +58,25 @@ class Inventory:
     def remove_item(self, item_name, quantity=1) -> None | Item:
         """Enleve"""
 
-        new_item = []
+        new_item = None
         for item in self.item_list[::-1]:
             item: Item
             if item.name == item_name:
-                result = item.remove_quantity(quantity)
-                new_item.append(result[0])
-                quantity = result[1]
+                if new_item is None :
+                    new_item, quantity = item.remove_quantity(quantity)
+                else:
+                    quantity = item.remove_quantity(quantity)[1]
+                    new_item.add_quantity(quantity)
             if quantity <= 0:
-                self.update()
-                return new_item
+                break
         self.update()
         return new_item
+    
+    def transfer_item(self, other, item):
+        item = self.remove_item(item.name, item.quantity)
+        print(item)
+        other.add_item(item)
+        self.update()
 
     def search(self, item: Item) -> bool:
         """Recherche si un item avec ce nom est dans l'inventaire."""
@@ -88,7 +99,7 @@ class Inventory:
 
     # === EQUIPEMENT ===
 
-    def equipe_item(self, item_index):
+    def equip_item(self, item_index):
         """Change les stats du joueur en fonction de l'item equipee"""
         # Recupere les infos de l'item dans l'inventaire
         item: EquipableItem = self.item_list[item_index]
@@ -114,7 +125,7 @@ class Inventory:
         else:
             print("error: pas equipable")
 
-    def unequipe_item(self, item_type):
+    def unequip_item(self, item_type):
         """Change les stats du joueur en fonction de l'item equipee"""
         if self.dic_equiped_item[item_type] is not None:
             item = self.dic_equiped_item[item_type]

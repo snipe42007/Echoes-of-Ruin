@@ -1,3 +1,6 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
+
 class Counter:
     """Sert a compter (du temps, des tours, etc...).Compte à reboure ou en avançant."""
 

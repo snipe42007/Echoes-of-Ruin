@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # ======================
 # === INITIALISATION ===
 # ======================
@@ -81,6 +83,7 @@ def aStar(
 
             # Vérification des limites et des murs
             if (
+                type(neighbor) is not int and
                 0 <= neighbor[0] < len(map[0])
                 and 0 <= neighbor[1] < len(map)
                 and not map[y][x].get_wall(direction)

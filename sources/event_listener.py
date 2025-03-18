@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # ======================
 # === INITIALISATION ===
 # ======================
@@ -5,60 +7,88 @@
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
 import pygame as pg
-import random as rd
 
-# Importation des fichiers secondaires
-from item import ConsumableItem, EquipableItem, DropedItem
-from inventory_loop import InventoryViewer, inventory_view_loop
-from status_effect import StatusEffect
-from template import get_random_list_of_templates
-from usefull_fonctions import image_loader
-from map_generator import map_generator
-from camera import Camera
+
+from text_handler import Text
+from inventory import Inventory
+from button import Button
 from player import Player
-from goblin import Goblin
-from entity import Entity
+from hud import HUD
+from item import EquipableItem
 from cursor import CellSelector
-from tile import *
-from spawn import get_all_spawn_pos, get_random_spawn_pos
+from camera import Camera
+from inventory_loop import InventoryViewer
+from usefull_fonctions import image_loader
 
 
-# =====================
-# === SPRITE GROUPS ===
-# =====================
+def create_button(size, *text):
+    list_button = []
+    for txt in text:
+        list_button.append(
+            Button(
+                0,
+                0,
+                size,
+                Text("arial", txt, (0, 0, 0), (40, 40), (100, 50)),
+                (100, 100, 100),
+            )
+        )
+    return list_button
 
 
-def generate_map(tile_group):
-# Listes des templates
+def scaled_background(width, height):
+    """Renvoie l'image de fond du menu mise à l'échelle de la fenêtre
 
-    templates_list = get_random_list_of_templates(rd.randint(3,6))
-    print(len(templates_list))
+    Args:
+        width (int): largeur de l'écran
+        height (int): heuteur de l'écran
 
-    # === GENERE LA MAP ET LES COULOIRS ===
-    map = map_generator(templates_list, tile_group)  # Map principale
-    all_spawn_pos = get_all_spawn_pos(map)
-
-    Entity.MAP = map
-
-    return all_spawn_pos
-
+    Returns:
+        pygame_surface_Surface: image de fond redimmensionnée
+    """
+    background = image_loader("sources/assets/images/background/castle.png")
+    return pg.transform.scale(background, (width, height))
 
 
-def generate_goblin(goblin_group, all_spawn_cell_pos, mob_cell_pos):
-    nb_goblin = rd.randint(4,8)
-    GOBLIN_IMG = image_loader("assets/images/debug/debug_entity/goblin.png")
-    for _ in range(nb_goblin):
-        goblin = Goblin(GOBLIN_IMG, get_random_spawn_pos(all_spawn_cell_pos), (32, 32))
-        goblin_group.add(goblin)
-        mob_cell_pos.append(goblin.get_current_cell())
-    
-        
-def generate_level():
-    
-    tile_group = pg.sprite.Group()
-    goblin_group = pg.sprite.Group()
-    droped_item_group = pg.sprite.Group()
-    text_group = pg.sprite.Group()
-    mob_cell_pos = []
-    
-    generate_goblin(goblin_group,generate_map(tile_group), mob_cell_pos)
+def generate_player():
+    """Genere le joueur"""
+    return Player(image_loader("sources/assets/images/entity/player.png"), (0, 0))
+
+
+def generate_stash(screen_size, player):
+    from stash import Stash
+    BLUE_CELL_SELECTOR = image_loader(
+        "sources/assets/images/usefull/select_cell_blue.png"
+    )
+    stash = Stash(Inventory(20), player.inventory, screen_size)
+    stash.stash_inv.add_item(EquipableItem("test", BLUE_CELL_SELECTOR, "test"))
+    return stash
+
+
+def generate_hud():
+
+    # Images
+    BLUE_CELL_SELECTOR = image_loader(
+        "sources/assets/images/usefull/select_cell_blue.png"
+    )
+    RED_CELL_SELECTOR = image_loader(
+        "sources/assets/images/usefull/select_cell_red.png"
+    )
+
+    # === GENERE LE CURSEUR ===
+    cursor = CellSelector(BLUE_CELL_SELECTOR, RED_CELL_SELECTOR, (0, 0))
+    cursor.set_alpha(100)
+
+    return (Camera(), cursor, HUD(5, 5, (150, 18)))
+
+
+def generate_inv_viewer(screen_size, player):
+    return InventoryViewer(player.inventory, screen_size)
+
+
+def generate(screen_size):
+    player = generate_player()
+    stash = generate_stash(screen_size, player)
+    inv_viewer = generate_inv_viewer(screen_size, player)
+    camera, cursor, hud = generate_hud()
+    return player, stash, inv_viewer, camera, cursor, hud

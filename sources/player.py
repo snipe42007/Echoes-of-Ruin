@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # ======================
 # === INITIALISATION ===
 # ======================
@@ -220,16 +222,16 @@ class Player(Entity):
 
         return self.inventory.remove_item(item_name, quantity)
 
-    def equipe_item(self, item_index):
+    def equip_item(self, item_index):
         """Change les stats du joueur en fonction de l'item equipee"""
         # Recupere les infos de l'item dans l'inventaire
-        item = self.inventory.equipe_item(item_index)
+        item = self.inventory.equip_item(item_index)
         if item is not None:
             self.add_stat(item.stats)
 
-    def unequipe_item(self, item_type):
+    def unequip_item(self, item_type):
         """Change les stats du joueur en fonction de l'item equipee"""
-        item = self.inventory.unequipe_item(item_type)
+        item = self.inventory.unequip_item(item_type)
         if item is not None:
             self.remove_stat(item.stats)
 
@@ -242,6 +244,8 @@ class Player(Entity):
     def add_stat(self, dictionary: dict, is_stat_shown=False):
         for key, value in dictionary.items():
             self.dic_stats[key] = value + self.dic_stats[key]
+            if self.dic_stats["health"] > self.dic_stats["max_health"]:
+                self.dic_stats["health"] = self.dic_stats["max_health"]
             if is_stat_shown:
                 if value < 0:
                     self.text_list.add_text(
@@ -312,11 +316,6 @@ class Player(Entity):
         self.text_list.clear_updatable_text_list()
 
         action_points = 0  # Indique le nombre de tours qu'auront les mobs
-
-        #  SI LE JOUEUR MEURT
-        if self.dic_stats["health"] <= 0:
-            pass
-            # self.kill()
 
         # SI LE JOUEUR EST SUR UNE CELULE
         if self.is_on_cell:

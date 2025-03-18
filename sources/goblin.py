@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # ======================
 # === INITIALISATION ===
 # ======================
@@ -129,13 +131,13 @@ class Enemy(Entity, pg.sprite.Sprite):
     def equipe_item(self, item_index):
         """Change les stats du joueur en fonction de l'item equipee"""
         # Recupere les infos de l'item dans l'inventaire
-        item = self.inventory.equipe_item(item_index)
+        item = self.inventory.equip_item(item_index)
         if item is not None:
             self.add_stat(item.stats)
 
     def unequipe_item(self, item_type):
         """Change les stats du joueur en fonction de l'item equipee"""
-        item = self.inventory.unequipe_item(item_type)
+        item = self.inventory.unequip_item(item_type)
         if item is not None:
             self.remove_stat(item.stats)
 
@@ -163,7 +165,7 @@ class Enemy(Entity, pg.sprite.Sprite):
 
     def find_path(self, end_pos, mob_coordinates=[]) -> bool:
         """Trouve le chemin le plus court entre la position du goblin et la cible"""
-        var = aStar(Goblin.MAP, self.current_cell_pos, end_pos, mob_coordinates)
+        var = aStar(Ennemy.MAP, self.current_cell_pos, end_pos, mob_coordinates)
         if var is not None:  # Si le chemin existe
             self.path = var[1:-1]
             return len(self.path) > 0
@@ -270,15 +272,14 @@ class Enemy(Entity, pg.sprite.Sprite):
         # ======================
 
         self.text_list.update(deltatime)
-        for text in self.text_list.get_updatable_text() :
+        for text in self.text_list.get_updatable_text():
             textgroup.add(text)
         self.text_list.clear_updatable_text_list()
 
         value_to_return = None
         damage_to_player = None
         is_a_valid_path = False
-        self.action_points += action_points
-
+        
         if cell_pos_seen is not None:
             self.is_seen = False
             if self.current_cell_pos in cell_pos_seen:
@@ -299,49 +300,55 @@ class Enemy(Entity, pg.sprite.Sprite):
 
         # S'IL EST SUR UNE CELLULE
         if self.is_on_cell:
-            # Si le mob peut ataquer
             if (
-                self.dic_stats["attack_range"] > 1
-                and abs(self.current_cell_pos[0] - player_current_cell[0])
-                + abs(self.current_cell_pos[1] - player_current_cell[1])
-                <= self.dic_stats["attack_range"]
-                or abs(self.current_cell_pos[0] - player_current_cell[0])
-                <= self.dic_stats["attack_range"]
-                <= 1
-                and abs(self.current_cell_pos[1] - player_current_cell[1])
-                <= self.dic_stats["attack_range"]
-                <= 1
-            ):
-
-                if (
-                    self.action_points >= self.dic_stats["attack_speed"]
-                ):  # Si le mob a assez de point d'action
-                    damage_to_player = self.dic_stats["attack"]
-                    self.action_points -= self.dic_stats["attack_speed"]
-
-            # Si le mob n'est pas a portee d'attaque
-            # S'il peut bouger
-            elif (
                 abs(player_current_cell[0] - self.current_cell_pos[0])
                 + abs(player_current_cell[1] - self.current_cell_pos[1])
                 <= self.dic_stats["vision"]
             ):
-                is_a_valid_path = self.find_path(player_current_cell, mob_coordinates)
-                if (
-                    is_a_valid_path
-                    and self.action_points >= self.dic_stats["movement_time"]
-                ):  # S'il existe un chemin
-                    self.current_cell_pos = self.path.pop(0)
-                    value_to_return = self.previous_cell_pos
-                    self.is_on_cell = False
-                    self.animation_speed_multiplier = (
-                        self.action_points // self.dic_stats["movement_time"]
-                    )
-                    self.action_points -= self.dic_stats["movement_time"]
-                    self.counter.start()
+                self.action_points += action_points
 
-            elif not is_a_valid_path:  # S'il n'y a pas de chemin
-                self.action_points = 0
+                # Si le mob peut ataquer
+                if (
+                    self.dic_stats["attack_range"] > 1
+                    and abs(self.current_cell_pos[0] - player_current_cell[0])
+                    + abs(self.current_cell_pos[1] - player_current_cell[1])
+                    <= self.dic_stats["attack_range"]
+                    or abs(self.current_cell_pos[0] - player_current_cell[0])
+                    <= self.dic_stats["attack_range"]
+                    <= 1
+                    and abs(self.current_cell_pos[1] - player_current_cell[1])
+                    <= self.dic_stats["attack_range"]
+                    <= 1
+                ):
+
+                    if (
+                        self.action_points >= self.dic_stats["attack_speed"]
+                    ):  # Si le mob a assez de point d'action
+                        damage_to_player = self.dic_stats["attack"]
+                        self.action_points -= self.dic_stats["attack_speed"]
+
+                # Si le mob n'est pas a portee d'attaque
+                # S'il peut bouger
+                else:
+                    if self.action_points >= self.dic_stats["movement_time"]:
+                        is_a_valid_path = self.find_path(
+                            player_current_cell, mob_coordinates
+                        )
+                        if (
+                            is_a_valid_path
+                            and self.action_points >= self.dic_stats["movement_time"]
+                        ):  # S'il existe un chemin
+                            self.current_cell_pos = self.path.pop(0)
+                            value_to_return = self.previous_cell_pos
+                            self.is_on_cell = False
+                            self.animation_speed_multiplier = (
+                                self.action_points // self.dic_stats["movement_time"]
+                            )
+                            self.action_points -= self.dic_stats["movement_time"]
+                            self.counter.start()
+                            
+                        else:
+                            self.action_points -= action_points
 
         # S'IL N'EST PAS SUR UNE CELLULE
         else:
@@ -353,13 +360,13 @@ class Enemy(Entity, pg.sprite.Sprite):
                     self.dx += (32 * self.animation_speed_multiplier) / (
                         (self.current_cell_pos[0] - self.previous_cell_pos[0])
                         * self.base_moving_time
-                        * Goblin.FPS
+                        * Ennemy.FPS
                     )
                 if self.current_cell_pos[1] - self.previous_cell_pos[1] != 0:
                     self.dy += (32 * self.animation_speed_multiplier) / (
                         (self.current_cell_pos[1] - self.previous_cell_pos[1])
                         * self.base_moving_time
-                        * Goblin.FPS
+                        * Ennemy.FPS
                     )
             else:  # Lorsqu'il arrive sur une cellule
                 self.is_on_cell = True
@@ -387,7 +394,7 @@ class Enemy(Entity, pg.sprite.Sprite):
         )
 
 
-class Goblin(Enemy):
+class Ennemy(Enemy):
 
     def __init__(self, image, pos, size):
         super().__init__(image, pos, size, 75, 0, 75, 25, 1, 0, 20, 0, 0)

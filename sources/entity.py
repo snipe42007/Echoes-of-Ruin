@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # ======================
 # === INITIALISATION ===
 # ======================
@@ -21,6 +23,7 @@ class Entity:
     zoom = 1
     screen_ratio = (1, 1)
     is_resize = False
+    is_changing_zoom = False
 
     def __init__(self, image, cell_pos, px_pos=None):
 
@@ -55,6 +58,6 @@ class Entity:
 
     def update(self, camera_gap):
         self.rect.topleft = (
-            (self.cell_pos[0] + camera_gap[0]) * Entity.zoom,
-            (self.cell_pos[1] + camera_gap[1]) * Entity.zoom,
+            (self.cell_pos[0]*32 + camera_gap[0]) * Entity.zoom,
+            (self.cell_pos[1]*32 + camera_gap[1]) * Entity.zoom,
         )

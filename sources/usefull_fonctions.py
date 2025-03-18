@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # ======================
 # === INITIALISATION ===
 # ======================
@@ -5,7 +7,7 @@
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
 import pygame as pg
-
+import pandas as pd
 
 # === FONCTIONS ===
 def image_loader(path: str) -> pg.Surface:
@@ -60,3 +62,8 @@ stats_name = {
 
 def get_stat_display_name(key):
     return stats_name[key]
+
+
+def csv_to_list(file_path: str) -> list:
+    """Convertit un fichier csv en liste"""
+    return (pd.read_csv(file_path).values).tolist()

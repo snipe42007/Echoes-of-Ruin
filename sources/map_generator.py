@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # ======================
 # === INITIALISATION ===
 # ======================
@@ -5,10 +7,11 @@
 # === IMPORTATIONS ===
 # Importation de toutes les bibliotheques
 import pygame as pg
-import random as rdm
+import random as rd
 from math import sqrt
 
 from usefull_fonctions import image_loader
+
 from tile import *
 from corridor import *
 
@@ -59,7 +62,7 @@ def add_entities_to_groups(
             elmt = map[y][x]
             var = Block(
                 (x, y),
-                image_loader("assets/images/debug/debug_tile/alert_tile_debug.png"),
+                image_loader("sources/assets/images/debug/debug_tile/alert_tile_debug.png"),
             )  # <- Block qui indique une erreur
             # Si l'elmt est un entier ET que son code et correct, on l'ajoute au group
             if type(elmt) is int:  # <- Check si elmt est un entier
@@ -73,11 +76,11 @@ def add_entities_to_groups(
                 else:
                     var = Wall(
                         (x, y),
-                        f"assets/images/{biome}/{tile_style}/{tile_style}{elmt}.png",
-                        N= elmt[0] == "w",
-                        E= elmt[1] == "w",
-                        S= elmt[2] == "w",
-                        O= elmt[3] == "w",
+                        f"sources/assets/images/{biome}/{tile_style}/tile_dungeon/{elmt}.png",
+                        N= elmt[-4] == "w",
+                        E= elmt[-3] == "w",
+                        S= elmt[-2] == "w",
+                        O= elmt[-1] == "w",
                     )
 
             tilegroup.add(var)
@@ -285,7 +288,7 @@ def add_brut_corridor_to_map(
             for x, y in corridor.succesive_position:
                 var = Wall(
                     (x, y),
-                    f"assets/images/{biome}/{tile_style}/{tile_style}wwww.png",
+                    f"sources/assets/images/{biome}/{tile_style}/tile_dungeon/{tile_style}wwww.png",
                     N=True,
                     E=True,
                     S=True,
@@ -371,3 +374,15 @@ def empty_map_generator(template_list: list) -> list:
     # Génère la tilemap de hauteur height et de largeur width
     tuple_w_h = empty_map_size_finder(template_list)
     return [[0 for i in range(tuple_w_h[0])] for j in range(tuple_w_h[1])]
+
+
+# === Retirer les Ground de la map ===
+
+
+def remove_ground_from_map(map: list):
+    """Remplace les Ground par des 0"""
+    for y in range(len(map)):
+        for x in range(len(map[0])):
+            if type(map[y][x]) is Ground:
+                map[y][x].kill()
+                map[y][x] = 0

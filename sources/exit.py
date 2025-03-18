@@ -1,3 +1,5 @@
+# Echoes of Ruin
+# Rhein, Corbeil, Magnaudeix, Godin
 # ======================
 # === INITIALISATION ===
 # ======================
@@ -7,7 +9,6 @@
 import pygame as pg
 
 from entity import Entity
-from event_listener import generate_level
 
 class Exit(Entity, pg.sprite.Sprite):
     
@@ -19,6 +20,7 @@ class Exit(Entity, pg.sprite.Sprite):
     def update(self, camera_gap, player_pos, mode):
         
         Entity.update(self, camera_gap)
-        
+
         if self.cell_pos == player_pos :
-            mode = "creat_level"
+            return "stash"
+        return mode
