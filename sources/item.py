@@ -84,7 +84,12 @@ class Item:
             self.quantity -= value
             result = (
                 Item(
-                    self.name, value, self.max_quantity, self.is_stackable, self.stats
+                    self.name,
+                    self.image,
+                    value,
+                    self.max_quantity,
+                    self.is_stackable,
+                    self.stats,
                 ),
                 0,
             )
@@ -93,6 +98,7 @@ class Item:
             result = (
                 Item(
                     self.name,
+                    self.image,
                     self.quantity,
                     self.max_quantity,
                     self.is_stackable,
@@ -130,10 +136,45 @@ class ConsumableItem(Item):
         max_quantity: int,
         is_stackable: bool,
         effects,
-        **stats
+        dic_stats={}
     ):
-        super().__init__(name, image, quantity, max_quantity, is_stackable, stats)
+        super().__init__(name, image, quantity, max_quantity, is_stackable, dic_stats)
         self.effects_list = effects
+
+    def remove_quantity(self, value: int) -> tuple:
+        """Enleve la quantite indiquee a la quantite de l'item.
+
+        Retourne le reste si la quantite est trop grande"""
+        if self.quantity - value >= 0:
+            self.quantity -= value
+            result = (
+                ConsumableItem(
+                    self.name,
+                    self.image,
+                    value,
+                    self.max_quantity,
+                    self.is_stackable,
+                    [effect.copy() for effect in self.effects_list],
+                    self.stats
+                ),
+                0,
+            )
+        else:
+            value = abs(self.quantity - value)
+            result = (
+                ConsumableItem(
+                    self.name,
+                    self.image,
+                    self.quantity,
+                    self.max_quantity,
+                    self.is_stackable,
+                    [effect.copy() for effect in self.effects_list],
+                    self.stats
+                ),
+                value,
+            )
+            self.quantity = 0
+        return result
 
     def use(self):
         """Utilise l'item et retourne les effets qu'il produit"""
@@ -149,7 +190,7 @@ class EquipableItem(Item):
         image: pg.Surface,
         equipement_type: str,
         is_weapon_two_handed: bool = False,
-        stats = {}
+        stats={},
     ):
         # equipement_type est le type de l'item ( chestplate, helmet, main_weapon...)
         # Utile pour savoir ou l'equiper
@@ -166,6 +207,24 @@ class EquipableItem(Item):
         """Retourne le type (helmet, chestplate, main_weapon...)
         de l'equipement"""
         return self.equipement_type
+    
+    def remove_quantity(self, value: int) -> tuple:
+        """Enleve la quantite indiquee a la quantite de l'item.
+
+        Retourne le reste si la quantite est trop grande"""
+        value = abs(self.quantity - value)
+        result = (
+            EquipableItem(
+                self.name,
+                self.image,
+                self.equipement_type,
+                self.is_weapon_two_handed,
+                self.stats,
+            ),
+            value,
+        )
+        self.quantity = 0
+        return result
 
 
 class DropedItem(Entity, pg.sprite.Sprite):
@@ -174,7 +233,7 @@ class DropedItem(Entity, pg.sprite.Sprite):
 
         Entity.__init__(self, item.image, cell_pos)
         pg.sprite.Sprite.__init__(self)
-        
+
         self.item = item
 
         self.is_seen = False
@@ -216,7 +275,7 @@ class DropedItem(Entity, pg.sprite.Sprite):
         self.is_hidden = False
         if self.cell_pos in mob_cell_pos:
             self.is_hidden = True
-        if self.cell_pos == player.previous_cell_pos :
+        if self.cell_pos == player.previous_cell_pos:
             self.is_hidden = True
 
         # Update la position (px) du joueur

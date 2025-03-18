@@ -9,10 +9,19 @@
 import pygame as pg
 
 
+# Note : Verif exit 
+# Prblm = ecrasement de l'inventaire du player lors de l'exit
+
 
 # Importation des fichiers secondaires
 from text_handler import Text
-from event_listener import generate_player, generate_hud, generate_inv_viewer, generate_stash, create_button
+from event_listener import (
+    generate_player,
+    generate_hud,
+    generate_inv_viewer,
+    generate_stash,
+    create_button,
+)
 
 from inventory_loop import inventory_view_loop
 from level_generator import level_generator_loop
@@ -31,7 +40,7 @@ info_object = pg.display.Info()
 WIDTH, HEIGHT = info_object.current_w, info_object.current_h  # Taille de la fenetre
 WIDTH, HEIGHT = 1920, 1080
 # Creation de la fenetre
-pg.display.set_caption("Rogue-like")
+pg.display.set_caption("Echoes of Ruin")
 
 
 screen = pg.display.set_mode((WIDTH, HEIGHT), flags=pg.FULLSCREEN, vsync=1)
@@ -42,22 +51,23 @@ FPS = 30
 # === BOUCLE PRINCIPALE ===
 # =========================
 def main():
-    
+
     WIDTH, HEIGHT = screen.get_size()
 
     # === PRELIMINAIRES ===
     run = True  # Booleen permetant au jeu de tourner
     clock = pg.time.Clock()  # Permet de limiter le framerate
-    
-    
-    button_list_main_menu = create_button((400, 100), "Jouer", "Parametres", "Editeur de niveaux", "Quitter")
+
+    button_list_main_menu = create_button(
+        (400, 100), "Jouer", "Parametres", "Editeur de niveaux", "Quitter"
+    )
     button_list_settings = create_button((400, 100), "Plein Ecran", "Fenetré", "Retour")
     button_pause_list = create_button((400, 100), "Reprendre", "Menu principal")
-    
+
     button_game_over = create_button((400, 100), "Menu principal")[0]
     text_game_over = Text("arial", "Vous êtes mort.", (180, 20, 20), (50, 50), (0, 50))
     text_map_generator = Text("arial", "Chargement", (180, 20, 20), (50, 50), (0, 100))
-    
+
     tile_group = None
     goblin_group = None
     dropped_item_group = None
@@ -66,16 +76,17 @@ def main():
 
     camera_gap = None
     exit = None
-    
+
     player = generate_player()
     stash = generate_stash(screen.get_size(), player)
-    
+
     camera, cursor, hud = generate_hud()
-    
-    inv_viewer = generate_inv_viewer(screen, player)
-    
+
+    inv_viewer = generate_inv_viewer(screen.get_size(), player)
+
     mode = "main_menu"
     is_map_editor = False
+    is_refresh = False
 
     # =========================
     # === BOUCLE PRINCIPALE ===
@@ -84,21 +95,15 @@ def main():
     while run:
         match mode:
             case "main_menu":
-                run, mode = menu_loop(
-                    screen,
-                    clock, 
-                    run, 
-                    mode,
-                    button_list_main_menu)
-            
+                run, mode, is_refresh = menu_loop(
+                    screen, clock, run, mode, button_list_main_menu, is_refresh
+                )
+
             case "settings":
                 run, mode = settings_loop(
-                    screen,
-                    clock, 
-                    run, 
-                    mode, 
-                    button_list_settings)
-                
+                    screen, clock, run, mode, button_list_settings
+                )
+
             case "game":
                 run, mode, camera_gap = game_loop(
                     screen,
@@ -113,51 +118,66 @@ def main():
                     mob_cell_pos,
                     camera_gap,
                     hud,
-                    exit
+                    exit,
+                    stash
                 )
 
-            case "inventory": 
-                run, mode = inventory_view_loop(
-                    screen,
-                    clock,
-                    inv_viewer,
-                    player
-                )
-                
+            case "inventory":
+                run, mode = inventory_view_loop(screen, clock, inv_viewer, player)
+
             case "generate_level":
-                (mode,
-                tile_group,
-                goblin_group,
-                dropped_item_group,
-                text_group,
-                mob_cell_pos,
-                exit) = level_generator_loop(screen, text_map_generator, dropped_item_group, player)
-                
+                (
+                    mode,
+                    tile_group,
+                    goblin_group,
+                    dropped_item_group,
+                    text_group,
+                    mob_cell_pos,
+                    exit,
+                ) = level_generator_loop(
+                    screen, text_map_generator, dropped_item_group, player
+                )
+
                 player_px_pos = player.get_px_pos()
                 camera_gap = (
-                    (player_px_pos[0]//2, player_px_pos[1]//2)
+                    player_px_pos[0] // 2,
+                    player_px_pos[1] // 2,
                 )  # Correspond au decalage total cause par la camera (en px)
-                
+
             case "stash":
-                run, mode = stash_loop(screen, clock, stash, player)
-                
+                run, mode, is_refresh = stash_loop(
+                    screen, clock, stash, player, inv_viewer, is_refresh
+                )
+
             case "game_over":
-                run, mode = game_over_loop(screen, clock, run, mode, button_game_over, text_game_over)
-                player = generate_player()
-                
-            case "pause" :
-                run, mode = pause_loop(screen, clock, run, mode, button_pause_list)
-            
+                run, mode, player = game_over_loop(
+                    screen,
+                    clock,
+                    run,
+                    mode,
+                    button_game_over,
+                    text_game_over,
+                    player,
+                    inv_viewer,
+                    stash
+                )
+
+            case "pause":
+                run, mode, player = pause_loop(
+                    screen, clock, run, mode, button_pause_list, player, inv_viewer, stash
+                )
+
             case "level_editor":
                 run = False
                 is_map_editor = True
-            
-            case _ :
+
+            case _:
                 run = False
 
     pg.quit()  # Ferme la fenetre si la boucle while s'arrete
-    if is_map_editor :
+    if is_map_editor:
         level_editor_loop()
+
 
 if __name__ == "__main__":
     main()

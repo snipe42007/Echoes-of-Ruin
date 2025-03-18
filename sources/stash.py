@@ -26,18 +26,21 @@ class Stash:
 
         self.stash_inv = stash_inv
         self.player_inv = player_inv
+        
+        self.item_in_stash = False
 
         self.button_list = []
         self.active_button_list = []
 
         self.selected_item_slot = None
 
-        self.create_view(screen_size)
-        self.refresh()
+        self.create_view(screen_size, self.player_inv)
 
-    def create_view(self, screen_size):
+    def create_view(self, screen_size, player_inv):
         self.WIDTH, self.HEIGHT = screen_size
+        self.player_inv = player_inv
         self.padding = 40
+        print(self.stash_inv)
 
         self.stash_item_slot_holder = ItemSlotHolder(
             self.padding,
@@ -77,37 +80,37 @@ class Stash:
             self.equip_button,
             self.unequip_button,
             self.deposit_button,
-            self.take_button,
-            self.destroy_button,
+            self.destroy_button
         ) = create_button(
-            (500, 100), "Equiper", "Désequiper", "Déposer", "Prendre", "Détruire"
+            (500, 100), "Equiper", "Désequiper", "Déposer", "Détruire"
         )
+        self.refresh()
+    
 
     def activate_buttons(self, item):
-
         self.active_button_list.clear()
 
         self.deposit_button.is_active = False
-        self.take_button.is_active = False
         self.equip_button.is_active = False
         self.unequip_button.is_active = False
         self.destroy_button.is_active = False
 
         if type(item) is ConsumableItem:
             self.deposit_button.is_active = True
-            self.destroy_button.is_active = True
-
             self.active_button_list.append(self.deposit_button)
+            
+            self.destroy_button.is_active = True
             self.active_button_list.append(self.destroy_button)
 
         elif type(item) is EquipableItem:
             if not item.is_equiped:
-                self.equip_button.is_active = True
                 self.deposit_button.is_active = True
-                self.destroy_button.is_active = True
-
-                self.active_button_list.append(self.equip_button)
                 self.active_button_list.append(self.deposit_button)
+                if not self.item_in_stash :
+                    self.equip_button.is_active = True
+                    self.active_button_list.append(self.equip_button)
+                    
+                self.destroy_button.is_active = True
                 self.active_button_list.append(self.destroy_button)
 
             else:
@@ -119,7 +122,8 @@ class Stash:
             active_button.rect.y = self.HEIGHT // 2 + self.padding + i * 50 * Stash.zoom
 
     def refresh(self):
-        print("refresh")
+        if self.selected_item_slot is not None:
+            print(self.selected_item_slot, self.selected_item_slot.item)
         self.equipement_holder.create_item_slots()
         self.player_item_slot_holder.create_item_slots()
         self.stat_viewer.create_text_list()
@@ -127,6 +131,10 @@ class Stash:
         
         self.player_item_slot_holder.listener()
         self.stash_item_slot_holder.listener()
+        self.equipement_holder.listener()
+        
+        for active_button in self.active_button_list:
+            active_button.is_active = False
 
     def draw(self, screen):
         self.stash_item_slot_holder.draw(screen)
@@ -143,8 +151,10 @@ class Stash:
         result = self.stash_item_slot_holder.update()
         if result is not None:
             item_slot, m1, m3 = result
+            print(item_slot, item_slot.item)
             if m1:
                 self.selected_item_slot = item_slot
+                self.item_in_stash = True
                 self.stat_viewer.change_item(item_slot.item)
                 self.activate_buttons(item_slot.item)
         else:
@@ -153,6 +163,7 @@ class Stash:
                 item_slot, m1, m3 = result
                 if m1:
                     self.selected_item_slot = item_slot
+                    self.item_in_stash = False
                     self.stat_viewer.change_item(item_slot.item)
                     self.activate_buttons(item_slot.item)
             else:
@@ -172,15 +183,26 @@ class Stash:
         if (
             self.player_item_slot_holder.listener()
             or self.stash_item_slot_holder.listener()
+            or self.equipement_holder.listener()
         ):
             self.refresh()
 
         if self.deposit_button.update():
-            player.use_item(self.selected_item_slot.item_index)
-            ClickableObject.is_m1_pressed = False
+            for item in self.player_inv.item_list :
+                if item is self.selected_item_slot.item :
+                    self.player_inv.transfer_item(self.stash_inv, self.selected_item_slot.item)
+                    self.selected_item_slot = None
+                    ClickableObject.is_m1_pressed = False
+                    return
+                
+            for item in self.stash_inv.item_list :
+                if item is self.selected_item_slot.item :
+                    self.stash_inv.transfer_item(self.player_inv, self.selected_item_slot.item)
+                    self.selected_item_slot = None
+                    ClickableObject.is_m1_pressed = False
+                    break
 
         if self.equip_button.update():
-            print("equip", self.selected_item_slot.item_index)
             player.equip_item(self.selected_item_slot.item_index)
 
         if self.unequip_button.update():
@@ -192,7 +214,7 @@ class Stash:
             )
 
 
-def stash_loop(screen, clock, stash, player):
+def stash_loop(screen, clock, stash, player, inv_viewer, is_refresh=False):
     run = True
     mode = "stash"
 
@@ -223,15 +245,17 @@ def stash_loop(screen, clock, stash, player):
         if event.type == pg.KEYDOWN:
             if event.key == pg.K_e:
                 mode = "generate_level"
+                inv_viewer.refresh()
 
     ClickableObject.mouse_px_pos = abs_mouse_px_pos
 
     screen.fill("darkgrey")
 
-    print(player.inventory)
-
+    if is_refresh :
+        stash.refresh()
+        is_refresh = False
     stash.update(player)
     stash.draw(screen)
 
     pg.display.update()
-    return run, mode
+    return run, mode, is_refresh

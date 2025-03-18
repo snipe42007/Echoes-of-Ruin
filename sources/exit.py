@@ -21,7 +21,6 @@ class Exit(Entity, pg.sprite.Sprite):
         
         Entity.update(self, camera_gap)
 
-        
         if self.cell_pos == player_pos :
-            return "generate_level"
+            return "stash"
         return mode

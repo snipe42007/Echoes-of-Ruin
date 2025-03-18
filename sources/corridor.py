@@ -14,6 +14,7 @@ import random as rdm
 
 from pathfinder import aStar
 from tile import Ground, Wall
+from usefull_fonctions import is_tile_neighbor
 
 
 # ============================
@@ -32,16 +33,26 @@ class Corridor(pg.sprite.Sprite):
         self.template1_relative_pos = information[3]
 
         self.is_templates_near = self.determine_is_template_near()
-
-        self.corridor_absolute_pos_start_end_in_template = (
-            self.define_corridor_abs_pos_start_end_in_template()
-        )
-
-        if not self.is_templates_near:
-            self.corridor_absolute_pos_start_end_out_template = (
-                self.start_end_aStar_pos_founder(map)
+        
+        # boucle de sécurité qui regenère le couloir s'il n'est pas possible
+        attemp = 30
+        counter = 0
+        loop = True
+        while loop:
+            self.corridor_absolute_pos_start_end_in_template = (
+                self.define_corridor_abs_pos_start_end_in_template()
             )
-            self.succesive_position = self.found_succesive_position(map)
+            
+            if not self.is_templates_near:
+                self.corridor_absolute_pos_start_end_out_template = (
+                    self.start_end_aStar_pos_founder(map)
+                )
+                if len(self.corridor_absolute_pos_start_end_out_template) == 2:
+                    self.succesive_position = self.found_succesive_position(map)
+                    loop = False
+                    
+            else:
+                loop = False
 
     def determine_is_template_near(self):
         """Renvoi True si les templates sont coller, False sinon
@@ -49,7 +60,7 @@ class Corridor(pg.sprite.Sprite):
         Returns:
             bool: proche ou non
         """
-        return self.distance_beetween_templates <= 0
+        return self.distance_beetween_templates <= 1
 
     def define_corridor_abs_pos_start_end_in_template(self):
         """En fonction de si le template et proche ou non, créer soit une ouverture droite,
@@ -59,7 +70,12 @@ class Corridor(pg.sprite.Sprite):
             tupple: positions dans les deux templates du départ et de l'arrivé du couloir
         """
         if self.is_templates_near:
-            return self.found_opening_beetween_two_templates()
+            opening = self.found_opening_beetween_two_templates()
+
+            if self.verify_opening(opening):
+                return opening
+            else:
+                self.is_templates_near = False
         return self.start_end_absolute_pos_founder()
 
     def start_end_absolute_pos_founder(self):
@@ -70,173 +86,36 @@ class Corridor(pg.sprite.Sprite):
             tupple: tupple de tupple, chacun contenant les coordonnées d'une des extrémités du couloir
         """
 
-        # Les x1, x2, y1, y2 sont les limites internes des templates, pour qu'il n'y est plus qu'a préciser la limite du template
-        # C'est à dire qu'il ne reste plus qu'à préciser l'extrémité du template
+        # Les x1, x2, y1, y2 sont les limites internes des templates, pour qu'il n'y est plus qu'a préciser un bord du template
 
         if self.template1_relative_pos[0] == "left":
 
             if self.template1_relative_pos[1] == "above":
-                x1 = self.template1.origin[0] + int((3 * self.template1.size[0]) / 4)
-                y1 = self.template1.origin[1] + int((3 * self.template1.size[1]) / 4)
-
-                x2 = self.template2.origin[0] + int(self.template2.size[0] / 4)
-                y2 = self.template2.origin[1] + int(self.template2.size[1] / 4)
-
-                return (
-                    self.random_choice_border(
-                        self.template1,
-                        x1,
-                        self.template1.origin[0] + self.template1.size[0],
-                        y1,
-                        self.template1.origin[1] + self.template1.size[1],
-                    ),
-                    self.random_choice_border(
-                        self.template2,
-                        x2,
-                        self.template2.origin[0],
-                        y2,
-                        self.template2.origin[1],
-                    ),
-                )
+                return self.pos_founder_left_above()
 
             elif self.template1_relative_pos[1] == "under":
-                x1 = self.template1.origin[0] + int((3 * self.template1.size[0]) / 4)
-                y1 = self.template1.origin[1] + int(self.template1.size[1] / 4)
-
-                x2 = self.template2.origin[0] + int(self.template2.size[1] / 4)
-                y2 = self.template2.origin[1] + int((3 * self.template2.size[1]) / 4)
-
-                return (
-                    self.random_choice_border(
-                        self.template1,
-                        x1,
-                        self.template1.origin[0] + self.template1.size[0],
-                        y1,
-                        self.template1.origin[1],
-                    ),
-                    self.random_choice_border(
-                        self.template2,
-                        x2,
-                        self.template2.origin[0],
-                        y2,
-                        self.template2.origin[1] + self.template2.size[1],
-                    ),
-                )
+                return self.pos_founder_left_under()
 
             else:  # a gauche au meme niveau
-                x1 = self.template1.origin[0] + self.template1.size[0]
-                y1 = self.template2.origin[1] + self.template2.size[1]
-
-                x2 = self.template2.origin[0]
-                y2 = self.template1.origin[1] + self.template1.size[1]
-
-                return (
-                    self.random_choice_border(
-                        self.template1, x1, x1, y1, self.template2.origin[1]
-                    ),
-                    self.random_choice_border(
-                        self.template2, x2, x2, y2, self.template1.origin[1]
-                    ),
-                )
+                return self.pos_founder_left_same()
 
         elif self.template1_relative_pos[0] == "right":
 
             if self.template1_relative_pos[1] == "above":
-                x1 = self.template1.origin[0] + int(self.template1.size[0] / 4)
-                y1 = self.template1.origin[1] + int((3 * self.template1.size[1]) / 4)
-
-                x2 = self.template2.origin[0] + int((3 * self.template2.size[0]) / 4)
-                y2 = self.template2.origin[1] + int(self.template2.size[1] / 4)
-
-                return (
-                    self.random_choice_border(
-                        self.template1,
-                        x1,
-                        self.template1.origin[0],
-                        y1,
-                        self.template1.origin[1] + self.template1.size[1],
-                    ),
-                    self.random_choice_border(
-                        self.template2,
-                        x2,
-                        self.template2.origin[0] + self.template2.size[0],
-                        y2,
-                        self.template2.origin[1],
-                    ),
-                )
+                return self.pos_founder_right_above()
 
             elif self.template1_relative_pos[1] == "under":
-                x1 = self.template1.origin[0] + int(self.template1.size[0] / 4)
-                y1 = self.template1.origin[1] + int(self.template1.size[1] / 4)
-
-                x2 = self.template2.origin[0] + ((3 * self.template2.size[0]) / 4)
-                y2 = self.template2.origin[1] + ((3 * self.template2.size[1]) / 4)
-
-                return (
-                    self.random_choice_border(
-                        self.template1,
-                        x1,
-                        self.template1.origin[0],
-                        y1,
-                        self.template1.origin[1],
-                    ),
-                    self.random_choice_border(
-                        self.template2,
-                        x2,
-                        self.template2.origin[0] + self.template2.size[0],
-                        y2,
-                        self.template2.origin[1] + self.template2.size[1],
-                    ),
-                )
+                return self.pos_founder_right_under()
 
             else:  # a droite au meme niveau
-                x1 = self.template1.origin[0]
-                y1 = self.template2.origin[1] + self.template2.size[1]
-
-                x2 = self.template2.origin[0] + self.template2.size[0]
-                y2 = self.template1.origin[1] + self.template1.size[1]
-
-                return (
-                    self.random_choice_border(
-                        self.template1, x1, x1, y1, self.template1.origin[1]
-                    ),
-                    self.random_choice_border(
-                        self.template2, x2, x2, y2, self.template2.origin[1]
-                    ),
-                )
+                return self.pos_founder_right_same()
 
         else:  # sur la meme verticale
             if self.template1_relative_pos[1] == "above":
-                x1 = self.template2.origin[0] + self.template2.size[0]
-                y1 = self.template1.origin[1] + self.template1.size[1]
-
-                x2 = self.template1.origin[0] + self.template1.size[0]
-                y2 = self.template2.origin[1]
-
-                return (
-                    self.random_choice_border(
-                        self.template1, x1, self.template1.origin[0], y1, y1
-                    ),
-                    self.random_choice_border(
-                        self.template2, x2, self.template2.origin[0], y2, y2
-                    ),
-                )
+                return self.pos_founder_same_above()
 
             else:  # en-dessous
-                x1 = self.template2.origin[0] + self.template2.size[0]
-                y1 = self.template1.origin[1]
-
-                x2 = self.template1.origin[0] + self.template1.size[0]
-                y2 = self.template2.origin[1] + self.template2.size[1]
-
-                return (
-                    self.random_choice_border(
-                        self.template1, x1, self.template1.origin[0], y1, y1
-                    ),
-                    self.random_choice_border(
-                        self.template2, x2, self.template2.origin[0], y2, y2
-                    ),
-                )
+                return self.pos_founder_same_under()
 
     def random_choice_border(self, template, x1: int, x2: int, y1: int, y2: int):
         """Choisi aléatoirement un bord du template qui est entre les coordonnées données
@@ -327,15 +206,6 @@ class Corridor(pg.sprite.Sprite):
                     (current_template_pos[0], current_template_pos[1] - 1)
                 )
 
-            else:
-                print(pos_for_Astar)
-                print(pos)
-                print(type(map[current_template_pos[1]][current_template_pos[0]]))
-                print(type(map[current_template_pos[1] - 1][current_template_pos[0]]))
-                print(type(map[current_template_pos[1]][current_template_pos[0] + 1]))
-                print(type(map[current_template_pos[1] + 1][current_template_pos[0]]))
-                print(type(map[current_template_pos[1]][current_template_pos[0] - 1]))
-                print(self.distance_beetween_templates)
         return tuple(pos_for_Astar)
 
     def found_succesive_position(self, map):
@@ -408,11 +278,11 @@ class Corridor(pg.sprite.Sprite):
             tuple: positions des deux murs à ouvrir pour créer un passage entre les deux templates
         """
         if self.template1_relative_pos[0] == "left":
-            x1 = self.template1.origin[0] + self.template1.size[0]
-            y1 = self.template1.origin[1] + self.template1.size[1]
+            x1 = self.template1.origin[0] + self.template1.size[0] - 1
+            y1 = self.template1.origin[1] + self.template1.size[1] - 1
 
             x2 = self.template2.origin[0]
-            y2 = self.template2.origin[1] + self.template2.size[1]
+            y2 = self.template2.origin[1] + self.template2.size[1] - 1
 
             opening_template1 = self.random_choice_border(
                 self.template1,
@@ -426,10 +296,10 @@ class Corridor(pg.sprite.Sprite):
 
         elif self.template1_relative_pos[0] == "right":
             x1 = self.template1.origin[0]
-            y1 = self.template1.origin[1] + self.template1.size[1]
+            y1 = self.template1.origin[1] + self.template1.size[1] - 1
 
-            x2 = self.template2.origin[0] + self.template2.size[0]
-            y2 = self.template2.origin[1] + self.template2.size[1]
+            x2 = self.template2.origin[0] + self.template2.size[0] - 1
+            y2 = self.template2.origin[1] + self.template2.size[1] - 1
 
             opening_template1 = self.random_choice_border(
                 self.template1,
@@ -442,10 +312,10 @@ class Corridor(pg.sprite.Sprite):
             return (opening_template1, (x2, opening_template1[1]))
 
         elif self.template1_relative_pos[1] == "above":
-            x1 = self.template1.origin[0] + self.template1.size[0]
-            y1 = self.template1.origin[1] + self.template1.size[1]
+            x1 = self.template1.origin[0] + self.template1.size[0] - 1
+            y1 = self.template1.origin[1] + self.template1.size[1] - 1
 
-            x2 = self.template2.origin[0] + self.template2.size[0]
+            x2 = self.template2.origin[0] + self.template2.size[0] - 1
             y2 = self.template2.origin[1]
 
             opening_template1 = self.random_choice_border(
@@ -459,11 +329,11 @@ class Corridor(pg.sprite.Sprite):
             return (opening_template1, (opening_template1[0], y2))
 
         elif self.template1_relative_pos[1] == "under":
-            x1 = self.template1.origin[0] + self.template1.size[0]
+            x1 = self.template1.origin[0] + self.template1.size[0] - 1
             y1 = self.template1.origin[1]
 
-            x2 = self.template2.origin[0] + self.template2.size[0]
-            y2 = self.template2.origin[1] + self.template2.size[1]
+            x2 = self.template2.origin[0] + self.template2.size[0] - 1
+            y2 = self.template2.origin[1] + self.template2.size[1] - 1
 
             opening_template1 = self.random_choice_border(
                 self.template1,
@@ -475,13 +345,202 @@ class Corridor(pg.sprite.Sprite):
 
             return (opening_template1, (opening_template1[0], y2))
 
+    def verify_opening(self, opening:tuple):
+        """ Vérifie si l'ouverture est correct, c'est-à-dire si elle est bien dans les deux templates
+            et si les deux cases sont bien collées
+
+        Args:
+            opening (tuple): tuple de 2 tuples des 2 positions des ouvertures 
+        Returns:
+            bool: True si les coordonnées sont correct sinon False
+        """
+        relative_opening_pos = (
+            (
+                opening[0][0] - self.template1.origin[0],
+                opening[0][1] - self.template1.origin[1]
+            ),
+            (
+                opening[1][0] - self.template2.origin[0],
+                opening[1][1] - self.template2.origin[1]
+            )
+        )
+        if (
+            relative_opening_pos[0] in self.template1.border and 
+            relative_opening_pos[1] in self.template2.border and 
+            is_tile_neighbor(opening[0], opening[1])
+        ):
+            return True
+        return False
+
     def __str__(self):
         return str(self.corridor_absolute_pos_start_end_in_template)
 
     def __repr__(self):
         return str(self.corridor_absolute_pos_start_end_in_template)
 
+    # Sous fonctions pour simplifier la fonction start_end_absolute_pos_founder
+    def pos_founder_left_above(self):
+        
+        x1 = self.template1.origin[0] + (3 * (self.template1.size[0] - 1)) // 4
+        y1 = self.template1.origin[1] + (3 * (self.template1.size[1] - 1)) // 4
 
+        x2 = self.template2.origin[0] + (self.template2.size[0] - 1) // 4
+        y2 = self.template2.origin[1] + (self.template2.size[1] - 1) // 4
+
+        return (
+            self.random_choice_border(
+                self.template1,
+                x1,
+                self.template1.origin[0] + self.template1.size[0] - 1,
+                y1,
+                self.template1.origin[1] + self.template1.size[1] - 1,
+            ),
+            self.random_choice_border(
+                self.template2,
+                x2,
+                self.template2.origin[0],
+                y2,
+                self.template2.origin[1],
+            ),
+        )
+    
+    def pos_founder_left_under(self):
+        x1 = self.template1.origin[0] + int((3 * (self.template1.size[0] - 1)) / 4)
+        y1 = self.template1.origin[1] + int((self.template1.size[1] - 1) / 4)
+
+        x2 = self.template2.origin[0] + int((self.template2.size[1] - 1) / 4)
+        y2 = self.template2.origin[1] + int((3 * (self.template2.size[1] - 1)) / 4)
+
+        return (
+            self.random_choice_border(
+                self.template1,
+                x1,
+                self.template1.origin[0] + self.template1.size[0] - 1,
+                y1,
+                self.template1.origin[1],
+            ),
+            self.random_choice_border(
+                self.template2,
+                x2,
+                self.template2.origin[0],
+                y2,
+                self.template2.origin[1] + self.template2.size[1] - 1,
+            ),
+        )
+    
+    def pos_founder_left_same(self):
+        x1 = self.template1.origin[0] + self.template1.size[0] - 1
+        y1 = self.template2.origin[1] + self.template2.size[1] - 1
+
+        x2 = self.template2.origin[0]
+        y2 = self.template1.origin[1] + self.template1.size[1] - 1
+
+        return (
+            self.random_choice_border(
+                self.template1, x1, x1, y1, self.template2.origin[1]
+            ),
+            self.random_choice_border(
+                self.template2, x2, x2, y2, self.template1.origin[1]
+            ),
+        )
+    
+    def pos_founder_right_above(self):
+        x1 = self.template1.origin[0] + int((self.template1.size[0] - 1) / 4)
+        y1 = self.template1.origin[1] + int((3 * (self.template1.size[1] - 1)) / 4)
+
+        x2 = self.template2.origin[0] + int((3 * (self.template2.size[0] - 1)) / 4)
+        y2 = self.template2.origin[1] + int((self.template2.size[1] - 1) / 4)
+
+        return (
+            self.random_choice_border(
+                self.template1,
+                x1,
+                self.template1.origin[0],
+                y1,
+                self.template1.origin[1] + self.template1.size[1] - 1,
+            ),
+            self.random_choice_border(
+                self.template2,
+                x2,
+                self.template2.origin[0] + self.template2.size[0] - 1,
+                y2,
+                self.template2.origin[1],
+            ),
+        )
+    
+    def pos_founder_right_same(self):
+        x1 = self.template1.origin[0]
+        y1 = self.template2.origin[1] + self.template2.size[1] - 1
+
+        x2 = self.template2.origin[0] + self.template2.size[0] - 1
+        y2 = self.template1.origin[1] + self.template1.size[1] - 1
+
+        return (
+            self.random_choice_border(
+                self.template1, x1, x1, y1, self.template1.origin[1]
+            ),
+            self.random_choice_border(
+                self.template2, x2, x2, y2, self.template2.origin[1]
+            ),
+        )
+    
+    def pos_founder_right_under(self):
+        x1 = self.template1.origin[0] + int((self.template1.size[0] - 1) / 4)
+        y1 = self.template1.origin[1] + int((self.template1.size[1] - 1) / 4)
+
+        x2 = self.template2.origin[0] + ((3 * (self.template2.size[0] - 1)) / 4)
+        y2 = self.template2.origin[1] + ((3 * (self.template2.size[1] - 1)) / 4)
+
+        return (
+            self.random_choice_border(
+                self.template1,
+                x1,
+                self.template1.origin[0],
+                y1,
+                self.template1.origin[1],
+            ),
+            self.random_choice_border(
+                self.template2,
+                x2,
+                self.template2.origin[0] + self.template2.size[0] - 1,
+                y2,
+                self.template2.origin[1] + self.template2.size[1] - 1,
+            ),
+        )
+    
+    def pos_founder_same_above(self):
+        x1 = self.template2.origin[0] + self.template2.size[0] - 1
+        y1 = self.template1.origin[1] + self.template1.size[1] - 1
+
+        x2 = self.template1.origin[0] + self.template1.size[0] - 1
+        y2 = self.template2.origin[1]
+
+        return (
+            self.random_choice_border(
+                self.template1, x1, self.template1.origin[0], y1, y1
+            ),
+            self.random_choice_border(
+                self.template2, x2, self.template2.origin[0], y2, y2
+            ),
+        )
+    
+    def pos_founder_same_under(self):
+        x1 = self.template2.origin[0] + self.template2.size[0] - 1
+        y1 = self.template1.origin[1]
+
+        x2 = self.template1.origin[0] + self.template1.size[0] - 1
+        y2 = self.template2.origin[1] + self.template2.size[1] - 1
+
+        return (
+            self.random_choice_border(
+                self.template1, x1, self.template1.origin[0], y1, y1
+            ),
+            self.random_choice_border(
+                self.template2, x2, self.template2.origin[0], y2, y2
+            ),
+        )
+    
+    
 # ================================
 # === DEFINITION DES FONCTIONS ===
 # ================================
@@ -516,7 +575,7 @@ def all_template_distance_founder(template_list):
                 ),
             )
 
-            # On ajoute à la liste des distances le tupple (distance, current_template, other_template) trié dans l'ordre croissant
+            # On ajoute à la liste des distances le tupple (distance, current_template, other_template, current_template_position) trié dans l'ordre croissant
             all_template_distance_list = insertion_sort(
                 all_template_distance_list,
                 distance_caltulator_beetween_two_template(
@@ -582,130 +641,34 @@ def distance_caltulator_beetween_two_template(template1, template2, template1_po
     if template1_position[0] == "left":
 
         if template1_position[1] == "above":
-            return(distance_left_above(template1, template2, template1_position))
+            return distance_left_above(template1, template2, template1_position)
 
         elif template1_position[1] == "same":
             return (
-                template2.origin[0] - (template1.origin[0] + template1.size[0]),
+                template2.origin[0] - (template1.origin[0] + template1.size[0] - 1),
                 template1,
                 template2,
                 template1_position,
             )
 
         else:
-            # Calcul de la différence entre les coordonnées des bords
-            horizontal_soustraction = template2.origin[0] - (
-                template1.origin[0] + template1.size[0]
-            )
-            vertical_soustraction = template1.origin[1] - (
-                template2.origin[1] + template2.size[1]
-            )
-
-            # Si aucune des droites passant par les bords du template1 ne passe par template2
-            if horizontal_soustraction >= 0 and vertical_soustraction >= 0:
-                # On renvoi la distance de manathan entre les deux templates
-                return (
-                    horizontal_soustraction + vertical_soustraction,
-                    template1,
-                    template2,
-                    template1_position,
-                )
-            else:
-                # Sinon la distance entre deux qui n'est pas négative
-                if horizontal_soustraction > vertical_soustraction:
-                    return (
-                        horizontal_soustraction,
-                        template1,
-                        template2,
-                        (template1_position[0], None),
-                    )
-                else:
-                    return (
-                        vertical_soustraction,
-                        template1,
-                        template2,
-                        (None, template1_position[1]),
-                    )
+            return distance_left_under(template1, template2, template1_position)
 
     elif template1_position[0] == "right":
 
         if template1_position[1] == "above":
-            # Calcul de la différence entre les coordonnées des bords
-            horizontal_soustraction = template1.origin[0] - (
-                template2.origin[0] + template2.size[0]
-            )
-            vertical_soustraction = template2.origin[1] - (
-                template1.origin[1] + template1.size[1]
-            )
-
-            # Si aucune des droites passant par les bords du template1 ne passe par template2
-            if horizontal_soustraction >= 0 and vertical_soustraction >= 0:
-                # On renvoi la distance de manathan entre les deux templates
-                return (
-                    horizontal_soustraction + vertical_soustraction,
-                    template1,
-                    template2,
-                    template1_position,
-                )
-            else:
-                # Sinon la distance entre deux qui n'est pas négative
-                if horizontal_soustraction > vertical_soustraction:
-                    return (
-                        horizontal_soustraction,
-                        template1,
-                        template2,
-                        (template1_position[0], None),
-                    )
-                else:
-                    return (
-                        vertical_soustraction,
-                        template1,
-                        template2,
-                        (None, template1_position[1]),
-                    )
+            return distance_right_above(template1, template2, template1_position)
 
         elif template1_position[1] == "same":
             return (
-                template1.origin[0] - (template2.origin[0] + template2.size[0]),
+                template1.origin[0] - (template2.origin[0] + template2.size[0] - 1),
                 template1,
                 template2,
                 template1_position,
             )
 
         else:
-            # Calcul de la différence entre les coordonnées des bords
-            horizontal_soustraction = template1.origin[0] - (
-                template2.origin[0] + template2.size[0]
-            )
-            vertical_soustraction = template1.origin[1] - (
-                template2.origin[1] + template2.size[1]
-            )
-
-            # Si aucune des droites passant par les bords du template1 ne passe par template2
-            if horizontal_soustraction >= 0 and vertical_soustraction >= 0:
-                # On renvoi la distance de manathan entre les deux templates
-                return (
-                    horizontal_soustraction + vertical_soustraction,
-                    template1,
-                    template2,
-                    template1_position,
-                )
-            else:
-                # Sinon la distance entre deux qui n'est pas négative
-                if horizontal_soustraction > vertical_soustraction:
-                    return (
-                        horizontal_soustraction,
-                        template1,
-                        template2,
-                        (template1_position[0], None),
-                    )
-                else:
-                    return (
-                        vertical_soustraction,
-                        template1,
-                        template2,
-                        (None, template1_position[1]),
-                    )
+            return distance_right_under(template1, template2, template1_position)
 
     elif template1_position[0] == "same":
 
@@ -730,14 +693,14 @@ def distance_caltulator_beetween_two_template(template1, template2, template1_po
 def distance_left_above(template1, template2, template1_position):
     # Calcul de la différence entre les coordonnées des bords
     horizontal_soustraction = template2.origin[0] - (
-        template1.origin[0] + template1.size[0]
+        template1.origin[0] + template1.size[0] - 1
     )
     vertical_soustraction = template2.origin[1] - (
-        template1.origin[1] + template1.size[1]
+        template1.origin[1] + template1.size[1] - 1
     )
 
     # Si aucune des droites passant par les bords du template1 ne passe par template2
-    if horizontal_soustraction >= 0 and vertical_soustraction >= 0:
+    if horizontal_soustraction >= 1 and vertical_soustraction >= 1:
         # On renvoi la distance de manathan entre les deux templates
         return (
             horizontal_soustraction + vertical_soustraction,
@@ -763,34 +726,113 @@ def distance_left_above(template1, template2, template1_position):
             )
 
 
-def distance_left_same(template1, template2, template1_position):
-    ...
-
-
 def distance_left_under(template1, template2, template1_position):
-    ...
+    # Calcul de la différence entre les coordonnées des bords
+    horizontal_soustraction = template2.origin[0] - (
+        template1.origin[0] + template1.size[0] - 1
+    )
+    vertical_soustraction = template1.origin[1] - (
+        template2.origin[1] + template2.size[1] - 1
+    )
+
+    # Si aucune des droites passant par les bords du template1 ne passe par template2
+    if horizontal_soustraction >= 1 and vertical_soustraction >= 1:
+        # On renvoi la distance de manathan entre les deux templates
+        return (
+            horizontal_soustraction + vertical_soustraction,
+            template1,
+            template2,
+            template1_position,
+        )
+    else:
+        # Sinon la distance entre deux qui n'est pas négative
+        if horizontal_soustraction > vertical_soustraction:
+            return (
+                horizontal_soustraction,
+                template1,
+                template2,
+                (template1_position[0], None),
+            )
+        else:
+            return (
+                vertical_soustraction,
+                template1,
+                template2,
+                (None, template1_position[1]),
+            )
 
 
 # L'origine du template1 se trouve à droite de celle du template2
 def distance_right_above(template1, template2, template1_position):
-    ...
+    # Calcul de la différence entre les coordonnées des bords
+    horizontal_soustraction = template1.origin[0] - (
+        template2.origin[0] + template2.size[0] - 1
+    )
+    vertical_soustraction = template2.origin[1] - (
+        template1.origin[1] + template1.size[1] - 1
+    )
 
-
-def distance_right_same(template1, template2, template1_position):
-    ...
+    # Si aucune des droites passant par les bords du template1 ne passe par template2
+    if horizontal_soustraction >= 1 and vertical_soustraction >= 1:
+        # On renvoi la distance de manathan entre les deux templates
+        return (
+            horizontal_soustraction + vertical_soustraction,
+            template1,
+            template2,
+            template1_position,
+        )
+    else:
+        # Sinon la distance entre deux qui n'est pas négative
+        if horizontal_soustraction > vertical_soustraction:
+            return (
+                horizontal_soustraction,
+                template1,
+                template2,
+                (template1_position[0], None),
+            )
+        else:
+            return (
+                vertical_soustraction,
+                template1,
+                template2,
+                (None, template1_position[1]),
+            )
 
 
 def distance_right_under(template1, template2, template1_position):
-    ...
+    # Calcul de la différence entre les coordonnées des bords
+    horizontal_soustraction = template1.origin[0] - (
+        template2.origin[0] + template2.size[0] - 1
+    )
+    vertical_soustraction = template1.origin[1] - (
+        template2.origin[1] + template2.size[1] - 1
+    )
 
-
-# L'origine du template1 se trouve sur la même ligne que celle du template2
-def distance_same_above(template1, template2, template1_position):
-    ...
-
-
-def distance_same_under(template1, template2, template1_position):
-    ...
+    # Si aucune des droites passant par les bords du template1 ne passe par template2
+    if horizontal_soustraction >= 1 and vertical_soustraction >= 1:
+        # On renvoi la distance de manathan entre les deux templates
+        return (
+            horizontal_soustraction + vertical_soustraction,
+            template1,
+            template2,
+            template1_position,
+        )
+    else:
+        # Sinon la distance entre deux qui n'est pas négative
+        if horizontal_soustraction > vertical_soustraction:
+            return (
+                horizontal_soustraction,
+                template1,
+                template2,
+                (template1_position[0], None),
+            )
+        else:
+            return (
+                vertical_soustraction,
+                template1,
+                template2,
+                (None, template1_position[1]),
+            )
 
 
 def insertion_sort(list, elt):

@@ -14,6 +14,7 @@ from inventory import Inventory
 from button import Button
 from player import Player
 from hud import HUD
+from item import EquipableItem
 from cursor import CellSelector
 from camera import Camera
 from inventory_loop import InventoryViewer
@@ -56,7 +57,12 @@ def generate_player():
 
 def generate_stash(screen_size, player):
     from stash import Stash
-    return Stash(Inventory(20), player.inventory, screen_size)
+    BLUE_CELL_SELECTOR = image_loader(
+        "sources/assets/images/usefull/select_cell_blue.png"
+    )
+    stash = Stash(Inventory(20), player.inventory, screen_size)
+    stash.stash_inv.add_item(EquipableItem("test", BLUE_CELL_SELECTOR, "test"))
+    return stash
 
 
 def generate_hud():
@@ -76,5 +82,13 @@ def generate_hud():
     return (Camera(), cursor, HUD(5, 5, (150, 18)))
 
 
-def generate_inv_viewer(screen, player):
-    return InventoryViewer(player.inventory, screen.get_size())
+def generate_inv_viewer(screen_size, player):
+    return InventoryViewer(player.inventory, screen_size)
+
+
+def generate(screen_size):
+    player = generate_player()
+    stash = generate_stash(screen_size, player)
+    inv_viewer = generate_inv_viewer(screen_size, player)
+    camera, cursor, hud = generate_hud()
+    return player, stash, inv_viewer, camera, cursor, hud

@@ -330,24 +330,25 @@ class Enemy(Entity, pg.sprite.Sprite):
                 # Si le mob n'est pas a portee d'attaque
                 # S'il peut bouger
                 else:
-                    is_a_valid_path = self.find_path(
-                        player_current_cell, mob_coordinates
-                    )
-                    if (
-                        is_a_valid_path
-                        and self.action_points >= self.dic_stats["movement_time"]
-                    ):  # S'il existe un chemin
-                        self.current_cell_pos = self.path.pop(0)
-                        value_to_return = self.previous_cell_pos
-                        self.is_on_cell = False
-                        self.animation_speed_multiplier = (
-                            self.action_points // self.dic_stats["movement_time"]
+                    if self.action_points >= self.dic_stats["movement_time"]:
+                        is_a_valid_path = self.find_path(
+                            player_current_cell, mob_coordinates
                         )
-                        self.action_points -= self.dic_stats["movement_time"]
-                        self.counter.start()
-                        
-                    else:
-                        self.action_points -= action_points
+                        if (
+                            is_a_valid_path
+                            and self.action_points >= self.dic_stats["movement_time"]
+                        ):  # S'il existe un chemin
+                            self.current_cell_pos = self.path.pop(0)
+                            value_to_return = self.previous_cell_pos
+                            self.is_on_cell = False
+                            self.animation_speed_multiplier = (
+                                self.action_points // self.dic_stats["movement_time"]
+                            )
+                            self.action_points -= self.dic_stats["movement_time"]
+                            self.counter.start()
+                            
+                        else:
+                            self.action_points -= action_points
 
         # S'IL N'EST PAS SUR UNE CELLULE
         else:

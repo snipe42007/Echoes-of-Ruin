@@ -58,20 +58,25 @@ class Inventory:
     def remove_item(self, item_name, quantity=1) -> None | Item:
         """Enleve"""
 
-        new_item = []
+        new_item = None
         for item in self.item_list[::-1]:
             item: Item
             if item.name == item_name:
-                result = item.remove_quantity(quantity)
-                new_item.append(result[0])
-                quantity = result[1]
+                if new_item is None :
+                    new_item, quantity = item.remove_quantity(quantity)
+                else:
+                    quantity = item.remove_quantity(quantity)[1]
+                    new_item.add_quantity(quantity)
             if quantity <= 0:
                 break
         self.update()
         return new_item
     
     def transfer_item(self, other, item):
-        other.add_item(self.remove_item(item.name, item.quantity))
+        item = self.remove_item(item.name, item.quantity)
+        print(item)
+        other.add_item(item)
+        self.update()
 
     def search(self, item: Item) -> bool:
         """Recherche si un item avec ce nom est dans l'inventaire."""

@@ -12,7 +12,7 @@ pg.init()
 
 
 # Boucle principale du jeu
-def menu_loop(screen:pg.Surface, clock, run, mode, button_list):
+def menu_loop(screen:pg.Surface, clock, run, mode, button_list, is_refresh):
     
     clock.tick(Entity.FPS)
     # Récupération des dimensions actuelles de la fenêtre
@@ -43,10 +43,14 @@ def menu_loop(screen:pg.Surface, clock, run, mode, button_list):
     
         if button_list[0].update():
             mode = "stash"
+            ClickableObject.is_m1_pressed = False
+            is_refresh = True
         if button_list[1].update():
             mode = "settings"
+            ClickableObject.is_m1_pressed = False
         if button_list[2].update():
             mode = "level_editor"
+            ClickableObject.is_m1_pressed = False
         if button_list[3].update():
             run = False
     
@@ -58,4 +62,4 @@ def menu_loop(screen:pg.Surface, clock, run, mode, button_list):
         button.draw(screen)
     
     pg.display.flip()
-    return run, mode
+    return run, mode, is_refresh

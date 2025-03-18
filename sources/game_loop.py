@@ -29,7 +29,8 @@ def game_loop(
     mob_cell_pos,
     camera_gap,
     hud,
-    exit
+    exit,
+    stash
 ):
     # =====================
     # === PRELIMINAIRES ===
@@ -239,6 +240,9 @@ def game_loop(
 
     if player.dic_stats["health"] <= 0:
         mode = "game_over"
+        
+    if mode =="stash":
+        stash.create_view(screen.get_size(), player.inventory)
 
     pg.display.update()  # Permet d'afficher les changements faits dans la boucle
     return run, mode, camera_gap

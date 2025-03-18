@@ -252,6 +252,7 @@ class ItemSlot(Entity, ClickableObject):
             self.check_if_clicked()
         )
         return self.is_hover, self.is_pressed_with_m1, self.is_pressed_with_m3
+    
 
 
 class ItemSlotHolder(Entity):
@@ -431,7 +432,7 @@ class EquipementSlotHolder(Entity):
 # Contient le ItemSlotHolder, le ItemStatViewer et le Equipement
 class InventoryViewer:
 
-    zoom = 2.5
+    zoom = 2
 
     def __init__(self, inventory: Inventory, screen_size: tuple):
 
@@ -441,8 +442,7 @@ class InventoryViewer:
 
         self.padding = 40
 
-        self.create_view(screen_size)
-        self.refresh()
+        self.create_view(screen_size, self.inventory)
 
     def refresh(self):
 
@@ -459,8 +459,8 @@ class InventoryViewer:
         self.item_slot_holder.listener()
         self.equipement_slot_holder.listener()
         
-    def create_view(self, screen_size):
-        
+    def create_view(self, screen_size, player_inv):
+        self.inventory = player_inv
         self.WIDTH, self.HEIGHT = screen_size
         
         self.item_slot_holder = ItemSlotHolder(
@@ -565,6 +565,8 @@ class InventoryViewer:
         self.equipe_button.is_active = False
         self.unequipe_button.is_active = False
         self.destroy_button.is_active = False
+        
+        self.refresh()
 
     def activate_buttons(self, item):
 

@@ -10,11 +10,6 @@ from map_generator import map_generator
 from goblin import Ennemy
 from entity import Entity
 from spawn import get_all_spawn_pos, get_random_spawn_pos
-from player import Player
-from inventory_loop import InventoryViewer
-from cursor import CellSelector
-from camera import Camera
-from hud import HUD
 from exit import Exit
 
 
