@@ -385,5 +385,5 @@ def remove_ground_from_map(map: list):
     for y in range(len(map)):
         for x in range(len(map[0])):
             if type(map[y][x]) is Ground:
-                #map[y][x].kill()
+                map[y][x].kill()
                 map[y][x] = 0
