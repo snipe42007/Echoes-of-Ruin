@@ -67,3 +67,14 @@ def get_stat_display_name(key):
 def csv_to_list(file_path: str) -> list:
     """Convertit un fichier csv en liste"""
     return (pd.read_csv(file_path).values).tolist()
+
+
+def is_tile_neighbor(co_tile1, co_tile2):
+    """ Vérifie si deux cases sont voisine, c'est-à-dire qu'elles se trouvent
+        dans les huits cases autour de l'une et de l'autre """
+    if (
+        abs(co_tile1[0] - co_tile2[0]) <= 1 and 
+        abs(co_tile1[0] - co_tile2[0]) <= 1
+    ):
+        return True
+    return False
