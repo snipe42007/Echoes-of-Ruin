@@ -25,7 +25,7 @@ class Template(pg.sprite.Sprite):
         super().__init__()
         self.origin = None  # x, y; coordonnée 0, 0 du template absolue dans la map
         self.size = self.__size_get(content)  # Contient la largeur et la hauteur
-        self.border = self.__get_border(content)  # Liste des coordonnés des bordures
+        self.border = self.__get_border(content)  # Liste des coordonnés des bordures en position relative
         self.content = content  # Contenue du template
 
     def __size_get(self, tab):
@@ -112,3 +112,6 @@ def get_random_list_of_templates(number_of_templates: int):
             )
         )
     return templates_list
+
+if __name__ == '__main__':
+    get_random_list_of_templates(5)
