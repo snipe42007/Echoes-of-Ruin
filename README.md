@@ -1,5 +1,4 @@
 # Projet Echoes of Ruin
-
 ![Logo du jeu Echoes of Ruin](docs/logo.png)
 
 ## Description  
