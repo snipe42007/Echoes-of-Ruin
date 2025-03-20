@@ -9,7 +9,8 @@ Clonez le dépôt
 
 ## Utilisation
 - Via un IDE Python, exécuter le fichier main.py
-- Puis, laissez-vous guider
+- Commandes :
+    - z,q,s,d 
 - Pou quitter l'éditeur de maps il faut appuyer sur la croix ou alt+f4
 
 ## Technologies utilisées
