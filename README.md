@@ -7,7 +7,7 @@ Il a été développée dans le cadre des Trophées de la NSI 2025 car nous avio
 ## Installation  
 Cloner le dépôt et l'extraire
 Ouvrir le dossier "sources" dans un IDE ( VS Code est recommandé )
-Installer les dépendances avec la commande ''' pip install -r ../requirements.txt '''
+Installer les dépendances avec la commande ```pip install -r ../requirements.txt```
 Dans le dossier "sources" executer le fichier "main.py"
 
 ## Utilisation
