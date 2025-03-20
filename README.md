@@ -6,9 +6,12 @@ Il a été développé dans le cadre des __Trophées de la NSI 2025__, notre pro
 
 ## Installation  
 Cloner le dépôt et l'extraire
+
 Ouvrir le dossier __"sources"__ dans un IDE Python _( VS Code est recommandé )_
+
 Installer les dépendances avec la commande ```pip install -r ../requirements.txt```
 _(il est recommandé d'utiliser un environnement virtuel)_
+
 Dans le dossier __"sources"__ executer le fichier __"main.py"__
 
 ## Utilisation
