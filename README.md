@@ -5,12 +5,19 @@ Echoes of Ruin est un jeu style Rogue, l’objectif est d’aller le plus loin p
 Il a été développée dans le cadre des Trophées de la NSI 2025 car nous avions comme problématique de départ de faire un jeu basé sur un labyrinthe aléatoire.
 
 ## Installation  
-Clonez le dépôt
+Cloner le dépôt et l'extraire
+Ouvrir le dossier "sources" dans un IDE ( VS Code est recommandé )
+Installer les dépendances avec la commande '''pip install -r ../requirements.txt'''
+Dans le dossier "sources" executer le fichier "main.py"
 
 ## Utilisation
 - Via un IDE Python, exécuter le fichier main.py
 - Commandes :
-    - z,q,s,d 
+    - Z,Q,S,D pour bouger la camera
+    - Espace pour changer le mode de camera ( libre ou centrée )
+    - E pour ouvrire l'inventaire
+    - Clic droit sur une case pour se déplacer
+    - Clic gauche sur un ennemi pour l'attaquer
 - Pou quitter l'éditeur de maps il faut appuyer sur la croix ou alt+f4
 
 ## Technologies utilisées
