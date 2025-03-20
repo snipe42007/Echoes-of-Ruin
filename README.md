@@ -1,5 +1,7 @@
 # Projet Echoes of Ruin
 
+![Logo du jeu Echoes of Ruin](docs/logo.png)
+
 ## Description  
 __Echoes of Ruin__ est un jeu de type _Rogue_ dont l’objectif est d’aller le plus loin possible dans une suite de niveau générés aléatoirements. Si le joueur vient à mourir, il perd alors tous son équipement et doit recommencer de zéro. Pour eviter cela, il peut déposer son équipement dans une planque afin de le récupérer plus tard.
 Il a été développé dans le cadre des __Trophées de la NSI 2025__, notre problématique étant de concevoir un jeu basé sur un labyrinthe aléatoire.
