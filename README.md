@@ -5,14 +5,14 @@ __Echoes of Ruin__ est un jeu de type _Rogue_ dont l’objectif est d’aller le
 Il a été développé dans le cadre des __Trophées de la NSI 2025__, notre problématique étant de concevoir un jeu basé sur un labyrinthe aléatoire.
 
 ## Installation  
-Cloner le dépôt et l'extraire
+1.Cloner le dépôt et l'extraire
 
-Ouvrir le dossier __"sources"__ dans un IDE Python _( VS Code est recommandé )_
+2.Ouvrir le dossier __"sources"__ dans un IDE Python _( VS Code est recommandé )_
 
-Installer les dépendances avec la commande ```pip install -r ../requirements.txt```
+3.Installer les dépendances avec la commande ```pip install -r ../requirements.txt```
 _(il est recommandé d'utiliser un environnement virtuel)_
 
-Dans le dossier __"sources"__ executer le fichier __"main.py"__
+4.Dans le dossier __"sources"__ executer le fichier __"main.py"__
 
 ## Utilisation
 - Via un IDE Python, exécuter le fichier main.py
