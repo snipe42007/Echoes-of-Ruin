@@ -26,7 +26,7 @@ class Stash:
 
         self.stash_inv = stash_inv
         self.player_inv = player_inv
-        
+
         self.item_in_stash = False
 
         self.button_list = []
@@ -40,8 +40,6 @@ class Stash:
         self.WIDTH, self.HEIGHT = screen_size
         self.player_inv = player_inv
         self.padding = 40
-        print(self.stash_inv)
-
         self.stash_item_slot_holder = ItemSlotHolder(
             self.padding,
             self.padding,
@@ -64,7 +62,7 @@ class Stash:
             self.WIDTH // 3 + self.padding,
             self.HEIGHT // 2 - self.padding * 2,
             self.WIDTH // 3 - self.padding * 2,
-            self.HEIGHT // 2 - self.padding * 2,
+            self.HEIGHT // 2 - self.padding,
         )
 
         self.equipement_holder = EquipementSlotHolder(
@@ -80,12 +78,16 @@ class Stash:
             self.equip_button,
             self.unequip_button,
             self.deposit_button,
-            self.destroy_button
+            self.destroy_button,
         ) = create_button(
-            (500, 100), "Equiper", "Désequiper", "Déposer", "Détruire"
+            (self.WIDTH // 3 - self.padding * 2, 75),
+            (12 * Stash.zoom, 12 * Stash.zoom),
+            "Equiper",
+            "Désequiper",
+            "Déposer",
+            "Détruire",
         )
         self.refresh()
-    
 
     def activate_buttons(self, item):
         self.active_button_list.clear()
@@ -98,7 +100,7 @@ class Stash:
         if type(item) is ConsumableItem:
             self.deposit_button.is_active = True
             self.active_button_list.append(self.deposit_button)
-            
+
             self.destroy_button.is_active = True
             self.active_button_list.append(self.destroy_button)
 
@@ -106,10 +108,10 @@ class Stash:
             if not item.is_equiped:
                 self.deposit_button.is_active = True
                 self.active_button_list.append(self.deposit_button)
-                if not self.item_in_stash :
+                if not self.item_in_stash:
                     self.equip_button.is_active = True
                     self.active_button_list.append(self.equip_button)
-                    
+
                 self.destroy_button.is_active = True
                 self.active_button_list.append(self.destroy_button)
 
@@ -118,21 +120,19 @@ class Stash:
                 self.active_button_list.append(self.unequip_button)
 
         for i, active_button in enumerate(self.active_button_list):
-            active_button.rect.x = self.WIDTH // 3 * 2 + self.padding * 2
-            active_button.rect.y = self.HEIGHT // 2 + self.padding + i * 50 * Stash.zoom
+            active_button.rect.x = self.WIDTH // 3 * 2 - self.padding * 2
+            active_button.rect.y = self.HEIGHT // 2 + self.padding + i * 75 * Stash.zoom
 
     def refresh(self):
-        if self.selected_item_slot is not None:
-            print(self.selected_item_slot, self.selected_item_slot.item)
         self.equipement_holder.create_item_slots()
         self.player_item_slot_holder.create_item_slots()
         self.stat_viewer.create_text_list()
         self.stash_item_slot_holder.create_item_slots()
-        
+
         self.player_item_slot_holder.listener()
         self.stash_item_slot_holder.listener()
         self.equipement_holder.listener()
-        
+
         for active_button in self.active_button_list:
             active_button.is_active = False
 
@@ -151,7 +151,6 @@ class Stash:
         result = self.stash_item_slot_holder.update()
         if result is not None:
             item_slot, m1, m3 = result
-            print(item_slot, item_slot.item)
             if m1:
                 self.selected_item_slot = item_slot
                 self.item_in_stash = True
@@ -188,16 +187,20 @@ class Stash:
             self.refresh()
 
         if self.deposit_button.update():
-            for item in self.player_inv.item_list :
-                if item is self.selected_item_slot.item :
-                    self.player_inv.transfer_item(self.stash_inv, self.selected_item_slot.item)
+            for item in self.player_inv.item_list:
+                if item is self.selected_item_slot.item:
+                    self.player_inv.transfer_item(
+                        self.stash_inv, self.selected_item_slot.item
+                    )
                     self.selected_item_slot = None
                     ClickableObject.is_m1_pressed = False
                     return
-                
-            for item in self.stash_inv.item_list :
-                if item is self.selected_item_slot.item :
-                    self.stash_inv.transfer_item(self.player_inv, self.selected_item_slot.item)
+
+            for item in self.stash_inv.item_list:
+                if item is self.selected_item_slot.item:
+                    self.stash_inv.transfer_item(
+                        self.player_inv, self.selected_item_slot.item
+                    )
                     self.selected_item_slot = None
                     ClickableObject.is_m1_pressed = False
                     break
@@ -251,7 +254,7 @@ def stash_loop(screen, clock, stash, player, inv_viewer, is_refresh=False):
 
     screen.fill("darkgrey")
 
-    if is_refresh :
+    if is_refresh:
         stash.refresh()
         is_refresh = False
     stash.update(player)

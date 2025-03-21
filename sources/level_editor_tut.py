@@ -5,7 +5,7 @@ import csv
 import os
 
 
-class SaveLoadButton():
+class SLRButton():
     def __init__(self, x, y, image, scale, enabled=True):
         width = image.get_width()
         height = image.get_height()
@@ -52,17 +52,17 @@ def level_editor_loop():
 	WIDTH,HEIGHT = info_object.current_w, info_object.current_h  # Taille de la fenetre
 
 	# Fenêtre du jeu
-	SCREEN_WIDTH = 800
 	SCREEN_HEIGHT = 640
 	LOWER_MARGIN = 200
 	SIDE_MARGIN = 600
 
 	#screen = pg.display.set_mode((SCREEN_WIDTH + SIDE_MARGIN, SCREEN_HEIGHT + LOWER_MARGIN))
 	screen = pg.display.set_mode((WIDTH,HEIGHT),flags=pg.FULLSCREEN,vsync=1)
-	pg.display.set_caption('Room editor')
+	pg.display.set_caption('editeur de pièce')
 
 
 	# Définition des variables du jeu
+	mode = "level_editor"
 	ROWS = 32
 	MAX_COLS = 244
 	TILE_SIZE = HEIGHT // ROWS
@@ -137,7 +137,7 @@ def level_editor_loop():
 				template.pop(i_row)
 	
 		empty_list_col = [-1 for i in range(len(template))]   
-		for col in range(len(template[0])-1, -1, -1) :
+		for col in range(len(template[0])-1, -1, -1):
 			if [template[i][col] for i in range(len(template))] == empty_list_col:
 				for i in range(len(template)):
 					template[i].pop(col)
@@ -198,18 +198,16 @@ def level_editor_loop():
 
 
 	# Créer des boutons PS:width des save et load button 80px
-	def button_create(x,y,img,boolean=1):
-		return SaveLoadButton(x, y, img, boolean)
 
-	save_button = SaveLoadButton(WIDTH // 2 -160, HEIGHT//2 +  HEIGHT//3, save_img, 1)
-	load_button = SaveLoadButton(WIDTH // 2 + 80, HEIGHT//2 +  HEIGHT//3, load_img, 1)
-
-	# Créer une liste de boutons ile_list,à droite
+	save_button = SLRButton(WIDTH // 2 -160, HEIGHT//2 +  HEIGHT//3, save_img, 1)
+	load_button = SLRButton(WIDTH // 2 -240, HEIGHT//2 +  HEIGHT//3, load_img, 1)
+	return_button = SLRButton(WIDTH // 2 + 80, HEIGHT//2 +  HEIGHT//3, load_img, 1)
+	# Créer une liste de boutons tile_list,à droite
 	button_list = []
 	button_col = 0
 	button_row = 0
 	for i in range(len(img_list)):
-		tile_button = SaveLoadButton(WIDTH + (75 * button_col)-600, 75 * button_row + 50, img_list[i], 1)
+		tile_button = SLRButton(WIDTH + (75 * button_col)-600, 75 * button_row + 50, img_list[i], 1)
 		button_list.append(tile_button)
 		button_col += 1
 		if button_col == 6: #nb de colonne
@@ -242,8 +240,8 @@ def level_editor_loop():
 		# Surligner la tuile sélectionnée
 		pg.draw.rect(screen, RED, button_list[current_tile].rect, 3)
 	
-		draw_text(f'Niveau: {room}', font, WHITE, 10, SCREEN_HEIGHT + LOWER_MARGIN - 90)
-		draw_text('Appuyez sur HAUT ou BAS pour changer de niveau', font, WHITE, 10, SCREEN_HEIGHT + LOWER_MARGIN - 60)
+		draw_text(f'Niveau: {room}', font, WHITE, 10,HEIGHT- 90)
+		draw_text('Appuyez sur HAUT ou BAS pour changer de niveau', font, WHITE, 10,HEIGHT -60)
 
 		# Sauvegarder et charger les données
 		if save_button.draw(screen):
@@ -251,12 +249,12 @@ def level_editor_loop():
 	
 			template = add_nb_template(template_replace_name(change_format(world_data),creator_list_tile_clear()))
 	
-			with open(f'data/rooms_load/room_load{room}_data.csv', 'w', newline='') as csvfile:
+			with open(f'sources/data/rooms_load/room_load{room}_data.csv', 'w', newline='') as csvfile:
 				writer = csv.writer(csvfile, delimiter = ',')
 				for row in world_data:
 					writer.writerow(row)
 		
-			with open(f'data/debug_templates/rooms{room}_data.csv', 'w', newline='') as csvfile:
+			with open(f'sources/data/debug_templates/rooms{room}_data.csv', 'w', newline='') as csvfile:
 				writer = csv.writer(csvfile, delimiter = ',')
 				for row in template:
 					writer.writerow(row)    
@@ -265,7 +263,7 @@ def level_editor_loop():
 			# Charger les données du niveau
 			# Réinitialiser le défilement au début du niveau
 			scroll = 0
-			with open(f'rooms_load/room_load{room}_data.csv', newline='') as csvfile:
+			with open(f'sources/data/rooms_load/room_load{room}_data.csv', newline='') as csvfile:
 				reader = csv.reader(csvfile, delimiter = ',')
 				for x, row in enumerate(reader):
 					for y, tile in enumerate(row):
@@ -333,5 +331,6 @@ def level_editor_loop():
 
 
 		pg.display.update()
+	return run, mode
 
 	pg.quit()

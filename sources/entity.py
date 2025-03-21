@@ -35,6 +35,9 @@ class Entity:
         else:
             self.rect = self.image.get_rect(topleft=px_pos)
             self.cell_pos = (px_pos[0]//32, px_pos[1]//32)
+            
+        self.is_seen = False
+        self.is_active = False
 
     def zoom_img(self):
         """Permet de changer la taille des images lors d'un zoom"""
@@ -56,7 +59,14 @@ class Entity:
     def draw(self, screen):
         screen.blit(self.image, self.rect)
 
-    def update(self, camera_gap):
+    def update(self, camera_gap, cell_pos_seen):
+        
+        if cell_pos_seen is not None:
+            self.is_seen = False
+            if self.cell_pos in cell_pos_seen:
+                self.is_seen = True
+                self.is_active = True
+                
         self.rect.topleft = (
             (self.cell_pos[0]*32 + camera_gap[0]) * Entity.zoom,
             (self.cell_pos[1]*32 + camera_gap[1]) * Entity.zoom,

@@ -83,8 +83,8 @@ def aStar(
 
             # Vérification des limites et des murs
             if (
-                type(neighbor) is not int and
-                0 <= neighbor[0] < len(map[0])
+                type(map[neighbor[1]][neighbor[0]]) is not int
+                and 0 <= neighbor[0] < len(map[0])
                 and 0 <= neighbor[1] < len(map)
                 and not map[y][x].get_wall(direction)
                 and not map[neighbor[1]][neighbor[0]].get_wall(

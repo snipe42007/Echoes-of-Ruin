@@ -72,7 +72,7 @@ class Ground(Entity, pg.sprite.Sprite):
 
         self.cell_pos = cell_pos
         
-        self.image.fill((10, 10, 10, 255))
+        self.image.fill((100, 100, 100, 255))
 
     # --- Getters ---
     def get_wall(self, arg: str):
@@ -115,10 +115,6 @@ class Wall(Entity, pg.sprite.Sprite):
         pg.sprite.Sprite.__init__(self)
         self.img_link = img_link
 
-        self.is_active = False
-        self.is_seen = False
-
-        self.cell_pos = cell_pos
         self.walls = {"N": N, "E": E, "S": S, "O": O}
 
         self.image_setter(self.img_link)
@@ -143,18 +139,6 @@ class Wall(Entity, pg.sprite.Sprite):
                 fog = pg.Surface((self.rect.width, self.rect.height))
                 fog.set_alpha(100)
                 screen.blit(fog, self.rect)
-
-    # === UPDATE ===
-    def update(self, camera_gap: tuple[int, int], cell_pos_seen):
-
-        if cell_pos_seen is not None:
-            self.is_seen = False
-            if self.cell_pos in cell_pos_seen:
-                self.is_seen = True
-                self.is_active = True
-
-        self.rect.x = (self.cell_pos[0] * 32 + camera_gap[0]) * Entity.zoom
-        self.rect.y = (self.cell_pos[1] * 32 + camera_gap[1]) * Entity.zoom
 
     # --- Surcharge d'operateur ---
     def __str__(self) -> str:

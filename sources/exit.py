@@ -16,10 +16,18 @@ class Exit(Entity, pg.sprite.Sprite):
         Entity.__init__(self, image, cell_pos)
         pg.sprite.Sprite.__init__(self)
         self.cell_pos = cell_pos
+
+    def draw(self, screen):
+        if self.is_active:
+            screen.blit(self.image, self.rect)
+            if not self.is_seen : 
+                fog = pg.Surface((self.rect.width, self.rect.height))
+                fog.set_alpha(100)
+                screen.blit(fog, self.rect)
+    
+    def update(self, camera_gap, player_pos, mode, cell_pos_seen):
         
-    def update(self, camera_gap, player_pos, mode):
-        
-        Entity.update(self, camera_gap)
+        Entity.update(self, camera_gap,cell_pos_seen)
 
         if self.cell_pos == player_pos :
             return "stash"

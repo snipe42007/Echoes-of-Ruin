@@ -21,7 +21,7 @@ from inventory_loop import InventoryViewer
 from usefull_fonctions import image_loader
 
 
-def create_button(size, *text):
+def create_button(size:tuple, text_size:tuple, *text):
     list_button = []
     for txt in text:
         list_button.append(
@@ -29,7 +29,7 @@ def create_button(size, *text):
                 0,
                 0,
                 size,
-                Text("arial", txt, (0, 0, 0), (40, 40), (100, 50)),
+                Text("arial", txt, (0, 0, 0), text_size, (100, 50)),
                 (100, 100, 100),
             )
         )
@@ -57,12 +57,7 @@ def generate_player():
 
 def generate_stash(screen_size, player):
     from stash import Stash
-    BLUE_CELL_SELECTOR = image_loader(
-        "sources/assets/images/usefull/select_cell_blue.png"
-    )
-    stash = Stash(Inventory(20), player.inventory, screen_size)
-    stash.stash_inv.add_item(EquipableItem("test", BLUE_CELL_SELECTOR, "test"))
-    return stash
+    return Stash(Inventory(20), player.inventory, screen_size)
 
 
 def generate_hud():

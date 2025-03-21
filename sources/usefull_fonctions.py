@@ -8,6 +8,7 @@
 # Iportation de toutes les bibliotheques
 import pygame as pg
 import pandas as pd
+import os as os
 
 # === FONCTIONS ===
 def image_loader(path: str) -> pg.Surface:
@@ -68,13 +69,12 @@ def csv_to_list(file_path: str) -> list:
     """Convertit un fichier csv en liste"""
     return (pd.read_csv(file_path).values).tolist()
 
-
-def is_tile_neighbor(co_tile1, co_tile2):
-    """ Vérifie si deux cases sont voisine, c'est-à-dire qu'elles se trouvent
-        dans les huits cases autour de l'une et de l'autre """
-    if (
-        abs(co_tile1[0] - co_tile2[0]) <= 1 and 
-        abs(co_tile1[0] - co_tile2[0]) <= 1
-    ):
-        return True
-    return False
+def get_files_in_directory(directory:str) -> list:
+    """
+    Trouve le nom des fichiers des un folder
+    Il le faut pas un folder dans un folder
+    """
+    if not os.path.exists(directory):
+        raise ValueError(f"Le dossier {directory} n'existe pas.")
+    files = [f for f in os.listdir(directory) if os.path.isfile(os.path.join(directory, f))]
+    return files

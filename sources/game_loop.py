@@ -153,7 +153,7 @@ def game_loop(
         if Entity.is_changing_zoom:
             tile.zoom_img()
         tile.update(camera_gap, cell_pos_seen)
-    mode = exit.update(camera_gap, player.previous_cell_pos, mode)
+    mode = exit.update(camera_gap, player.previous_cell_pos, mode, cell_pos_seen)
 
     # === DROPED ITEMS ===
     for droped_item in droped_item_group:

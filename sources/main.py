@@ -59,12 +59,12 @@ def main():
     clock = pg.time.Clock()  # Permet de limiter le framerate
 
     button_list_main_menu = create_button(
-        (400, 100), "Jouer", "Parametres", "Editeur de niveaux", "Quitter"
+        (400, 100), (40, 40), "Jouer", "Parametres", "Editeur de niveaux", "Quitter"
     )
-    button_list_settings = create_button((400, 100), "Plein Ecran", "Fenetré", "Retour")
-    button_pause_list = create_button((400, 100), "Reprendre", "Menu principal")
+    button_list_settings = create_button((400, 100), (40, 40), "Plein Ecran", "Fenetré", "Retour")
+    button_pause_list = create_button((400, 100), (40, 40), "Reprendre", "Menu principal")
 
-    button_game_over = create_button((400, 100), "Menu principal")[0]
+    button_game_over = create_button((400, 100), (40, 40), "Menu principal")[0]
     text_game_over = Text("arial", "Vous êtes mort.", (180, 20, 20), (50, 50), (0, 50))
     text_map_generator = Text("arial", "Chargement", (180, 20, 20), (50, 50), (0, 100))
 
@@ -168,8 +168,7 @@ def main():
                 )
 
             case "level_editor":
-                run = False
-                is_map_editor = True
+                run, mode = level_editor_loop()
 
             case _:
                 run = False
