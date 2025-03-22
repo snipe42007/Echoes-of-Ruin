@@ -50,8 +50,6 @@ class Button(ClickableObject):
         self.text = text
         self.image = pg.Surface(size)
         self.bg_color = bg_color
-        self.image.fill(bg_color)
-        self.image.blit(self.text.image, self.text.rect)
 
         self.rect = self.image.get_rect(topleft=(x, y))
 
@@ -60,6 +58,8 @@ class Button(ClickableObject):
         self.is_pressed_with_m3 = False
 
         self.is_active = True
+        
+        self.resize(size)
 
         super().__init__(self.rect)
         

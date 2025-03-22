@@ -93,10 +93,8 @@ class Text(Entity, pg.sprite.Sprite):
             self.border_font = pg.font.SysFont(font, round(size[1]), True)
 
         # --- Rect/Position ---
-        if self.is_text_centered : 
-            self.px_pos = (px_pos[0] - len(text)*size[0]//2, px_pos[1])
-        else :
-            self.px_pos = px_pos
+        
+        self.px_pos = px_pos
         self.movement = movement
         self.dx, self.dy = 0, 0
 
@@ -132,7 +130,10 @@ class Text(Entity, pg.sprite.Sprite):
                 self.image = scale_by(self.image, Entity.zoom)
 
     def draw(self, screen:pg.Surface):
-        screen.blit(self.image, self.rect)
+        if self.is_text_centered :
+            screen.blit(self.image, (self.rect.x - self.rect.width //2, self.rect.y))
+        else :
+            screen.blit(self.image, self.rect)
 
     # === UPDATE ===
     def update(self, deltatime:float, camera_gap:tuple[int, int]):
@@ -178,5 +179,3 @@ class TextHandler():
                 self.counter.start()
                 self.updatable_text_list.append(self.text_list[0])
                 self.text_list.remove(self.text_list[0])
-
-print(pg.version.ver)

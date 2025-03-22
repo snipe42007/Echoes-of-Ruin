@@ -10,6 +10,7 @@ import pygame as pg
 
 from player import Player
 from entity import Entity
+from text_handler import Text
 from button import ClickableObject
 from event_listener import create_button
 from item import ConsumableItem, EquipableItem
@@ -17,29 +18,59 @@ from inventory_loop import ItemSlotHolder, ItemStatViewer, EquipementSlotHolder
 
 
 class Stash:
+    """Planque du joueur permettant de stocker des items"""
 
     zoom = 2
 
-    def __init__(self, stash_inv, player_inv, screen_size):
+    def __init__(self, stash_inv, player_inv, screen_size, zoom: int = 3):
 
         self.WIDTH, self.HEIGHT = screen_size
 
+        self.zoom = zoom
+
         self.stash_inv = stash_inv
+
         self.player_inv = player_inv
 
-        self.item_in_stash = False
+        self.padding = 20 * zoom
 
         self.button_list = []
         self.active_button_list = []
+        self.text_list = []
 
         self.selected_item_slot = None
+
+        self.item_in_stash = False
 
         self.create_view(screen_size, self.player_inv)
 
     def create_view(self, screen_size, player_inv):
+        """Creation des elements du stash (inventaire, equipement, boutons)"""
+
+        self.active_button_list.clear()
+        self.text_list.clear()
+
         self.WIDTH, self.HEIGHT = screen_size
+
         self.player_inv = player_inv
-        self.padding = 40
+
+        self.padding = 20 * self.zoom
+
+        self.text_list.append(
+            Text(
+                "arial",
+                "Planque",
+                (0, 0, 0),
+                (14 * self.zoom, 14 * self.zoom),
+                (
+                    self.WIDTH // 6,
+                    max(self.padding - 15 * self.zoom, 0) // 2,
+                ),
+                is_text_centered=True,
+                is_resizable=False,
+            )
+        )
+
         self.stash_item_slot_holder = ItemSlotHolder(
             self.padding,
             self.padding,
@@ -47,6 +78,22 @@ class Stash:
             self.HEIGHT - self.padding * 2,
             self.stash_inv,
             screen_size,
+            self.zoom,
+        )
+
+        self.text_list.append(
+            Text(
+                "arial",
+                "Inventaire",
+                (0, 0, 0),
+                (14 * self.zoom, 14 * self.zoom),
+                (
+                    self.WIDTH // 6 * 5,
+                    max(self.padding - 15 * self.zoom, 0) // 2,
+                ),
+                is_text_centered=True,
+                is_resizable=False,
+            )
         )
 
         self.player_item_slot_holder = ItemSlotHolder(
@@ -56,13 +103,30 @@ class Stash:
             self.HEIGHT - self.padding * 2,
             self.player_inv,
             screen_size,
+            self.zoom,
+        )
+
+        self.text_list.append(
+            Text(
+                "arial",
+                "Equipement",
+                (0, 0, 0),
+                (14 * self.zoom, 14 * self.zoom),
+                (
+                    self.WIDTH // 6 * 3,
+                    max(self.padding - 15 * self.zoom, 0) // 2,
+                ),
+                is_text_centered=True,
+                is_resizable=False,
+            )
         )
 
         self.stat_viewer = ItemStatViewer(
             self.WIDTH // 3 + self.padding,
-            self.HEIGHT // 2 - self.padding * 2,
-            self.WIDTH // 3 - self.padding * 2,
             self.HEIGHT // 2 - self.padding,
+            self.WIDTH // 3 - self.padding * 2,
+            self.HEIGHT // 2,
+            zoom=self.zoom,
         )
 
         self.equipement_holder = EquipementSlotHolder(
@@ -72,6 +136,7 @@ class Stash:
             self.HEIGHT // 2 - self.padding * 2,
             self.player_inv,
             screen_size,
+            self.zoom,
         )
 
         (
@@ -80,8 +145,8 @@ class Stash:
             self.deposit_button,
             self.destroy_button,
         ) = create_button(
-            (self.WIDTH // 3 - self.padding * 2, 75),
-            (12 * Stash.zoom, 12 * Stash.zoom),
+            (self.WIDTH // 3 - self.padding * 3, 30 * self.zoom),
+            (12 * self.zoom, 12 * self.zoom),
             "Equiper",
             "Désequiper",
             "Déposer",
@@ -90,6 +155,7 @@ class Stash:
         self.refresh()
 
     def activate_buttons(self, item):
+        """Active les boutons correspondant a l'item selectionne"""
         self.active_button_list.clear()
 
         self.deposit_button.is_active = False
@@ -120,10 +186,13 @@ class Stash:
                 self.active_button_list.append(self.unequip_button)
 
         for i, active_button in enumerate(self.active_button_list):
-            active_button.rect.x = self.WIDTH // 3 * 2 - self.padding * 2
-            active_button.rect.y = self.HEIGHT // 2 + self.padding + i * 75 * Stash.zoom
+            active_button.rect.x = self.WIDTH // 3 * 2 + self.padding * 1.5
+            active_button.rect.y = (
+                self.HEIGHT // 2 + self.padding * 2 + i * 35 * self.zoom
+            )
 
     def refresh(self):
+        """Actualise les elements du stash"""
         self.equipement_holder.create_item_slots()
         self.player_item_slot_holder.create_item_slots()
         self.stat_viewer.create_text_list()
@@ -137,6 +206,7 @@ class Stash:
             active_button.is_active = False
 
     def draw(self, screen):
+        """Affiche les elements du stash"""
         self.stash_item_slot_holder.draw(screen)
         self.stat_viewer.draw(screen)
         self.equipement_holder.draw(screen)
@@ -144,6 +214,9 @@ class Stash:
 
         for active_button in self.active_button_list:
             active_button.draw(screen)
+
+        for text in self.text_list:
+            text.draw(screen)
 
     def update(self, player: Player):
 
@@ -217,7 +290,9 @@ class Stash:
             )
 
 
-def stash_loop(screen, clock, stash, player, inv_viewer, is_refresh=False):
+def stash_loop(
+    screen, clock, stash, player, inv_viewer, is_refresh=False, is_level_created=False
+):
     run = True
     mode = "stash"
 
@@ -249,6 +324,8 @@ def stash_loop(screen, clock, stash, player, inv_viewer, is_refresh=False):
             if event.key == pg.K_e:
                 mode = "generate_level"
                 inv_viewer.refresh()
+            if is_level_created and event.key == pg.K_ESCAPE:
+                mode = "game"
 
     ClickableObject.mouse_px_pos = abs_mouse_px_pos
 

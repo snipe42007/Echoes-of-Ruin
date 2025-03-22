@@ -14,7 +14,9 @@ from usefull_fonctions import (
     scale_by,
     get_signed_number,
     get_stat_display_name,
+    get_equipment_display_name
 )
+from event_listener import create_button
 from inventory import Inventory
 from text_handler import Text
 from entity import Entity
@@ -22,12 +24,21 @@ from player import Player
 
 
 class PlayerStatViewer(Entity):
-    
     """Permet de voir les stats du joueur"""
 
-    def __init__(self, x:int, y:int, width:int, height:int, player_dic_stats: Player = None):
-        super().__init__(pg.Surface((width, height)),(0,0), (x, y))
+    def __init__(
+        self,
+        x: int,
+        y: int,
+        width: int,
+        height: int,
+        player_dic_stats: Player = None,
+        zoom: int = 2,
+    ):
+        super().__init__(pg.Surface((width, height)), (0, 0), (x, y))
         self.text_list = []
+
+        self.zoom = zoom
 
         self.width, self.height = width, height
         self.image.fill((100, 100, 100))
@@ -46,9 +57,9 @@ class PlayerStatViewer(Entity):
                     "arial",
                     "Statistiques du Joueur",
                     (0, 0, 0),
-                    (14 * InventoryViewer.zoom, 14 * InventoryViewer.zoom),
-                    (self.width // 2, 20),
-                    is_text_centered=True,
+                    (14 * self.zoom, 14 * self.zoom),
+                    (20, 20),
+                    is_text_centered=False,
                     is_resizable=False,
                 )
             )
@@ -59,8 +70,8 @@ class PlayerStatViewer(Entity):
                         "arial",
                         get_stat_display_name(key) + str(value),
                         (0, 0, 0),
-                        (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
-                        (30, 15 * len(self.text_list) * InventoryViewer.zoom + 40),
+                        (12 * self.zoom, 12 * self.zoom),
+                        (30, 15 * len(self.text_list) * self.zoom + 40),
                         is_text_centered=False,
                         is_resizable=False,
                     )
@@ -87,14 +98,16 @@ class PlayerStatViewer(Entity):
 
 class ItemStatViewer(Entity):
 
-    def __init__(self, x, y, width, height, item: Item = None):
-        super().__init__(pg.Surface((width, height)),(0,0), (x, y))
-        
+    def __init__(self, x, y, width, height, item: Item = None, zoom: int = 2):
+        super().__init__(pg.Surface((width, height)), (0, 0), (x, y))
+
         self.text_list = []
 
         self.image.fill((100, 100, 100))
 
         self.item = item
+
+        self.zoom = zoom
 
     def change_item(self, item):
         self.item = item
@@ -111,7 +124,7 @@ class ItemStatViewer(Entity):
                     "arial",
                     "Nom : " + self.item.name,
                     (0, 0, 0),
-                    (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
+                    (12 * self.zoom, 12 * self.zoom),
                     (20, 40),
                     is_text_centered=False,
                     is_resizable=False,
@@ -124,19 +137,49 @@ class ItemStatViewer(Entity):
                         "arial",
                         "Quantité : " + str(self.item.quantity),
                         (0, 0, 0),
-                        (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
+                        (12 * self.zoom, 12 * self.zoom),
                         (20, 40 * len(self.text_list) + 40),
                         is_text_centered=False,
                         is_resizable=False,
                     )
                 )
+            elif type(self.item) is EquipableItem:
+                self.text_list.append(
+                    Text(
+                        "arial",
+                        "Type : " + get_equipment_display_name(self.item.equipement_type),
+                        (0, 0, 0),
+                        (12 * self.zoom, 12 * self.zoom),
+                        (20, 40 * len(self.text_list) + 40),
+                        is_text_centered=False,
+                        is_resizable=False,
+                    )
+                )
+
+                if (
+                    (self.item.equipement_type == "main_weapon"
+                    or self.item.equipement_type == "secondary_weapon")
+                    and self.item.is_weapon_two_handed
+                ):
+                    self.text_list.append(
+                        Text(
+                            "arial",
+                            "Arme à deux mains",
+                            (0, 0, 0),
+                            (12 * self.zoom, 12 * self.zoom),
+                            (20, 40 * len(self.text_list) + 40),
+                            is_text_centered=False,
+                            is_resizable=False,
+                        )
+                    )
+
             if type(self.item) is EquipableItem:
                 self.text_list.append(
                     Text(
                         "arial",
                         "Statistiques : ",
                         (0, 0, 0),
-                        (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
+                        (12 * self.zoom, 12 * self.zoom),
                         (20, 40 * len(self.text_list) + 40),
                         is_text_centered=False,
                         is_resizable=False,
@@ -149,7 +192,7 @@ class ItemStatViewer(Entity):
                             "arial",
                             get_stat_display_name(key) + get_signed_number(value),
                             (0, 0, 0),
-                            (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
+                            (12 * self.zoom, 12 * self.zoom),
                             (30, 40 * len(self.text_list) + 40),
                             is_text_centered=False,
                             is_resizable=False,
@@ -162,7 +205,7 @@ class ItemStatViewer(Entity):
                         "arial",
                         "Effets : ",
                         (0, 0, 0),
-                        (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
+                        (12 * self.zoom, 12 * self.zoom),
                         (20, 40 * len(self.text_list) + 40),
                         is_text_centered=False,
                         is_resizable=False,
@@ -175,7 +218,7 @@ class ItemStatViewer(Entity):
                             "arial",
                             str(effect.name),
                             (0, 0, 0),
-                            (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
+                            (12 * self.zoom, 12 * self.zoom),
                             (30, 40 * len(self.text_list) + 40),
                             is_text_centered=False,
                             is_resizable=False,
@@ -187,7 +230,7 @@ class ItemStatViewer(Entity):
                                 "arial",
                                 get_stat_display_name(key) + get_signed_number(value),
                                 (0, 0, 0),
-                                (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
+                                (12 * self.zoom, 12 * self.zoom),
                                 (40, 40 * len(self.text_list) + 40),
                                 is_text_centered=False,
                                 is_resizable=False,
@@ -214,24 +257,26 @@ class ItemStatViewer(Entity):
 
 class ItemSlot(Entity, ClickableObject):
 
-    def __init__(self, image, x, y, item_index: int = None, item: Item = None):
-        
-        Entity.__init__(self, scale_by(image, InventoryViewer.zoom),(0,0), (x, y))
+    def __init__(
+        self, image, x, y, item_index: int = None, item: Item = None, zoom: int = 2
+    ):
+
+        Entity.__init__(self, scale_by(image, zoom), (0, 0), (x, y))
         ClickableObject.__init__(self, self.rect)
-        
+
+        self.zoom = zoom
+
         self.item = item
         self.item_index = item_index
         if self.item is not None:
             self.image.blit(
-                scale_by(self.item.image, InventoryViewer.zoom),
-                (2 * InventoryViewer.zoom, 2 * InventoryViewer.zoom),
+                scale_by(self.item.image, self.zoom),
+                (2 * self.zoom, 2 * self.zoom),
             )
 
         self.is_hover = False
         self.is_pressed_with_m1 = False
         self.is_pressed_with_m3 = False
-
-        
 
     def draw(self, screen: pg.Surface):
 
@@ -252,26 +297,36 @@ class ItemSlot(Entity, ClickableObject):
             self.check_if_clicked()
         )
         return self.is_hover, self.is_pressed_with_m1, self.is_pressed_with_m3
-    
 
 
 class ItemSlotHolder(Entity):
 
-    def __init__(self, x, y, width, height, inventory: Inventory, screen_size: tuple):
-        super().__init__(pg.Surface((width, height)),(0,0), (x, y))
-        
+    def __init__(
+        self,
+        x,
+        y,
+        width,
+        height,
+        inventory: Inventory,
+        screen_size: tuple,
+        zoom: int = 2,
+    ):
+        super().__init__(pg.Surface((width, height)), (0, 0), (x, y))
+
         self.image.fill((100, 100, 100))
-        
+
         self.is_changed = False
         self.margin = 40  # Margin du Viewer
 
+        self.zoom = zoom
+
         self.inventory = inventory
         self.WIDTH, self.HEIGHT = screen_size
-        self.nb_col = (width - self.margin * 2) // (32 * InventoryViewer.zoom)
+        self.nb_col = (width - self.margin * 2) // (32 * self.zoom)
 
         # Item Slot
         self.item_slot_img = pg.image.load(
-            "sources/assets/images/items/item_slots/item_slot.png"
+            "assets/images/items/item_slots/item_slot.png"
         )
         self.item_slot_list = []
 
@@ -287,14 +342,11 @@ class ItemSlotHolder(Entity):
             self.item_slot_list.append(
                 ItemSlot(
                     self.item_slot_img,
-                    i % self.nb_col * (32 * InventoryViewer.zoom)
-                    + self.margin
-                    + self.rect.x,
-                    i // self.nb_col * (32 * InventoryViewer.zoom)
-                    + self.margin
-                    + self.rect.y,
+                    i % self.nb_col * (32 * self.zoom) + self.margin + self.rect.x,
+                    i // self.nb_col * (32 * self.zoom) + self.margin + self.rect.y,
                     i,
                     item,
+                    self.zoom,
                 )
             )
 
@@ -329,27 +381,38 @@ class ItemSlotHolder(Entity):
             click = item_slot.update()
 
             if click[1] or click[2]:
-                tuple_to_return = (item_slot,  click[1], click[2])
+                tuple_to_return = (item_slot, click[1], click[2])
         return tuple_to_return
 
 
 class EquipementSlotHolder(Entity):
 
-    def __init__(self, x, y, width, height, inventory: Inventory, screen_size: tuple):
-        super().__init__(pg.Surface((width, height)),(0,0), (x, y))
-        
+    def __init__(
+        self,
+        x,
+        y,
+        width,
+        height,
+        inventory: Inventory,
+        screen_size: tuple,
+        zoom: int = 2,
+    ):
+        super().__init__(pg.Surface((width, height)), (0, 0), (x, y))
+
         self.image.fill((100, 100, 100))
-        
+
         self.inventory = inventory
         self.equiped_items_dic = inventory.dic_equiped_item
         self.WIDTH, self.HEIGHT = screen_size
 
+        self.zoom = zoom
+
         self.is_changed = False
-        self.margin_width = max((width - 3 * 32 * InventoryViewer.zoom) // 2, 0)
-        self.margin_height = max((height // 2 - 4 * 32 * InventoryViewer.zoom) // 2, 0)
+        self.margin_width = max((width - 3 * 32 * self.zoom) // 2, 0)
+        self.margin_height = max((height // 2 - 4 * 32 * self.zoom) // 2, 0)
 
         # Item Slot
-        path = "sources/assets/images/items/item_slots/"
+        path = "assets/images/items/item_slots/"
         self.empty_slot_img = pg.image.load(path + "item_slot.png")
         self.locked_slot_img = pg.image.load(path + "locked_item_slot.png")
 
@@ -368,8 +431,7 @@ class EquipementSlotHolder(Entity):
             "secondary_weapon": (1, 2),
             "accessory": (2, 0),
         }
-        self.item_slot_list = []        
-
+        self.item_slot_list = []
 
     def create_item_slots(self):
         self.is_changed = True
@@ -390,11 +452,12 @@ class EquipementSlotHolder(Entity):
                     img,
                     self.rect.x
                     + self.margin_width
-                    + (32 * InventoryViewer.zoom) * self.item_slot_coord[key][1],
+                    + (32 * self.zoom) * self.item_slot_coord[key][1],
                     self.rect.y
                     + self.margin_height
-                    + (32 * InventoryViewer.zoom) * self.item_slot_coord[key][0],
+                    + (32 * self.zoom) * self.item_slot_coord[key][0],
                     item=item,
+                    zoom=self.zoom,
                 )
             )
 
@@ -432,23 +495,25 @@ class EquipementSlotHolder(Entity):
 # Contient le ItemSlotHolder, le ItemStatViewer et le Equipement
 class InventoryViewer:
 
-    zoom = 2
-
-    def __init__(self, inventory: Inventory, screen_size: tuple):
+    def __init__(self, inventory: Inventory, screen_size: tuple, zoom: int = 2.5):
 
         self.inventory = inventory
         self.selected_item_slot = None
         self.WIDTH, self.HEIGHT = screen_size
 
-        self.padding = 40
+        self.padding = 20 * zoom
+
+        self.zoom = zoom
+
+        self.text_list = []
 
         self.create_view(screen_size, self.inventory)
 
     def refresh(self):
 
         self.use_button.is_active = False
-        self.equipe_button.is_active = False
-        self.unequipe_button.is_active = False
+        self.equip_button.is_active = False
+        self.unequip_button.is_active = False
         self.destroy_button.is_active = False
 
         self.item_slot_holder.create_item_slots()
@@ -458,11 +523,33 @@ class InventoryViewer:
 
         self.item_slot_holder.listener()
         self.equipement_slot_holder.listener()
-        
+
     def create_view(self, screen_size, player_inv):
+
+        self.padding = 20 * self.zoom
+
+        self.text_list.clear()
+
         self.inventory = player_inv
+
         self.WIDTH, self.HEIGHT = screen_size
-        
+
+        # Inventaire
+        self.text_list.append(
+            Text(
+                "arial",
+                "Inventaire",
+                (0, 0, 0),
+                (14 * self.zoom, 14 * self.zoom),
+                (
+                    self.WIDTH // 6 * 3,
+                    max(self.padding - 15 * self.zoom, 0) // 2,
+                ),
+                is_text_centered=True,
+                is_resizable=True,
+            )
+        )
+
         self.item_slot_holder = ItemSlotHolder(
             self.WIDTH // 3 + self.padding,
             self.padding,
@@ -470,6 +557,23 @@ class InventoryViewer:
             self.HEIGHT - self.padding * 2,
             self.inventory,
             screen_size,
+            self.zoom,
+        )
+
+        # Equipement
+        self.text_list.append(
+            Text(
+                "arial",
+                "Equipement",
+                (0, 0, 0),
+                (14 * self.zoom, 14 * self.zoom),
+                (
+                    self.WIDTH // 6,
+                    max(self.padding - 15 * self.zoom, 0) // 2,
+                ),
+                is_text_centered=True,
+                is_resizable=False,
+            )
         )
 
         self.equipement_slot_holder = EquipementSlotHolder(
@@ -479,6 +583,23 @@ class InventoryViewer:
             self.HEIGHT - self.padding * 3,
             self.inventory,
             screen_size,
+            self.zoom,
+        )
+
+        # Description
+        self.text_list.append(
+            Text(
+                "arial",
+                "Description",
+                (0, 0, 0),
+                (14 * self.zoom, 14 * self.zoom),
+                (
+                    self.WIDTH // 6 * 5,
+                    max(self.padding - 15 * self.zoom, 0) // 2,
+                ),
+                is_text_centered=True,
+                is_resizable=False,
+            )
         )
 
         self.item_stat_viewer = ItemStatViewer(
@@ -486,6 +607,7 @@ class InventoryViewer:
             self.padding,
             self.WIDTH // 3 - self.padding * 2,
             self.HEIGHT - self.padding * 2,
+            zoom=self.zoom,
         )
 
         self.player_stat_viewer = PlayerStatViewer(
@@ -493,79 +615,31 @@ class InventoryViewer:
             self.HEIGHT // 2 - self.padding,
             self.WIDTH // 3 - self.padding * 2,
             self.HEIGHT // 2,
+            zoom=self.zoom,
         )
         # === Buttons ===
         self.active_button_list = []
 
-        self.use_button = Button(
-            self.WIDTH // 3 * 2 + self.padding * 2,
-            self.HEIGHT // 2 + self.padding,
-            (self.WIDTH // 3 - self.padding * 4, 20 * InventoryViewer.zoom),
-            Text(
-                "arial",
-                "Use",
-                (36, 36, 36),
-                (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
-                (10 * InventoryViewer.zoom, 5 * InventoryViewer.zoom),
-                is_text_centered=False,
-                is_resizable=False,
-            ),
-            (89, 89, 89),
+        (
+            self.use_button,
+            self.equip_button,
+            self.unequip_button,
+            self.destroy_button,
+        ) = create_button(
+            (self.WIDTH // 3 - self.padding * 3, 30 * self.zoom),
+            (12 * self.zoom, 12 * self.zoom),
+            "Utiliser",
+            "Equiper",
+            "Désequiper",
+            "Détruire",
         )
-
-        self.equipe_button = Button(
-            self.WIDTH // 3 * 2 + self.padding * 2,
-            self.HEIGHT // 2 + self.padding,
-            (self.WIDTH // 3 - self.padding * 4, 20 * InventoryViewer.zoom),
-            Text(
-                "arial",
-                "Equipe",
-                (36, 36, 36),
-                (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
-                (10 * InventoryViewer.zoom, 5 * InventoryViewer.zoom),
-                is_text_centered=False,
-                is_resizable=False,
-            ),
-            (89, 89, 89),
-        )
-
-        self.unequipe_button = Button(
-            self.WIDTH // 3 * 2 + self.padding * 2,
-            self.HEIGHT // 2 + self.padding,
-            (self.WIDTH // 3 - self.padding * 4, 20 * InventoryViewer.zoom),
-            Text(
-                "arial",
-                "Unequipe",
-                (36, 36, 36),
-                (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
-                (12 * InventoryViewer.zoom, 5 * InventoryViewer.zoom),
-                is_text_centered=False,
-                is_resizable=False,
-            ),
-            (89, 89, 89),
-        )
-
-        self.destroy_button = Button(
-            self.WIDTH // 3 * 2 + self.padding * 2,
-            self.HEIGHT // 2 + self.padding,
-            (self.WIDTH // 3 - self.padding * 4, 20 * InventoryViewer.zoom),
-            Text(
-                "arial",
-                "Destroy",
-                (36, 36, 36),
-                (12 * InventoryViewer.zoom, 12 * InventoryViewer.zoom),
-                (10 * InventoryViewer.zoom, 5 * InventoryViewer.zoom),
-                is_text_centered=False,
-                is_resizable=False,
-            ),
-            (89, 89, 89),
-        )
+        self.refresh()
 
         self.use_button.is_active = False
-        self.equipe_button.is_active = False
-        self.unequipe_button.is_active = False
+        self.equip_button.is_active = False
+        self.unequip_button.is_active = False
         self.destroy_button.is_active = False
-        
+
         self.refresh()
 
     def activate_buttons(self, item):
@@ -573,8 +647,8 @@ class InventoryViewer:
         self.active_button_list.clear()
 
         self.use_button.is_active = False
-        self.equipe_button.is_active = False
-        self.unequipe_button.is_active = False
+        self.equip_button.is_active = False
+        self.unequip_button.is_active = False
         self.destroy_button.is_active = False
 
         if type(item) is ConsumableItem:
@@ -586,19 +660,20 @@ class InventoryViewer:
 
         elif type(item) is EquipableItem:
             if not item.is_equiped:
-                self.equipe_button.is_active = True
+                self.equip_button.is_active = True
                 self.destroy_button.is_active = True
 
-                self.active_button_list.append(self.equipe_button)
+                self.active_button_list.append(self.equip_button)
                 self.active_button_list.append(self.destroy_button)
 
             else:
-                self.unequipe_button.is_active = True
-                self.active_button_list.append(self.unequipe_button)
+                self.unequip_button.is_active = True
+                self.active_button_list.append(self.unequip_button)
 
         for i, active_button in enumerate(self.active_button_list):
+            active_button.rect.x = self.WIDTH // 3 * 2 + self.padding * 1.5
             active_button.rect.y = (
-                self.HEIGHT // 2 + self.padding + i * 22 * InventoryViewer.zoom
+                self.HEIGHT // 2 + self.padding * 2 + i * 35 * self.zoom
             )
 
     def draw(self, screen):
@@ -610,6 +685,9 @@ class InventoryViewer:
 
         for active_button in self.active_button_list:
             active_button.draw(screen)
+
+        for text in self.text_list:
+            text.draw(screen)
 
     def update(self, player: Player):
 
@@ -642,10 +720,10 @@ class InventoryViewer:
             player.use_item(self.selected_item_slot.item_index)
             ClickableObject.is_m1_pressed = False
 
-        if self.equipe_button.update():
+        if self.equip_button.update():
             player.equip_item(self.selected_item_slot.item_index)
 
-        if self.unequipe_button.update():
+        if self.unequip_button.update():
             player.unequip_item(self.selected_item_slot.item.equipement_type)
 
         if self.destroy_button.update():
@@ -653,12 +731,11 @@ class InventoryViewer:
                 self.selected_item_slot.item.name, self.selected_item_slot.item.quantity
             )
 
-def inventory_view_loop(
-    screen, clock, inv_viewer, player
-):
+
+def inventory_view_loop(screen, clock, inv_viewer, player):
     run = True
     mode = "inventory"
-    
+
     ClickableObject.is_m1_pressed = False
     ClickableObject.is_m3_pressed = False
 

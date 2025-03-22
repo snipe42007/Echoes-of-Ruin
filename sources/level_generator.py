@@ -16,17 +16,17 @@ from exit import Exit
 
 def generate_items(dropped_item_group, all_spawn_cell_pos):
     nb_item = rd.randint(10, 15)
-    PATH = "sources/assets/images/items/"
+    PATH = "assets/images/items/"
     item_list = []
     # Ajout des équipements à la liste d'items depuis le fichier csv et
     # création des stats des equipements sous forme de dictionnaire
-    item_list.append(csv_to_list("sources/data/items/equipements.csv"))
+    item_list.append(csv_to_list("data/items/equipements.csv"))
     str_transform(item_list[0], 4, True)
     
     # Ajout des consommables à la liste d'items depuis le fichier csv 
     # et création d'une liste des effets du consommable
     # et d'un dico des stats des effets
-    item_list.append(csv_to_list("sources/data/items/consumables.csv"))
+    item_list.append(csv_to_list("data/items/consumables.csv"))
     str_transform(item_list[1], 5)
     str_transform(item_list[1], 6, True)
     
@@ -107,7 +107,7 @@ def generate_map(tile_group):
 
 def generate_goblin(goblin_group, all_spawn_cell_pos, mob_cell_pos):
     nb_goblin = rd.randint(4,8)
-    GOBLIN_IMG = image_loader("sources/assets/images/entity/goblin.png")
+    GOBLIN_IMG = image_loader("assets/images/entity/goblin.png")
     for _ in range(nb_goblin):
         goblin = Ennemy(GOBLIN_IMG, get_random_spawn_pos(all_spawn_cell_pos), (32, 32))
         goblin_group.add(goblin)
@@ -139,7 +139,7 @@ def level_generator_loop(screen:pg.Surface, text, dropped_item_group, player):
     
     # === AFFICHAGE ===
     screen.fill("black")
-    text.rect.x = screen.get_width()//2 - text.rect.width//2
+    text.rect.x = screen.get_width()//2
     text.draw(screen)
     pg.display.update()
     
@@ -147,7 +147,7 @@ def level_generator_loop(screen:pg.Surface, text, dropped_item_group, player):
     
     generate_items(dropped_item_group, all_spawn_cell_pos)
     
-    PLAYER_IMG = image_loader("sources/assets/images/entity/player.png")
+    PLAYER_IMG = image_loader("assets/images/entity/player.png")
     exit = Exit(PLAYER_IMG, get_random_spawn_pos(all_spawn_cell_pos))
     
 
@@ -166,4 +166,5 @@ def level_generator_loop(screen:pg.Surface, text, dropped_item_group, player):
             dropped_item_group,
             text_group,
             mob_cell_pos,
-            exit)
+            exit,
+            True)

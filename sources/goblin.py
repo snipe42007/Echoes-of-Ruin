@@ -234,7 +234,7 @@ class Enemy(Entity, pg.sprite.Sprite):
                 str(text),
                 (255, 0, 0),
                 (10, 10),
-                (self.current_cell_pos[0] * 32 + 16, self.current_cell_pos[1] * 32),
+                (self.previous_cell_pos[0] * 32 + 16, self.previous_cell_pos[1] * 32),
                 movement=(0, -1.5),
                 duration=1,
                 is_border=True,

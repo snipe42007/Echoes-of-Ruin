@@ -25,10 +25,13 @@ class Exit(Entity, pg.sprite.Sprite):
                 fog.set_alpha(100)
                 screen.blit(fog, self.rect)
     
-    def update(self, camera_gap, player_pos, mode, cell_pos_seen):
+    def update(self, camera_gap, player, mode, cell_pos_seen):
         
         Entity.update(self, camera_gap,cell_pos_seen)
 
-        if self.cell_pos == player_pos :
+        if self.cell_pos == player.current_cell_pos:
+            
+            player.current_cell_pos = player.previous_cell_pos
+            player.is_moving = False
             return "stash"
         return mode

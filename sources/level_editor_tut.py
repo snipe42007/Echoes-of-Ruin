@@ -82,23 +82,23 @@ def level_editor_loop():
 
 	# inicialisation de la varible TILE_TYPES
 	folder='tile_dungeon'
-	TILE_TYPES = get_files_in_directory(f'sources/assets/images/basic/stone/{folder}')
+	TILE_TYPES = get_files_in_directory(f'assets/images/basic/stone/{folder}')
 
 	# Charger les images
-	pine1_img = pg.image.load(r'sources/assets/images/background/pine1.png').convert_alpha()
-	pine2_img = pg.image.load(r'sources/assets/images/background/pine2.png').convert_alpha()
-	mountain_img = pg.image.load(r'sources/assets/images/background/mountain.png').convert_alpha()
-	sky_img = pg.image.load(r'sources/assets/images/background/sky_cloud.png').convert_alpha()
+	pine1_img = pg.image.load(r'assets/images/background/pine1.png').convert_alpha()
+	pine2_img = pg.image.load(r'assets/images/background/pine2.png').convert_alpha()
+	mountain_img = pg.image.load(r'assets/images/background/mountain.png').convert_alpha()
+	sky_img = pg.image.load(r'assets/images/background/sky_cloud.png').convert_alpha()
 
 	# Stocker les tuiles dans une liste
 	img_list = []
 	for x in TILE_TYPES:
-		img = pg.image.load(f'sources/assets/images/basic/stone/{folder}/{x}').convert_alpha()
+		img = pg.image.load(f'assets/images/basic/stone/{folder}/{x}').convert_alpha()
 		img = pg.transform.scale(img, (TILE_SIZE, TILE_SIZE))
 		img_list.append(img)
 
-	save_img = pg.image.load(r'sources/assets/images/usefull/save_btn.png').convert_alpha()
-	load_img = pg.image.load(r'sources/assets/images/usefull/load_btn.png').convert_alpha()
+	save_img = pg.image.load(r'assets/images/usefull/save_btn.png').convert_alpha()
+	load_img = pg.image.load(r'assets/images/usefull/load_btn.png').convert_alpha()
 
 
 	# Définition des couleurs
@@ -144,7 +144,7 @@ def level_editor_loop():
 		return template
 
 	# Remplace les nombres par les noms des blocs avec la même indentation
-	def creator_list_tile_clear(folder:str=f'sources/assets/images/basic/stone/tile_dungeon'):
+	def creator_list_tile_clear(folder:str=f'assets/images/basic/stone/tile_dungeon'):
 		tile_list = get_files_in_directory(f'{folder}')
 		new_tile_list = []
 		for elt in tile_list:
@@ -249,12 +249,12 @@ def level_editor_loop():
 	
 			template = add_nb_template(template_replace_name(change_format(world_data),creator_list_tile_clear()))
 	
-			with open(f'sources/data/rooms_load/room_load{room}_data.csv', 'w', newline='') as csvfile:
+			with open(f'data/rooms_load/room_load{room}_data.csv', 'w', newline='') as csvfile:
 				writer = csv.writer(csvfile, delimiter = ',')
 				for row in world_data:
 					writer.writerow(row)
 		
-			with open(f'sources/data/debug_templates/rooms{room}_data.csv', 'w', newline='') as csvfile:
+			with open(f'data/debug_templates/rooms{room}_data.csv', 'w', newline='') as csvfile:
 				writer = csv.writer(csvfile, delimiter = ',')
 				for row in template:
 					writer.writerow(row)    
@@ -263,7 +263,7 @@ def level_editor_loop():
 			# Charger les données du niveau
 			# Réinitialiser le défilement au début du niveau
 			scroll = 0
-			with open(f'sources/data/rooms_load/room_load{room}_data.csv', newline='') as csvfile:
+			with open(f'data/rooms_load/room_load{room}_data.csv', newline='') as csvfile:
 				reader = csv.reader(csvfile, delimiter = ',')
 				for x, row in enumerate(reader):
 					for y, tile in enumerate(row):

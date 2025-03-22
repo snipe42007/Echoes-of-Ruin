@@ -45,7 +45,11 @@ def get_signed_number(value):
         return "0"
 
 
-stats_name = {
+
+
+
+def get_stat_display_name(key):
+    stats_name = {
     "health": " - Santé : ",
     "max_health": " - Santé max : ",
     "defense": " - Defense : ",
@@ -58,13 +62,24 @@ stats_name = {
     "precision": " - Precision : ",
     "block_chance": " - Chance de bloquer :",
     "vision": " - Vision : ",
-}
-
-
-def get_stat_display_name(key):
+    }
     return stats_name[key]
 
-
+def get_equipment_display_name(key):
+    equipement_name = {
+    "helmet": "Casque",
+    "chestplate": "Plastron",
+    "pants": "Pentalons",
+    "boots": "Bottes",
+    "necklace": "Collier",
+    "ring": "Anneau",
+    "main_weapon": "Arme principale",
+    "secondary_weapon": "Arme secondaire",
+    "accessory": "Accessoires"
+    }
+    
+    return equipement_name[key]
+    
 def csv_to_list(file_path: str) -> list:
     """Convertit un fichier csv en liste"""
     return (pd.read_csv(file_path).values).tolist()

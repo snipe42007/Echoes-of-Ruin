@@ -8,7 +8,6 @@
 # Iportation de toutes les bibliotheques
 import pygame as pg
 import random as rd
-import time
 
 from pathfinder import aStar
 from status_effect import StatusEffectsHandler, StatusEffect
@@ -198,7 +197,7 @@ class Player(Entity):
                 str(text),
                 (255, 0, 0),
                 (10, 10),
-                (self.current_cell_pos[0] * 32 + 16, self.current_cell_pos[1] * 32),
+                (self.previous_cell_pos[0] * 32 + 16, self.previous_cell_pos[1] * 32),
                 movement=(0, -1.5),
                 duration=1,
                 is_border=True,
@@ -255,13 +254,14 @@ class Player(Entity):
                             (255, 0, 0),
                             (10, 10),
                             (
-                                self.current_cell_pos[0] * 32 + 16,
-                                self.current_cell_pos[1] * 32,
+                                self.previous_cell_pos[0] * 32 + 16,
+                                self.previous_cell_pos[1] * 32,
                             ),
                             movement=(0, -1.5),
                             duration=2,
                             is_border=True,
                             is_text_fadding=True,
+                            is_text_centered=True
                         )
                     )
                 else:
@@ -272,13 +272,14 @@ class Player(Entity):
                             (0, 255, 0),
                             (10, 10),
                             (
-                                self.current_cell_pos[0] * 32 + 16,
-                                self.current_cell_pos[1] * 32,
+                                self.previous_cell_pos[0] * 32 + 16,
+                                self.previous_cell_pos[1] * 32,
                             ),
                             movement=(0, -1.5),
                             duration=2,
                             is_border=True,
                             is_text_fadding=True,
+                            is_text_centered=True
                         )
                     )
 

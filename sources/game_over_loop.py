@@ -25,7 +25,7 @@ def game_over_loop(
     button.rect.y = screen_height // 2 - button.rect.height // 2
     button.resize((button.rect.width, button.rect.height))
 
-    text.rect.x = screen_width // 2 - text.rect.width // 2
+    text.rect.x = screen_width // 2
 
     # Gestion des événements (fermeture, clics, etc.)
     ClickableObject.mouse_px_pos = pg.mouse.get_pos()

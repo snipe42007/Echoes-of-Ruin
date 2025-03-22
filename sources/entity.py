@@ -25,7 +25,7 @@ class Entity:
     is_resize = False
     is_changing_zoom = False
 
-    def __init__(self, image, cell_pos, px_pos=None):
+    def __init__(self, image, cell_pos, px_pos:tuple=None):
 
         self.base_image = image
         self.image = self.base_image
@@ -33,7 +33,8 @@ class Entity:
             self.rect = self.image.get_rect(topleft=(cell_pos[0]*32, cell_pos[1]*32))
             self.cell_pos = cell_pos
         else:
-            self.rect = self.image.get_rect(topleft=px_pos)
+            self.rect = self.image.get_rect()
+            self.rect.topleft = px_pos
             self.cell_pos = (px_pos[0]//32, px_pos[1]//32)
             
         self.is_seen = False

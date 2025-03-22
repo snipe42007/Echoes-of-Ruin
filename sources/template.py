@@ -97,7 +97,7 @@ class Template(pg.sprite.Sprite):
 def get_random_list_of_templates(number_of_templates: int):
     # liste des noms des fichiers contenant les templates
     templates_link_list = (
-        pd.read_csv("sources/data/debug_templates/templates_files_name.csv")
+        pd.read_csv("data/debug_templates/templates_files_name.csv")
     ).values
     n = len(templates_link_list)  # nombre de templates disponible
     templates_list = []

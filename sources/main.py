@@ -52,12 +52,12 @@ FPS = 30
 # =========================
 def main():
 
-    WIDTH, HEIGHT = screen.get_size()
-
     # === PRELIMINAIRES ===
     run = True  # Booleen permetant au jeu de tourner
     clock = pg.time.Clock()  # Permet de limiter le framerate
 
+    # === VARIABLES ===
+    # Creation des boutons
     button_list_main_menu = create_button(
         (400, 100), (40, 40), "Jouer", "Parametres", "Editeur de niveaux", "Quitter"
     )
@@ -65,28 +65,36 @@ def main():
     button_pause_list = create_button((400, 100), (40, 40), "Reprendre", "Menu principal")
 
     button_game_over = create_button((400, 100), (40, 40), "Menu principal")[0]
-    text_game_over = Text("arial", "Vous êtes mort.", (180, 20, 20), (50, 50), (0, 50))
-    text_map_generator = Text("arial", "Chargement", (180, 20, 20), (50, 50), (0, 100))
+    
+    # Creation des textes
+    text_game_over = Text("arial", "Vous êtes mort.", (180, 20, 20), (50, 50), (0, 50), is_resizable=False)
+    text_map_generator = Text("arial", "Chargement", (180, 20, 20), (50, 50), (0, 100), is_resizable=False)
 
+    # Creation des groupes
     tile_group = None
     goblin_group = None
     dropped_item_group = None
     text_group = None
+    
+    # Garder la position des mobs
     mob_cell_pos = None
 
     camera_gap = None
     exit = None
 
+    # Creation des objets
     player = generate_player()
     stash = generate_stash(screen.get_size(), player)
-
     camera, cursor, hud = generate_hud()
-
     inv_viewer = generate_inv_viewer(screen.get_size(), player)
 
+    # Mode
     mode = "main_menu"
+    
+    # Booleens
     is_map_editor = False
     is_refresh = False
+    is_level_created = False
 
     # =========================
     # === BOUCLE PRINCIPALE ===
@@ -98,6 +106,7 @@ def main():
                 run, mode, is_refresh = menu_loop(
                     screen, clock, run, mode, button_list_main_menu, is_refresh
                 )
+                is_level_created = False
 
             case "settings":
                 run, mode = settings_loop(
@@ -134,6 +143,7 @@ def main():
                     text_group,
                     mob_cell_pos,
                     exit,
+                    is_level_created
                 ) = level_generator_loop(
                     screen, text_map_generator, dropped_item_group, player
                 )
@@ -146,7 +156,7 @@ def main():
 
             case "stash":
                 run, mode, is_refresh = stash_loop(
-                    screen, clock, stash, player, inv_viewer, is_refresh
+                    screen, clock, stash, player, inv_viewer, is_refresh, is_level_created
                 )
 
             case "game_over":
@@ -161,6 +171,7 @@ def main():
                     inv_viewer,
                     stash
                 )
+                is_level_created = False
 
             case "pause":
                 run, mode, player = pause_loop(
