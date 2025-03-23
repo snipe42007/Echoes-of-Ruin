@@ -7,7 +7,7 @@ from template import get_random_list_of_templates
 from usefull_fonctions import image_loader, csv_to_list
 from item import DropedItem, EquipableItem, ConsumableItem, StatusEffect
 from map_generator import map_generator
-from goblin import Ennemy
+from goblin import Enemy
 from entity import Entity
 from spawn import get_all_spawn_pos, get_random_spawn_pos
 from exit import Exit
@@ -107,9 +107,9 @@ def generate_map(tile_group):
 
 def generate_goblin(goblin_group, all_spawn_cell_pos, mob_cell_pos):
     nb_goblin = rd.randint(4,8)
-    GOBLIN_IMG = image_loader("assets/images/entity/goblin.png")
+    GOBLIN_IMG = image_loader("assets/images/entity/Giant_spider.png")
     for _ in range(nb_goblin):
-        goblin = Ennemy(GOBLIN_IMG, get_random_spawn_pos(all_spawn_cell_pos), (32, 32))
+        goblin = Enemy(GOBLIN_IMG, get_random_spawn_pos(all_spawn_cell_pos), (32, 32), 75, 0, 75, 25, 1, 75, 0, 20, 0, 0, 4)
         goblin_group.add(goblin)
         mob_cell_pos.append(goblin.get_current_cell())
     

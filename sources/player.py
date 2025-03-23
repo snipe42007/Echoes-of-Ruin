@@ -100,6 +100,11 @@ class Player(Entity):
 
         # === TEXT ===
         self.text_list = TextHandler()
+        
+        
+        # === SOUND ===
+        self.is_walk_sound_active = False
+        self.walk_sound = pg.mixer.Sound("assets/sons/sfx/Walk.mp3")
 
     # |||================|||
     # |||=== METHODES ===|||
@@ -323,20 +328,36 @@ class Player(Entity):
 
             #  SI LE JOUEUR SE DEPLACE
             if self.is_moving:  # Si le joueur se deplace
+                
+                
 
                 if self.find_path(mob_coordinates):  # S'il existe un chemin
                     self.current_cell_pos = self.path.pop(0)
                     self.is_on_cell = False
                     self.counter.start()
                     action_points += self.dic_stats["movement_time"]
+                    
+                    
 
                 else:  # S'il n'y a pas de chemin
                     self.is_moving = False
+                    self.walk_sound.stop()
+                    self.is_walk_sound_active = False
 
                 # SI LE JOUEUR ATAQUE
             if self.is_attacking:
                 self.is_attacking = False
                 action_points += self.dic_stats["attack_speed"]
+            
+            # Son de marche
+            if not self.is_moving and self.is_walk_sound_active :
+                self.walk_sound.stop()
+                self.is_walk_sound_active = False
+                
+            elif self.is_moving and not self.is_walk_sound_active :
+                self.is_walk_sound_active = True
+                self.walk_sound.play(loops=1)
+
 
         # SI LE JOUEUR EST ENTRE 2 CELULES
         else:

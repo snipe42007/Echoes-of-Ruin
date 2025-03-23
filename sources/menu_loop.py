@@ -43,6 +43,8 @@ def menu_loop(screen:pg.Surface, clock, run, mode, button_list, is_refresh):
     
         if button_list[0].update():
             mode = "stash"
+            pg.mixer.music.play(-1)
+            pg.mixer.music.set_volume(1)
             ClickableObject.is_m1_pressed = False
             is_refresh = True
         if button_list[1].update():

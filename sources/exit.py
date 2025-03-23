@@ -33,5 +33,6 @@ class Exit(Entity, pg.sprite.Sprite):
             
             player.current_cell_pos = player.previous_cell_pos
             player.is_moving = False
+            player.walk_sound.stop()
             return "stash"
         return mode

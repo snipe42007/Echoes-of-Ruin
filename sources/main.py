@@ -35,6 +35,8 @@ from level_editor_tut import level_editor_loop
 
 # === INIT PYGAME ===
 pg.init()
+pg.mixer.init()
+
 info_object = pg.display.Info()
 # Constantes
 WIDTH, HEIGHT = info_object.current_w, info_object.current_h  # Taille de la fenetre
@@ -95,7 +97,11 @@ def main():
     is_map_editor = False
     is_refresh = False
     is_level_created = False
-
+    
+    
+    ambiance_sound = pg.mixer.music.load("assets/sons/ambiances/Catacombs.mp3")
+    
+    
     # =========================
     # === BOUCLE PRINCIPALE ===
     # =========================

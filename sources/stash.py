@@ -326,6 +326,7 @@ def stash_loop(
                 inv_viewer.refresh()
             if is_level_created and event.key == pg.K_ESCAPE:
                 mode = "game"
+                inv_viewer.refresh()
 
     ClickableObject.mouse_px_pos = abs_mouse_px_pos
 

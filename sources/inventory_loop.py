@@ -546,7 +546,7 @@ class InventoryViewer:
                     max(self.padding - 15 * self.zoom, 0) // 2,
                 ),
                 is_text_centered=True,
-                is_resizable=True,
+                is_resizable=False,
             )
         )
 

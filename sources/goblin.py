@@ -28,13 +28,17 @@ class Enemy(Entity, pg.sprite.Sprite):
         movement_time,
         attack,
         attack_range,
+        attack_speed,
         penetration,
         dodge,
         block,
         precision,
+        vision
     ):
         Entity.__init__(self, image, cell_pos)
         pg.sprite.Sprite.__init__(self)
+        
+        
         # === Init ===
 
         self.is_seen = False
@@ -42,9 +46,11 @@ class Enemy(Entity, pg.sprite.Sprite):
         self.current_cell_pos = cell_pos
         self.previous_cell_pos = self.current_cell_pos
 
+
         # === Pathfinder ===
         self.path = []  # Chemin vers cible
         self.is_on_cell = True  # Verifie si le mob est sur une celule ou entre 2
+
 
         # === Moving animation ===
         self.base_moving_time = 0.16
@@ -56,34 +62,39 @@ class Enemy(Entity, pg.sprite.Sprite):
         self.animation_speed_multiplier = (
             1  # Accelere l'animation quand le mob est plus rapide
         )
+        self.image_left = pg.transform.flip(self.image, True, False)
+        self.image_right = self.image
+        self.is_facing_left = False
+
 
         # === Point d'action du mob ===
         self.action_points = 0  # Indique le nbr de point d'action du mob
         self.is_alive = True  # S'il est en vie
+
 
         # === BASE STATS ===
 
         # Correspond aux stats avant que les items les changent
         self.dic_base_stats = {
             # --- Health ---
-            "health": 75,  # La vie du joueur
-            "max_health": 75,
+            "health": health,  # La vie du joueur
+            "max_health": health,
             # --- Defense ---
-            "defense": 0,
+            "defense": defense,
             # --- Movement speed ---
-            "movement_time": 75,  # Le nombre de point d'action utilises pour faire un deplacement
+            "movement_time": movement_time,  # Le nombre de point d'action utilises pour faire un deplacement
             # --- Attack ---
-            "attack": 20,  # L'ataque brut du mob
-            "attack_range": 1,
-            "attack_speed": 75,  # Le nombre de point d'action utilises pour faire une ataque
-            "penetration": 0,
+            "attack": attack,  # L'ataque brut du mob
+            "attack_range": attack_range,
+            "attack_speed": attack_speed,  # Le nombre de point d'action utilises pour faire une ataque
+            "penetration": penetration,
             # --- Dodge/Block ---
-            "dodge_chance": 10,
-            "block_chance": 0,
+            "dodge_chance": dodge,
+            "block_chance": block,
             # --- Precision ---
-            "precision": 0,
+            "precision": precision,
             # --- Vision ---
-            "vision": 5,
+            "vision": vision,
         }
 
         # === STATS ===
@@ -165,7 +176,7 @@ class Enemy(Entity, pg.sprite.Sprite):
 
     def find_path(self, end_pos, mob_coordinates=[]) -> bool:
         """Trouve le chemin le plus court entre la position du goblin et la cible"""
-        var = aStar(Ennemy.MAP, self.current_cell_pos, end_pos, mob_coordinates)
+        var = aStar(Entity.MAP, self.current_cell_pos, end_pos, mob_coordinates)
         if var is not None:  # Si le chemin existe
             self.path = var[1:-1]
             return len(self.path) > 0
@@ -241,10 +252,21 @@ class Enemy(Entity, pg.sprite.Sprite):
                 is_text_fadding=True,
             )
         )
+        
+        
+    # Image 
+    
+    def zoom_img(self):
+        super().zoom_img()
+        self.image_left = pg.transform.flip(self.image, True, False)
+        self.image_right = self.image
+        if self.is_facing_left :
+            self.image = self.image_left
+        
 
-    # ==============
-    # === UPDATE ===
-    # ==============
+    # ============
+    # === DRAW ===
+    # ============
 
     def draw(self, screen):
         if self.is_seen:
@@ -306,6 +328,13 @@ class Enemy(Entity, pg.sprite.Sprite):
                 <= self.dic_stats["vision"]
             ):
                 self.action_points += action_points
+                
+                if player_current_cell[0] - self.current_cell_pos[0] > 0  and self.is_facing_left :
+                    self.image = self.image_right
+                    self.is_facing_left = False
+                elif player_current_cell[0] - self.current_cell_pos[0] < 0  and not self.is_facing_left:
+                    self.image = self.image_left
+                    self.is_facing_left = True
 
                 # Si le mob peut ataquer
                 if (
@@ -360,13 +389,13 @@ class Enemy(Entity, pg.sprite.Sprite):
                     self.dx += (32 * self.animation_speed_multiplier) / (
                         (self.current_cell_pos[0] - self.previous_cell_pos[0])
                         * self.base_moving_time
-                        * Ennemy.FPS
+                        * Entity.FPS
                     )
                 if self.current_cell_pos[1] - self.previous_cell_pos[1] != 0:
                     self.dy += (32 * self.animation_speed_multiplier) / (
                         (self.current_cell_pos[1] - self.previous_cell_pos[1])
                         * self.base_moving_time
-                        * Ennemy.FPS
+                        * Entity.FPS
                     )
             else:  # Lorsqu'il arrive sur une cellule
                 self.is_on_cell = True
@@ -393,8 +422,3 @@ class Enemy(Entity, pg.sprite.Sprite):
             self.dic_stats["precision"],
         )
 
-
-class Ennemy(Enemy):
-
-    def __init__(self, image, pos, size):
-        super().__init__(image, pos, size, 75, 0, 75, 25, 1, 0, 20, 0, 0)
