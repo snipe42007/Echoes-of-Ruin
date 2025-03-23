@@ -21,7 +21,7 @@ _(il est recommandé d'utiliser un environnement virtuel)_
     - __Z,Q,S,D__ pour bouger la camera
     - __Espace__ pour changer le mode de camera ( libre ou centrée )
     - __Up__ et __Down__ pour zoomer 
-    - __E__ pour ouvrire l'inventaire
+    - __E__ pour ouvrire l'inventaire et sortir de la planque
     - __Clic droit__ sur une case pour se déplacer
     - __Clic gauche__ sur un ennemi pour l'attaquer
 
