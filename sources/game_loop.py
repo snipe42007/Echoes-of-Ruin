@@ -152,7 +152,12 @@ def game_loop(
         # S'il y a un zoom
         if Entity.is_changing_zoom:
             tile.zoom_img()
+            
         tile.update(camera_gap, cell_pos_seen)
+    
+    # === EXIT ===
+    if Entity.is_changing_zoom:
+        exit.zoom_img()
     mode = exit.update(camera_gap, player, mode, cell_pos_seen)
 
     # === DROPED ITEMS ===
@@ -240,6 +245,7 @@ def game_loop(
         Entity.is_changing_zoom = False
 
     if player.dic_stats["health"] <= 0:
+        player.walk_sound.stop()
         mode = "game_over"
         
     if mode =="stash":

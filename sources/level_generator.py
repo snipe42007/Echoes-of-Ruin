@@ -115,8 +115,7 @@ def generate_goblin(goblin_group, all_spawn_cell_pos, mob_cell_pos):
     
         
 def generate_level():
-    
-    #exit = Exit(D_DAGGER, get_random_spawn_pos(all_spawn_cell_pos))
+
     # === GENERE LE PLAYER ===
     
     
@@ -147,7 +146,7 @@ def level_generator_loop(screen:pg.Surface, text, dropped_item_group, player):
     
     generate_items(dropped_item_group, all_spawn_cell_pos)
     
-    PLAYER_IMG = image_loader("assets/images/entity/player.png")
+    PLAYER_IMG = image_loader("assets/images/entity/Exit.png")
     exit = Exit(PLAYER_IMG, get_random_spawn_pos(all_spawn_cell_pos))
     
 
