@@ -16,6 +16,7 @@ from inventory import Inventory
 from counter import Counter
 from text_handler import Text, TextHandler
 from usefull_fonctions import get_signed_number, get_stat_display_name
+from ray_caster import is_case_lookable
 
 
 class Player(Entity):
@@ -336,8 +337,6 @@ class Player(Entity):
                     self.is_on_cell = False
                     self.counter.start()
                     action_points += self.dic_stats["movement_time"]
-                    
-                    
 
                 else:  # S'il n'y a pas de chemin
                     self.is_moving = False
@@ -401,18 +400,26 @@ class Player(Entity):
             cell_pos_seen = []
             for x in range(self.dic_stats["vision"] + 1):
                 for y in range(self.dic_stats["vision"] + 1 - x):
-                    cell_pos_seen.append(
-                        (self.current_cell_pos[0] + x, self.current_cell_pos[1] + y)
-                    )
-                    cell_pos_seen.append(
-                        (self.current_cell_pos[0] - x, self.current_cell_pos[1] - y)
-                    )
-                    cell_pos_seen.append(
-                        (self.current_cell_pos[0] + x, self.current_cell_pos[1] - y)
-                    )
-                    cell_pos_seen.append(
-                        (self.current_cell_pos[0] - x, self.current_cell_pos[1] + y)
-                    )
+                    if is_case_lookable(Entity.MAP, self.current_cell_pos, (self.current_cell_pos[0] + x, self.current_cell_pos[1] + y)):
+                        cell_pos_seen.append(
+                            (self.current_cell_pos[0] + x, self.current_cell_pos[1] + y)
+                        )
+                        
+                    if is_case_lookable(Entity.MAP, self.current_cell_pos, (self.current_cell_pos[0] - x, self.current_cell_pos[1] - y)):
+                        cell_pos_seen.append(
+                            (self.current_cell_pos[0] - x, self.current_cell_pos[1] - y)
+                        )
+                        
+                    if is_case_lookable(Entity.MAP, self.current_cell_pos, (self.current_cell_pos[0] + x, self.current_cell_pos[1] - y)):
+                        cell_pos_seen.append(
+                            (self.current_cell_pos[0] + x, self.current_cell_pos[1] - y)
+                        )
+                    
+                    if is_case_lookable(Entity.MAP, self.current_cell_pos, (self.current_cell_pos[0] - x, self.current_cell_pos[1] + y)):
+                        cell_pos_seen.append(
+                            (self.current_cell_pos[0] - x, self.current_cell_pos[1] + y)
+                        )
+                    
 
         # =========================================================
         # Retourne le nombre de tours que doivent executer les mobs

@@ -93,3 +93,11 @@ def get_files_in_directory(directory:str) -> list:
         raise ValueError(f"Le dossier {directory} n'existe pas.")
     files = [f for f in os.listdir(directory) if os.path.isfile(os.path.join(directory, f))]
     return files
+
+def is_tile_neighbor(co_tile1, co_tile2):
+    """ Vérifie si deux cases sont voisine, c'est-à-dire qu'elles se trouvent
+        dans les huits cases autour de l'une et de l'autre """
+    return (
+        abs(co_tile1[0] - co_tile2[0]) <= 1 and 
+        abs(co_tile1[0] - co_tile2[0]) <= 1
+    )

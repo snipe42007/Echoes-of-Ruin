@@ -11,7 +11,7 @@ import pygame as pg
 import random as rdm
 import pandas as pd
 
-from usefull_fonctions import csv_to_list,get_files_in_directory
+from usefull_fonctions import csv_to_list
 
 # ============================
 # === DEFINITION DES CLASS ===
@@ -25,7 +25,7 @@ class Template(pg.sprite.Sprite):
         super().__init__()
         self.origin = None  # x, y; coordonnée 0, 0 du template absolue dans la map
         self.size = self.__size_get(content)  # Contient la largeur et la hauteur
-        self.border = self.__get_border(content)  # Liste des coordonnés des bordures
+        self.border = self.__get_border(content)  # Liste des coordonnés des bordures en position relative
         self.content = content  # Contenue du template
 
     def __size_get(self, tab):

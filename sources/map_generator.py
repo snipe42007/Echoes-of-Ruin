@@ -29,7 +29,6 @@ def map_generator(
     biome: str = "basic",
 ) -> list:
     """Genere une carte avec les templates en fonction du nombre et de la taille des templates"""
-
     # Création de la map
     map = empty_map_generator(templates_list)  # Genere une map vide
     add_templates_to_map(map, templates_list)  # Ajoute les templates a la map
@@ -41,10 +40,13 @@ def map_generator(
     corridor_list = create_all_corridor(
         map, templates_list
     )  # Défini les couloirs qui vont être créés
+
     add_corridor_to_map(
         map, corridor_list, tilegroup, tile_style, biome
     )  # Ajoute ces derniers à la map en objet de type Wall
-    remove_ground_from_map(map)
+    
+    remove_ground_from_map(map, tilegroup) # Retire tous les Ground de la map
+
     return map
 
 
@@ -64,26 +66,25 @@ def add_entities_to_groups(
                 (x, y),
                 image_loader("assets/images/debug/debug_tile/alert_tile_debug.png"),
             )  # <- Block qui indique une erreur
-            # Si l'elmt est un entier ET que son code et correct, on l'ajoute au group
+            # Si l'elmt est un entier, on l'ajoute au group
             if type(elmt) is int:  # <- Check si elmt est un entier
-                var = Ground((x, y),)
+                var = Ground((x, y))
 
             # Si l'elmt est une str ET que son code et correct, on l'ajoute au group
 
             elif type(elmt) is str:  # <- Verifie que c'est une str
-                if elmt == "0":  # Si le template n'est pas un carré
-                    var = Ground((x, y),)
+                if elmt == "0": # Quand les template ne sont pas  carré, 0 sont des str
+                    var = Ground((x, y))
                 else:
                     var = Wall(
                         (x, y),
-                        f"assets/images/{biome}/{tile_style}/{elmt}.png",
+                        f"assets/images/{biome}/{tile_style}/tile_dungeon/{elmt}.png",
                         N= elmt[-4] == "w",
                         E= elmt[-3] == "w",
                         S= elmt[-2] == "w",
                         O= elmt[-1] == "w",
                     )
 
-            tilegroup.add(var)
             new_row_for_map_object.append(var)
         # Des qu'on arrive au bout de la ligne, on vas au debut de la suivante
         map_with_object.append(new_row_for_map_object[:])
@@ -295,7 +296,6 @@ def add_brut_corridor_to_map(
                     O=True,
                 )
 
-                tilegroup.add(var)
                 map[y][x] = var
 
 
@@ -337,18 +337,22 @@ def add_templates_to_map(map: list, templates_list: list):
     for template in templates_list:  # Place chaque template selon des coordonees random
 
         while (
-            not (is_template_placed) and iteration <= 150
-        ):  # 15 est totalement arbitraire
+            not (is_template_placed) and iteration <= 250
+        ):  # 250 est totalement arbitraire
             x = rdm.randint(
-                0, len(map[0]) - template.size[0] - 3
+                0, len(map[0]) - template.size[0] - 1
             )  # Change les coordonees
-            y = rdm.randint(0, len(map) - template.size[1] - 3)
+            y = rdm.randint(0, len(map) - template.size[1] - 1)
             is_template_placed = verify_template_placement(
                 map, template.content, x, y
             )  # Appele la fonction recursive
             iteration += 1
-            template.origin = (x, y)  # set l'origine du template
+        template.origin = (x, y)  # set l'origine du template
 
+        # supprime le template de la liste de template s'il n'est pas placé
+        if not is_template_placed:
+            templates_list.remove(template)
+        
         # Reset tout en vue d'un nouveau passage dans la boucle for
         is_template_placed = False
         iteration = 0
@@ -359,30 +363,29 @@ def add_templates_to_map(map: list, templates_list: list):
 
 def empty_map_size_finder(template_list) -> tuple:
     """Détermine la taille de la map vide en fonction des templates à placer"""
-    n = len(template_list)
-    height, width = 0, 0
-    if n < 3:
-        height, width = 30, 30  # Un peut de marge ne fait pas de mal ;-)
+    height, width = 30, 30  # Un peut de marge ne fait pas de mal ;-)
 
     for template in template_list:  # Aggrandit la map en fonction de la taille des templates
-        height += template.size[1]//5*4
-        width += template.size[0]//5*4
+        height += (template.size[1]//5)*4
+        width += (template.size[0]//5)*4
     return height, width
 
 
 def empty_map_generator(template_list: list) -> list:
     # Génère la tilemap de hauteur height et de largeur width
     tuple_w_h = empty_map_size_finder(template_list)
-    return [[0 for i in range(tuple_w_h[0])] for j in range(tuple_w_h[1])]
+    return [[0 for i in range(tuple_w_h[1])] for j in range(tuple_w_h[0])]
 
 
 # === Retirer les Ground de la map ===
 
 
-def remove_ground_from_map(map: list):
-    """Remplace les Ground par des 0"""
+def remove_ground_from_map(map: list, tilegroup):
+    """Remplace les Ground par des 0 et ajoute les Wall a tilegroup"""
     for y in range(len(map)):
         for x in range(len(map[0])):
             if type(map[y][x]) is Ground:
-                map[y][x].kill()
                 map[y][x] = 0
+            elif type(map[y][x]) is Wall:
+                tilegroup.add(map[y][x])
+            
