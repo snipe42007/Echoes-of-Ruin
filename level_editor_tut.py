@@ -146,7 +146,7 @@ def level_editor_loop():
 		return template
 
 	# Remplace les nombres par les noms des blocs avec la même indentation
-	def creator_list_tile_clear(folder:str=f'assets/images/basic/stone/tile_dungeon'):
+	def creator_list_tile_clear(folder:str=f'assets/images/basic/stone'):
 		tile_list = get_files_in_directory(f'{folder}')
 		new_tile_list = []
 		for elt in tile_list:

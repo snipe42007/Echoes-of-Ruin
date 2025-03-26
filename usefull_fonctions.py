@@ -102,3 +102,5 @@ def is_tile_neighbor(co_tile1, co_tile2):
         abs(co_tile1[0] - co_tile2[0]) <= 1 and 
         abs(co_tile1[0] - co_tile2[0]) <= 1
     )
+    
+
