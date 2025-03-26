@@ -9,8 +9,6 @@ from event_listener import scaled_background
 pg.init()
 
 
-
-
 # Boucle principale du jeu
 def menu_loop(screen:pg.Surface, clock, run, mode, button_list, is_refresh):
     

@@ -175,7 +175,7 @@ class Enemy(Entity, pg.sprite.Sprite):
         return [self.current_cell_pos]
 
     def find_path(self, end_pos, mob_coordinates=[]) -> bool:
-        """Trouve le chemin le plus court entre la position du goblin et la cible"""
+        """Trouve le chemin le plus court entre la position du enemy et la cible"""
         var = aStar(Entity.MAP, self.current_cell_pos, end_pos, mob_coordinates)
         if var is not None:  # Si le chemin existe
             self.path = var[1:-1]

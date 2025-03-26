@@ -6,7 +6,6 @@
 
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
-import pygame as pg
 from entity import Entity
 
 

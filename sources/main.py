@@ -40,7 +40,7 @@ pg.mixer.init()
 info_object = pg.display.Info()
 # Constantes
 WIDTH, HEIGHT = info_object.current_w, info_object.current_h  # Taille de la fenetre
-WIDTH, HEIGHT = 1920, 1080
+
 # Creation de la fenetre
 pg.display.set_caption("Echoes of Ruin")
 
@@ -74,7 +74,7 @@ def main():
 
     # Creation des groupes
     tile_group = None
-    goblin_group = None
+    enemy_group = None
     dropped_item_group = None
     text_group = None
     
@@ -128,7 +128,7 @@ def main():
                     cursor,
                     tile_group,
                     text_group,
-                    goblin_group,
+                    enemy_group,
                     dropped_item_group,
                     mob_cell_pos,
                     camera_gap,
@@ -144,7 +144,7 @@ def main():
                 (
                     mode,
                     tile_group,
-                    goblin_group,
+                    enemy_group,
                     dropped_item_group,
                     text_group,
                     mob_cell_pos,

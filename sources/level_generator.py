@@ -7,7 +7,7 @@ from template import get_random_list_of_templates
 from usefull_fonctions import image_loader, csv_to_list
 from item import DropedItem, EquipableItem, ConsumableItem, StatusEffect
 from map_generator import map_generator
-from goblin import Enemy
+from enemy import Enemy
 from entity import Entity
 from spawn import get_all_spawn_pos, get_random_spawn_pos
 from exit import Exit
@@ -105,13 +105,13 @@ def generate_map(tile_group):
 
 
 
-def generate_goblin(goblin_group, all_spawn_cell_pos, mob_cell_pos):
-    nb_goblin = rd.randint(4,8)
-    GOBLIN_IMG = image_loader("assets/images/entity/Giant_spider.png")
-    for _ in range(nb_goblin):
-        goblin = Enemy(GOBLIN_IMG, get_random_spawn_pos(all_spawn_cell_pos), (32, 32), 75, 0, 75, 25, 1, 75, 0, 20, 0, 0, 4)
-        goblin_group.add(goblin)
-        mob_cell_pos.append(goblin.get_current_cell())
+def generate_enemy(enemy_group, all_spawn_cell_pos, mob_cell_pos):
+    nb_enemy = rd.randint(4,8)
+    ENEMY_IMG = image_loader("assets/images/entity/Giant_spider.png")
+    for _ in range(nb_enemy):
+        enemy = Enemy(ENEMY_IMG, get_random_spawn_pos(all_spawn_cell_pos), (32, 32), 75, 0, 75, 25, 1, 75, 0, 20, 0, 0, 4)
+        enemy_group.add(enemy)
+        mob_cell_pos.append(enemy.get_current_cell())
     
         
 def generate_level():
@@ -120,17 +120,17 @@ def generate_level():
     
     
     tile_group = pg.sprite.Group()
-    goblin_group = pg.sprite.Group()
+    enemy_group = pg.sprite.Group()
     droped_item_group = pg.sprite.Group()
     text_group = pg.sprite.Group()
     mob_cell_pos = []
     
     all_spawn_cell_pos = generate_map(tile_group)
-    generate_goblin(goblin_group, all_spawn_cell_pos, mob_cell_pos)
+    generate_enemy(enemy_group, all_spawn_cell_pos, mob_cell_pos)
     
     
     
-    return tile_group, goblin_group, droped_item_group, text_group, mob_cell_pos, all_spawn_cell_pos
+    return tile_group, enemy_group, droped_item_group, text_group, mob_cell_pos, all_spawn_cell_pos
 
 
 
@@ -142,7 +142,7 @@ def level_generator_loop(screen:pg.Surface, text, dropped_item_group, player):
     text.draw(screen)
     pg.display.update()
     
-    tile_group, goblin_group, dropped_item_group, text_group, mob_cell_pos, all_spawn_cell_pos = generate_level()
+    tile_group, enemy_group, dropped_item_group, text_group, mob_cell_pos, all_spawn_cell_pos = generate_level()
     
     generate_items(dropped_item_group, all_spawn_cell_pos)
     
@@ -161,7 +161,7 @@ def level_generator_loop(screen:pg.Surface, text, dropped_item_group, player):
     Entity.is_changing_zoom = True
     return ("game",
             tile_group,
-            goblin_group,
+            enemy_group,
             dropped_item_group,
             text_group,
             mob_cell_pos,

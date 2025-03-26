@@ -6,8 +6,6 @@
 
 # === IMPORTATIONS ===
 # Iportation de toutes les bibliotheques
-import pygame as pg
-
 from usefull_fonctions import scale_by
 
 

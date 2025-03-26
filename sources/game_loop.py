@@ -8,7 +8,6 @@
 # Iportation de toutes les bibliotheques
 import pygame as pg
 
-from usefull_fonctions import change_display
 from button import ClickableObject
 from entity import Entity
 from player import Player
@@ -24,7 +23,7 @@ def game_loop(
     cursor,
     tile_group,
     text_group,
-    goblin_group,
+    enemy_group,
     droped_item_group,
     mob_cell_pos,
     camera_gap,
@@ -167,19 +166,19 @@ def game_loop(
             droped_item.zoom_img()
         droped_item.update(player, camera_gap, mob_cell_pos, cell_pos_seen)
 
-    # === GOBLIN ===
-    # Update chaque goblin du group
-    for goblin in goblin_group:
-        # Si le goblin a pris des degats
-        if player_attack_data is not None and goblin.get_current_cell() == mouse_cell:
-            goblin.take_damage(player_attack_data)
+    # === ENEMY ===
+    # Update chaque enemy du group
+    for enemy in enemy_group:
+        # Si le enemy a pris des degats
+        if player_attack_data is not None and enemy.get_current_cell() == mouse_cell:
+            enemy.take_damage(player_attack_data)
 
         # S'il y a un zoom
         if Entity.is_changing_zoom:
-            goblin.zoom_img()
+            enemy.zoom_img()
 
-        # --- Update le goblin ---
-        previous_pos, mob_attack_data = goblin.update(
+        # --- Update le enemy ---
+        previous_pos, mob_attack_data = enemy.update(
             deltatime,
             camera_gap,
             player.current_cell_pos,
@@ -190,11 +189,11 @@ def game_loop(
             cell_pos_seen,
         )
 
-        # Change les positions des goblins dans mob_coordinates
+        # Change les positions des enemys dans mob_coordinates
         if previous_pos is not None and previous_pos in mob_cell_pos:
             mob_cell_pos.remove(previous_pos)
-            if goblin.get_is_alive():
-                mob_cell_pos.append(goblin.get_current_cell())
+            if enemy.get_is_alive():
+                mob_cell_pos.append(enemy.get_current_cell())
         # Gere les attaque vers le joueur
         if mob_attack_data[0] is not None:
             # Applique les degats au joueur
@@ -233,8 +232,8 @@ def game_loop(
         for droped_item in droped_item_group:
             droped_item.draw(screen)
 
-        for goblin in goblin_group:
-            goblin.draw(screen)
+        for enemy in enemy_group:
+            enemy.draw(screen)
 
         for text in text_group:
             text.draw(screen)

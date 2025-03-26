@@ -7,7 +7,6 @@
 # === IMPORTATIONS ===
 # Importation de toutes les bibliotheques
 import pygame as pg
-import random as rd
 from math import sqrt
 
 from usefull_fonctions import image_loader
@@ -29,30 +28,43 @@ def map_generator(
     biome: str = "basic",
 ) -> list:
     """Genere une carte avec les templates en fonction du nombre et de la taille des templates"""
-    # Création de la map
-    map = empty_map_generator(templates_list)  # Genere une map vide
-    add_templates_to_map(map, templates_list)  # Ajoute les templates a la map
-    map = add_entities_to_groups(
-        map, tilegroup, tile_style, biome
-    )  # Transforme str et int de la map en objet de type Ground et Wall
-
-    # Ajout des couloirs
-    corridor_list = create_all_corridor(
-        map, templates_list
-    )  # Défini les couloirs qui vont être créés
-
-    add_corridor_to_map(
-        map, corridor_list, tilegroup, tile_style, biome
-    )  # Ajoute ces derniers à la map en objet de type Wall
+    is_exit_accesible = False
     
-    remove_ground_from_map(map, tilegroup) # Retire tous les Ground de la map
+    # Sécurité qui regénère la map jusqu'à ce que toutes les pièces soient liées entre elles
+    while not is_exit_accesible:
+        # Création de la map
+        map = empty_map_generator(templates_list)  # Genere une map vide
+    
+        modifiable_templates_list = templates_list.copy()
+        
+        add_templates_to_map(map, modifiable_templates_list)  # Ajoute les templates a la map
+        map = add_entities_to_map(
+            map, tile_style, biome
+        )  # Transforme str et int de la map en objet de type Ground et Wall
+
+        # Ajout des couloirs
+        corridor_list = create_all_corridor(
+            map, modifiable_templates_list
+        )  # Défini les couloirs qui vont être créés
+
+        add_corridor_to_map(
+            map, corridor_list, tile_style, biome
+        )  # Ajoute ces derniers à la map en objet de type Wall
+        
+        is_exit_accesible = verify_is_map_possible(map, modifiable_templates_list)
+        print(is_exit_accesible)
+    
+    templates_list = modifiable_templates_list.copy()
+        
+    # Ajoute les Wall au tilegroup qu'une fois que la map est possible
+    remove_ground_from_map_and_add_to_tilegroup(map, tilegroup) # Retire tous les Ground de la map
 
     return map
 
 
 # Ajout des blocs au groupe
-def add_entities_to_groups(
-    map: list, tilegroup: pg.sprite.Group, tile_style: str, biome: str
+def add_entities_to_map(
+    map: list, tile_style: str, biome: str
 ):
     """Ajoute des entitees dans les groupes en fonction des donnees de la map"""
     map_with_object = []
@@ -78,7 +90,7 @@ def add_entities_to_groups(
                 else:
                     var = Wall(
                         (x, y),
-                        f"assets/images/{biome}/{tile_style}/tile_dungeon/{elmt}.png",
+                        f"assets/images/{biome}/{tile_style}/{elmt}.png",
                         N= elmt[-4] == "w",
                         E= elmt[-3] == "w",
                         S= elmt[-2] == "w",
@@ -178,13 +190,16 @@ def verify_all_template_linked(
     Returns:
         bool: True s'ils sont tous liés, False sinon
     """
-    for elt in template_graphe.values():
-        if elt == [] or nb_corridor < min_nb_of_corridor:
-            return False
+    if nb_corridor < min_nb_of_corridor:
+        return False
+    else:
+        for elt in template_graphe.values():
+            if elt == []:
+                return False
     return True
 
 
-def add_corridor_to_map(map, corridor_list, tilegroup, tile_style: str, biome: str):
+def add_corridor_to_map(map, corridor_list, tile_style: str, biome: str):
     """Ajoute les couloirs fonctionnels à la map
 
     Args:
@@ -195,7 +210,7 @@ def add_corridor_to_map(map, corridor_list, tilegroup, tile_style: str, biome: s
         biome (str): biome des images (pour les variantes)
     """
     # On ajoute les couloirs mais sous forme de Wall avec 4 murs à la map
-    add_brut_corridor_to_map(map, corridor_list, tilegroup, tile_style, biome)
+    add_brut_corridor_to_map(map, corridor_list, tile_style, biome)
 
     # On parcours la liste des couloirs
     for corridor in corridor_list:
@@ -268,7 +283,7 @@ def open_tile(map: list, pos: tuple, next_pos: tuple):
 
 
 def add_brut_corridor_to_map(
-    map, corridor_list, tilegroup, tile_style: str, biome: str
+    map, corridor_list, tile_style: str, biome: str
 ):
     """Ajoute les couloirs mais sous forme de Wall avec 4 murs
 
@@ -377,10 +392,38 @@ def empty_map_generator(template_list: list) -> list:
     return [[0 for i in range(tuple_w_h[1])] for j in range(tuple_w_h[0])]
 
 
+# === Vérifie si la map est possible ===
+
+
+def verify_is_map_possible(map, template_list):
+    """ Cherche un chemin entre chaque template (en partant de leur origine)
+        Et True si c'est le cas, False sinon
+
+    Args:
+        map (list): map avec les templates et les couloirs de placés
+        template_list (list): liste des templates placés
+
+    Returns:
+        bool: True si tout les templates sont atteignable, False sinon
+    """
+    for id_first_template in range(len(template_list) - 1):
+        for id_second_template in range(
+            id_first_template + 1, 
+            len(template_list)
+        ):
+            if aStar(
+                map,
+                template_list[id_first_template].origin,
+                template_list[id_second_template].origin
+            ) is None:
+                return False
+    return True
+
+
 # === Retirer les Ground de la map ===
 
 
-def remove_ground_from_map(map: list, tilegroup):
+def remove_ground_from_map_and_add_to_tilegroup(map: list, tilegroup):
     """Remplace les Ground par des 0 et ajoute les Wall a tilegroup"""
     for y in range(len(map)):
         for x in range(len(map[0])):

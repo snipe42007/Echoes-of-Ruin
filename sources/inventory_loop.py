@@ -9,7 +9,7 @@
 import pygame as pg
 
 from item import Item, ConsumableItem, EquipableItem
-from button import Button, ClickableObject
+from button import ClickableObject
 from usefull_fonctions import (
     scale_by,
     get_signed_number,

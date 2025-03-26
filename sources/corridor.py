@@ -221,13 +221,19 @@ class Corridor(pg.sprite.Sprite):
         start_end = self.corridor_absolute_pos_start_end_out_template
         passages_points = self.found_passages_points(map)
         
+        aStar_beetween_start_passage_point = aStar(map, start_end[0], passages_points[0])
         aStar_beetween_passage_point = aStar(map, passages_points[0], passages_points[1])
+        aStar_beetween_end_passage_point = aStar(map, passages_points[1], start_end[1])
         
-        if not aStar_beetween_passage_point is None:
+        if not (
+            aStar_beetween_start_passage_point is None or
+            aStar_beetween_passage_point is None or
+            aStar_beetween_end_passage_point is None
+        ):
             return (
-                aStar(map, start_end[0], passages_points[0])
+                aStar_beetween_start_passage_point
                 + aStar_beetween_passage_point[1:-1]
-                + aStar(map, passages_points[1], start_end[1])
+                + aStar_beetween_end_passage_point
             )
         else:
             return aStar(map, start_end[0], start_end[1])
