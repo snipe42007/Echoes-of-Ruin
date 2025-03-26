@@ -76,7 +76,7 @@ def add_entities_to_groups(
                 else:
                     var = Wall(
                         (x, y),
-                        f"assets/images/{biome}/{tile_style}/tile_dungeon/{elmt}.png",
+                        f"assets/images/{biome}/{tile_style}/{elmt}.png",
                         N= elmt[-4] == "w",
                         E= elmt[-3] == "w",
                         S= elmt[-2] == "w",
@@ -288,7 +288,7 @@ def add_brut_corridor_to_map(
             for x, y in corridor.succesive_position:
                 var = Wall(
                     (x, y),
-                    f"assets/images/{biome}/{tile_style}/tile_dungeon/{tile_style}wwww.png",
+                    f"assets/images/{biome}/{tile_style}/{tile_style}wwww.png",
                     N=True,
                     E=True,
                     S=True,
