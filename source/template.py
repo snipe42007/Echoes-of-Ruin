@@ -11,7 +11,7 @@ import pygame as pg
 import random as rdm
 import pandas as pd
 
-from usefull_fonctions import csv_to_list
+from usefull_fonctions import csv_to_list, get_files_in_directory
 
 # ============================
 # === DEFINITION DES CLASS ===
@@ -96,9 +96,10 @@ class Template(pg.sprite.Sprite):
 
 def get_random_list_of_templates(number_of_templates: int):
     # liste des noms des fichiers contenant les templates
+    PATH = 'data/templates/'
     templates_link_list = (
-        pd.read_csv("data/debug_templates/templates_files_name.csv")
-    ).values
+        get_files_in_directory(PATH)
+    )
     n = len(templates_link_list)  # nombre de templates disponible
     templates_list = []
     for i in range(
@@ -107,7 +108,7 @@ def get_random_list_of_templates(number_of_templates: int):
         templates_list.append(
             Template(
                 csv_to_list(
-                    (templates_link_list[rdm.randint(0, n - 1)])[0]
+                    (PATH + templates_link_list[rdm.randint(0, n - 1)])
                 )
             )
         )
