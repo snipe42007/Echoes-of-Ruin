@@ -29,6 +29,7 @@ _(il est recommandé d'utiliser un environnement virtuel)_
     - __Espace__ pour changer le mode de camera ( libre ou centrée )
     - __Up__ et __Down__ pour zoomer et dézoomer
     - __E__ pour ouvrire et fermer l'inventaire et sortir de la planque
+    - __ECHAP__ pour revenir dans le niveau alors que vous marchez sur la sortie et êtes dans la planque
     - __Clic droit__ sur une case pour se déplacer
     - __Clic gauche__ sur un ennemi pour l'attaquer
 
