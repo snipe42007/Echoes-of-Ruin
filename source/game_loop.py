@@ -250,5 +250,8 @@ def game_loop(
     if mode =="stash":
         stash.create_view(screen.get_size(), player.inventory)
 
+    if mode != "game":
+        player.walk_sound.stop()
+        
     pg.display.update()  # Permet d'afficher les changements faits dans la boucle
     return run, mode, camera_gap
