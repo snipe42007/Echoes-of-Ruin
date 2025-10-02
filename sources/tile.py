@@ -23,6 +23,10 @@ from usefull_fonctions import image_loader
 # Je les ais ajoutee afin de nous faciliter la tache plus tard
 # et pour que chaque classe puissent avoir leur propre contenue
 
+dic_img = {}
+
+
+
 
 class Block(Entity, pg.sprite.Sprite):
     """Reprensente un objet plein qui ne peut etre traverse"""
@@ -129,7 +133,9 @@ class Wall(Entity, pg.sprite.Sprite):
     # --- Setters ---
     def image_setter(self, img_link):
         self.img_link = img_link
-        self.image = image_loader(img_link)
+        if img_link not in  dic_img.keys():
+            dic_img[img_link] = image_loader(img_link)
+        self.image = dic_img[img_link]
         self.base_image = self.image
 
     def draw(self, screen):

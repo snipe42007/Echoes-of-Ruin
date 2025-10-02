@@ -13,7 +13,9 @@ import os as os
 # === FONCTIONS ===
 def image_loader(path: str) -> pg.Surface:
     """Permet d'importer des images"""
-    return pg.image.load(path).convert_alpha()
+    print(path)
+    print(pg.image.load(path))
+    return pg.image.load(path)
 
 
 def scale_by(image: pg.Surface, scale_rate):
@@ -45,9 +47,6 @@ def get_signed_number(value):
         return "0"
 
 
-
-
-
 def get_stat_display_name(key):
     stats_name = {
     "health": " - Santé : ",
@@ -65,6 +64,7 @@ def get_stat_display_name(key):
     }
     return stats_name[key]
 
+
 def get_equipment_display_name(key):
     equipement_name = {
     "helmet": "Casque",
@@ -80,9 +80,11 @@ def get_equipment_display_name(key):
     
     return equipement_name[key]
     
+    
 def csv_to_list(file_path: str) -> list:
     """Convertit un fichier csv en liste"""
     return (pd.read_csv(file_path).values).tolist()
+
 
 def get_files_in_directory(directory:str) -> list:
     """
@@ -93,3 +95,12 @@ def get_files_in_directory(directory:str) -> list:
         raise ValueError(f"Le dossier {directory} n'existe pas.")
     files = [f for f in os.listdir(directory) if os.path.isfile(os.path.join(directory, f))]
     return files
+
+
+def is_tile_neighbor(co_tile1, co_tile2):
+    """ Vérifie si deux cases sont voisine, c'est-à-dire qu'elles se trouvent
+        dans les huits cases autour de l'une et de l'autre """
+    return (
+        abs(co_tile1[0] - co_tile2[0]) <= 1 and 
+        abs(co_tile1[0] - co_tile2[0]) <= 1
+    )

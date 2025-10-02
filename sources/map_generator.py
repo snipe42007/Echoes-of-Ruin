@@ -7,7 +7,6 @@
 # === IMPORTATIONS ===
 # Importation de toutes les bibliotheques
 import pygame as pg
-import random as rd
 from math import sqrt
 
 from usefull_fonctions import image_loader
@@ -29,31 +28,50 @@ def map_generator(
     biome: str = "basic",
 ) -> list:
     """Genere une carte avec les templates en fonction du nombre et de la taille des templates"""
+    is_exit_accesible = False
 
-    # Création de la map
-    map = empty_map_generator(templates_list)  # Genere une map vide
-    add_templates_to_map(map, templates_list)  # Ajoute les templates a la map
-    map = add_entities_to_groups(
-        map, tilegroup, tile_style, biome
-    )  # Transforme str et int de la map en objet de type Ground et Wall
+    # Sécurité qui regénère la map jusqu'à ce que toutes les pièces soient liées entre elles
+    while not is_exit_accesible:
+        # Création de la map
+        map = empty_map_generator(templates_list)  # Genere une map vide
 
-    # Ajout des couloirs
-    corridor_list = create_all_corridor(
-        map, templates_list
-    )  # Défini les couloirs qui vont être créés
-    add_corridor_to_map(
-        map, corridor_list, tilegroup, tile_style, biome
-    )  # Ajoute ces derniers à la map en objet de type Wall
-    remove_ground_from_map(map)
+        modifiable_templates_list = templates_list.copy()
+
+        add_templates_to_map(
+            map, modifiable_templates_list
+        )  # Ajoute les templates a la map
+        map = add_entities_to_map(
+            map, tile_style, biome
+        )  # Transforme str et int de la map en objet de type Ground et Wall
+
+        # Ajout des couloirs
+        corridor_list = create_all_corridor(
+            map, modifiable_templates_list
+        )  # Défini les couloirs qui vont être créés
+
+        if is_all_corridor_placed(corridor_list):
+            add_corridor_to_map(
+                map, corridor_list, tile_style, biome
+            )  # Ajoute ces derniers à la map en objet de type Wall
+
+            is_exit_accesible = verify_is_map_possible(map, modifiable_templates_list)
+
+    templates_list = modifiable_templates_list.copy()
+
+    # Ajoute les Wall au tilegroup qu'une fois que la map est possible
+    remove_ground_from_map_and_add_to_tilegroup(
+        map, tilegroup
+    )  # Retire tous les Ground de la map
+
     return map
 
 
 # Ajout des blocs au groupe
-def add_entities_to_groups(
-    map: list, tilegroup: pg.sprite.Group, tile_style: str, biome: str
-):
+def add_entities_to_map(map: list, tile_style: str, biome: str):
     """Ajoute des entitees dans les groupes en fonction des donnees de la map"""
     map_with_object = []
+
+    debug_img = image_loader("assets/images/debug/debug_tile/alert_tile_debug.png")
 
     # On parcours chaque elmt de la map
     for y in range(len(map)):
@@ -62,28 +80,27 @@ def add_entities_to_groups(
             elmt = map[y][x]
             var = Block(
                 (x, y),
-                image_loader("assets/images/debug/debug_tile/alert_tile_debug.png"),
+                debug_img,
             )  # <- Block qui indique une erreur
-            # Si l'elmt est un entier ET que son code et correct, on l'ajoute au group
+            # Si l'elmt est un entier, on l'ajoute au group
             if type(elmt) is int:  # <- Check si elmt est un entier
-                var = Ground((x, y),)
+                var = Ground((x, y))
 
             # Si l'elmt est une str ET que son code et correct, on l'ajoute au group
 
             elif type(elmt) is str:  # <- Verifie que c'est une str
-                if elmt == "0":  # Si le template n'est pas un carré
-                    var = Ground((x, y),)
+                if elmt == "0":  # Quand les template ne sont pas  carré, 0 sont des str
+                    var = Ground((x, y))
                 else:
                     var = Wall(
                         (x, y),
-                        f"assets/images/{biome}/{tile_style}/tile_dungeon/{elmt}.png",
-                        N= elmt[-4] == "w",
-                        E= elmt[-3] == "w",
-                        S= elmt[-2] == "w",
-                        O= elmt[-1] == "w",
+                        f"assets/images/{biome}/{tile_style}/{elmt}.png",
+                        N=elmt[-4] == "w",
+                        E=elmt[-3] == "w",
+                        S=elmt[-2] == "w",
+                        O=elmt[-1] == "w",
                     )
 
-            tilegroup.add(var)
             new_row_for_map_object.append(var)
         # Des qu'on arrive au bout de la ligne, on vas au debut de la suivante
         map_with_object.append(new_row_for_map_object[:])
@@ -177,13 +194,16 @@ def verify_all_template_linked(
     Returns:
         bool: True s'ils sont tous liés, False sinon
     """
-    for elt in template_graphe.values():
-        if elt == [] or nb_corridor < min_nb_of_corridor:
-            return False
+    if nb_corridor < min_nb_of_corridor:
+        return False
+    else:
+        for elt in template_graphe.values():
+            if elt == []:
+                return False
     return True
 
 
-def add_corridor_to_map(map, corridor_list, tilegroup, tile_style: str, biome: str):
+def add_corridor_to_map(map, corridor_list, tile_style: str, biome: str):
     """Ajoute les couloirs fonctionnels à la map
 
     Args:
@@ -194,7 +214,7 @@ def add_corridor_to_map(map, corridor_list, tilegroup, tile_style: str, biome: s
         biome (str): biome des images (pour les variantes)
     """
     # On ajoute les couloirs mais sous forme de Wall avec 4 murs à la map
-    add_brut_corridor_to_map(map, corridor_list, tilegroup, tile_style, biome)
+    add_brut_corridor_to_map(map, corridor_list, tile_style, biome)
 
     # On parcours la liste des couloirs
     for corridor in corridor_list:
@@ -246,29 +266,35 @@ def open_tile(map: list, pos: tuple, next_pos: tuple):
     tile_pos = map[pos[1]][
         pos[0]
     ]  # Récupère la case que l'on veut modifier pour plus de facilité
-    if type(tile_pos) is Wall :
+    if type(tile_pos) is Wall:
         if pos[0] == next_pos[0]:  # Les cases sont sur la même ligne
             if pos[1] > next_pos[1]:  # Si la case d'après est au dessus
                 tile_pos.walls["N"] = False
-                tile_pos.image_setter(tile_pos.img_link[:-8] + "0" + tile_pos.img_link[-7:])
+                tile_pos.image_setter(
+                    tile_pos.img_link[:-8] + "0" + tile_pos.img_link[-7:]
+                )
 
             else:  # Si la case d'après est au dessous
                 tile_pos.walls["S"] = False
-                tile_pos.image_setter(tile_pos.img_link[:-6] + "0" + tile_pos.img_link[-5:])
+                tile_pos.image_setter(
+                    tile_pos.img_link[:-6] + "0" + tile_pos.img_link[-5:]
+                )
 
         else:  # Les cases sont sur la même colonne
             if pos[0] > next_pos[0]:  # Si la case d'après est à gauche
                 tile_pos.walls["O"] = False
-                tile_pos.image_setter(tile_pos.img_link[:-5] + "0" + tile_pos.img_link[-4:])
+                tile_pos.image_setter(
+                    tile_pos.img_link[:-5] + "0" + tile_pos.img_link[-4:]
+                )
 
             else:  # Si la case d'après est à droite
                 tile_pos.walls["E"] = False
-                tile_pos.image_setter(tile_pos.img_link[:-7] + "0" + tile_pos.img_link[-6:])
+                tile_pos.image_setter(
+                    tile_pos.img_link[:-7] + "0" + tile_pos.img_link[-6:]
+                )
 
 
-def add_brut_corridor_to_map(
-    map, corridor_list, tilegroup, tile_style: str, biome: str
-):
+def add_brut_corridor_to_map(map, corridor_list, tile_style: str, biome: str):
     """Ajoute les couloirs mais sous forme de Wall avec 4 murs
 
     Args:
@@ -288,15 +314,23 @@ def add_brut_corridor_to_map(
             for x, y in corridor.succesive_position:
                 var = Wall(
                     (x, y),
-                    f"assets/images/{biome}/{tile_style}/tile_dungeon/{tile_style}wwww.png",
+                    f"assets/images/{biome}/{tile_style}/{tile_style}wwww.png",
                     N=True,
                     E=True,
                     S=True,
                     O=True,
                 )
 
-                tilegroup.add(var)
                 map[y][x] = var
+
+
+def is_all_corridor_placed(corridor_list):
+    """Vérifie que tout les couloirs sont placés en regardant leur
+    distance car une distance de -1 signifie qu'un couloirs n'est pas placé"""
+    for corridor in corridor_list:
+        if corridor.distance_beetween_templates == -1:
+            return False
+    return True
 
 
 # === Ajout des templates ===
@@ -337,17 +371,21 @@ def add_templates_to_map(map: list, templates_list: list):
     for template in templates_list:  # Place chaque template selon des coordonees random
 
         while (
-            not (is_template_placed) and iteration <= 150
-        ):  # 15 est totalement arbitraire
+            not (is_template_placed) and iteration <= 250
+        ):  # 250 est totalement arbitraire
             x = rdm.randint(
-                0, len(map[0]) - template.size[0] - 3
+                0, len(map[0]) - template.size[0] - 1
             )  # Change les coordonees
-            y = rdm.randint(0, len(map) - template.size[1] - 3)
+            y = rdm.randint(0, len(map) - template.size[1] - 1)
             is_template_placed = verify_template_placement(
                 map, template.content, x, y
             )  # Appele la fonction recursive
             iteration += 1
-            template.origin = (x, y)  # set l'origine du template
+        template.origin = (x, y)  # set l'origine du template
+
+        # supprime le template de la liste de template s'il n'est pas placé
+        if not is_template_placed:
+            templates_list.remove(template)
 
         # Reset tout en vue d'un nouveau passage dans la boucle for
         is_template_placed = False
@@ -359,30 +397,58 @@ def add_templates_to_map(map: list, templates_list: list):
 
 def empty_map_size_finder(template_list) -> tuple:
     """Détermine la taille de la map vide en fonction des templates à placer"""
-    n = len(template_list)
-    height, width = 0, 0
-    if n < 3:
-        height, width = 30, 30  # Un peut de marge ne fait pas de mal ;-)
+    height, width = 30, 30  # Un peut de marge ne fait pas de mal ;-)
 
-    for template in template_list:  # Aggrandit la map en fonction de la taille des templates
-        height += template.size[1]//5*4
-        width += template.size[0]//5*4
+    for (
+        template
+    ) in template_list:  # Aggrandit la map en fonction de la taille des templates
+        height += (template.size[1] // 5) * 4
+        width += (template.size[0] // 5) * 4
     return height, width
 
 
 def empty_map_generator(template_list: list) -> list:
     # Génère la tilemap de hauteur height et de largeur width
     tuple_w_h = empty_map_size_finder(template_list)
-    return [[0 for i in range(tuple_w_h[0])] for j in range(tuple_w_h[1])]
+    return [[0 for i in range(tuple_w_h[1])] for j in range(tuple_w_h[0])]
+
+
+# === Vérifie si la map est possible ===
+
+
+def verify_is_map_possible(map, template_list):
+    """Cherche un chemin entre chaque template (en partant de leur origine)
+        Et True si c'est le cas, False sinon
+
+    Args:
+        map (list): map avec les templates et les couloirs de placés
+        template_list (list): liste des templates placés
+
+    Returns:
+        bool: True si tout les templates sont atteignable, False sinon
+    """
+    for id_first_template in range(len(template_list) - 1):
+        for id_second_template in range(id_first_template + 1, len(template_list)):
+            if (
+                aStar(
+                    map,
+                    template_list[id_first_template].origin,
+                    template_list[id_second_template].origin,
+                )
+                is None
+            ):
+                return False
+    return True
 
 
 # === Retirer les Ground de la map ===
 
 
-def remove_ground_from_map(map: list):
-    """Remplace les Ground par des 0"""
+def remove_ground_from_map_and_add_to_tilegroup(map: list, tilegroup):
+    """Remplace les Ground par des 0 et ajoute les Wall a tilegroup"""
     for y in range(len(map)):
         for x in range(len(map[0])):
             if type(map[y][x]) is Ground:
-                map[y][x].kill()
                 map[y][x] = 0
+            elif type(map[y][x]) is Wall:
+                tilegroup.add(map[y][x])

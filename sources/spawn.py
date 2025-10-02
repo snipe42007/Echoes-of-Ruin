@@ -31,7 +31,14 @@ def get_all_spawn_pos(map):
         for x in range(len(map[0])):
             # Si la case est un mur, on l'ajoute à la liste des positions de spawn
             if type(map[y][x]) == Wall:
-                spawn_pos.append((x, y))
+                # Si le mur ne possède pas tout ses murs
+                if not (
+                    map[y][x].get_wall('N') and
+                    map[y][x].get_wall('E') and
+                    map[y][x].get_wall('S') and
+                    map[y][x].get_wall('O')
+                ):
+                    spawn_pos.append((x, y))
 
     return spawn_pos
 

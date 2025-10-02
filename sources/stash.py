@@ -20,9 +20,7 @@ from inventory_loop import ItemSlotHolder, ItemStatViewer, EquipementSlotHolder
 class Stash:
     """Planque du joueur permettant de stocker des items"""
 
-    zoom = 2
-
-    def __init__(self, stash_inv, player_inv, screen_size, zoom: int = 3):
+    def __init__(self, stash_inv, player_inv, screen_size, zoom: int = 2):
 
         self.WIDTH, self.HEIGHT = screen_size
 

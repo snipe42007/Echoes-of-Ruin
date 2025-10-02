@@ -74,7 +74,6 @@ class Inventory:
     
     def transfer_item(self, other, item):
         item = self.remove_item(item.name, item.quantity)
-        print(item)
         other.add_item(item)
         self.update()
 

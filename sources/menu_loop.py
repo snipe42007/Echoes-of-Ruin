@@ -5,11 +5,11 @@ import pygame as pg
 from entity import Entity
 from button import Button, ClickableObject
 from event_listener import scaled_background
+from usefull_fonctions import image_loader
 
 pg.init()
 
-
-
+bg_img = image_loader("assets/images/background/castle.png")
 
 # Boucle principale du jeu
 def menu_loop(screen:pg.Surface, clock, run, mode, button_list, is_refresh):
@@ -57,7 +57,7 @@ def menu_loop(screen:pg.Surface, clock, run, mode, button_list, is_refresh):
             run = False
     
     # Affichage du fond d'écran
-    screen.blit(scaled_background(screen_width, screen_height), (0, 0))
+    screen.blit(scaled_background(bg_img, screen_width, screen_height), (0,0))
     
     # Actualisation de l'affichage
     for button in button_list:

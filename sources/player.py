@@ -16,6 +16,7 @@ from inventory import Inventory
 from counter import Counter
 from text_handler import Text, TextHandler
 from usefull_fonctions import get_signed_number, get_stat_display_name
+from ray_caster import is_case_lookable
 
 
 class Player(Entity):
@@ -59,7 +60,7 @@ class Player(Entity):
             # --- Movement speed ---
             "movement_time": 100,  # Le nombre de point d'action utilises pour faire un deplacement
             # --- Attack ---
-            "attack": 50,  # L'ataque brut du mob
+            "attack": 30,  # L'ataque brut du mob
             "attack_range": 2,
             "attack_speed": 50,  # Le nombre de point d'action utilises pour faire une ataque
             "penetration": 0,
@@ -159,13 +160,18 @@ class Player(Entity):
             <= self.dic_stats["attack_range"]
             <= 1
         ):
-            self.is_attacking = True
-            self.is_moving = False
-            return (
-                self.dic_stats["attack"],
-                self.dic_stats["penetration"],
-                self.dic_stats["precision"],
-            )
+            if is_case_lookable(
+                Entity.MAP, 
+                self.current_cell_pos, 
+                mob_pos
+            ):
+                self.is_attacking = True
+                self.is_moving = False
+                return (
+                    self.dic_stats["attack"],
+                    self.dic_stats["penetration"],
+                    self.dic_stats["precision"],
+                )
         return None
 
     def take_damage(self, attack_data):
@@ -336,8 +342,6 @@ class Player(Entity):
                     self.is_on_cell = False
                     self.counter.start()
                     action_points += self.dic_stats["movement_time"]
-                    
-                    
 
                 else:  # S'il n'y a pas de chemin
                     self.is_moving = False
@@ -398,21 +402,29 @@ class Player(Entity):
             self.add_stat(self.effects_handler.update(), True)
 
         if self.is_on_cell or action_points > 0:
-            cell_pos_seen = []
+            cell_pos_seen = [self.current_cell_pos]
             for x in range(self.dic_stats["vision"] + 1):
                 for y in range(self.dic_stats["vision"] + 1 - x):
-                    cell_pos_seen.append(
-                        (self.current_cell_pos[0] + x, self.current_cell_pos[1] + y)
-                    )
-                    cell_pos_seen.append(
-                        (self.current_cell_pos[0] - x, self.current_cell_pos[1] - y)
-                    )
-                    cell_pos_seen.append(
-                        (self.current_cell_pos[0] + x, self.current_cell_pos[1] - y)
-                    )
-                    cell_pos_seen.append(
-                        (self.current_cell_pos[0] - x, self.current_cell_pos[1] + y)
-                    )
+                    if is_case_lookable(Entity.MAP, self.current_cell_pos, (self.current_cell_pos[0] + x, self.current_cell_pos[1] + y)):
+                        cell_pos_seen.append(
+                            (self.current_cell_pos[0] + x, self.current_cell_pos[1] + y)
+                        )
+                        
+                    if is_case_lookable(Entity.MAP, self.current_cell_pos, (self.current_cell_pos[0] - x, self.current_cell_pos[1] - y)):
+                        cell_pos_seen.append(
+                            (self.current_cell_pos[0] - x, self.current_cell_pos[1] - y)
+                        )
+                        
+                    if is_case_lookable(Entity.MAP, self.current_cell_pos, (self.current_cell_pos[0] + x, self.current_cell_pos[1] - y)):
+                        cell_pos_seen.append(
+                            (self.current_cell_pos[0] + x, self.current_cell_pos[1] - y)
+                        )
+                    
+                    if is_case_lookable(Entity.MAP, self.current_cell_pos, (self.current_cell_pos[0] - x, self.current_cell_pos[1] + y)):
+                        cell_pos_seen.append(
+                            (self.current_cell_pos[0] - x, self.current_cell_pos[1] + y)
+                        )
+                    
 
         # =========================================================
         # Retourne le nombre de tours que doivent executer les mobs

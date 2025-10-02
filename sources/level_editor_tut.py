@@ -4,6 +4,8 @@ import pygame as pg
 import csv
 import os
 
+from usefull_fonctions import get_files_in_directory
+
 
 class SLRButton():
     def __init__(self, x, y, image, scale, enabled=True):
@@ -73,16 +75,9 @@ def level_editor_loop():
 	scroll = 0
 	scroll_speed = 1
 
-	# recupère le nom des fichiers dans un folder
-	def get_files_in_directory(directory:str):
-		if not os.path.exists(directory):
-			raise ValueError(f"Le dossier {directory} n'existe pas.")
-		files = [f for f in os.listdir(directory) if os.path.isfile(os.path.join(directory, f))]
-		return files
-
-	# inicialisation de la varible TILE_TYPES
-	folder='tile_dungeon'
-	TILE_TYPES = get_files_in_directory(f'assets/images/basic/stone/{folder}')
+	# initialisation de la varible TILE_TYPES
+	folder='stone'
+	TILE_TYPES = get_files_in_directory(f'assets/images/basic/{folder}')
 
 	# Charger les images
 	pine1_img = pg.image.load(r'assets/images/background/pine1.png').convert_alpha()
@@ -93,12 +88,14 @@ def level_editor_loop():
 	# Stocker les tuiles dans une liste
 	img_list = []
 	for x in TILE_TYPES:
-		img = pg.image.load(f'assets/images/basic/stone/{folder}/{x}').convert_alpha()
+		img = pg.image.load(f'assets/images/basic/{folder}/{x}').convert_alpha()
 		img = pg.transform.scale(img, (TILE_SIZE, TILE_SIZE))
 		img_list.append(img)
-
+  
+	# initialise des images pour les boutons
 	save_img = pg.image.load(r'assets/images/usefull/save_btn.png').convert_alpha()
 	load_img = pg.image.load(r'assets/images/usefull/load_btn.png').convert_alpha()
+	exit_img = pg.image.load(r'assets/images/usefull/exit_btn.png').convert_alpha()
 
 
 	# Définition des couleurs
@@ -144,7 +141,7 @@ def level_editor_loop():
 		return template
 
 	# Remplace les nombres par les noms des blocs avec la même indentation
-	def creator_list_tile_clear(folder:str=f'assets/images/basic/stone/tile_dungeon'):
+	def creator_list_tile_clear(folder:str=f'assets/images/basic/stone'):
 		tile_list = get_files_in_directory(f'{folder}')
 		new_tile_list = []
 		for elt in tile_list:
@@ -159,7 +156,8 @@ def level_editor_loop():
 			for y in range(len(template[0])):
 				if template[x][y] == -1:
 					template[x][y] = 0
-				template[x][y] = list_nom_tile[template[x][y]]
+				else:
+					template[x][y] = list_nom_tile[template[x][y]]
 		return template
 	# fonction pour ajouter 0,1,2,.. au début de la liste
 	def add_nb_template(template:list):
@@ -197,11 +195,12 @@ def level_editor_loop():
 					screen.blit(img_list[tile], (x * TILE_SIZE - scroll, y * TILE_SIZE))
 
 
-	# Créer des boutons PS:width des save et load button 80px
+	# Créer des boutons en t'en que class PS:width des exit,save et load button 80px
 
-	save_button = SLRButton(WIDTH // 2 -160, HEIGHT//2 +  HEIGHT//3, save_img, 1)
-	load_button = SLRButton(WIDTH // 2 -240, HEIGHT//2 +  HEIGHT//3, load_img, 1)
-	return_button = SLRButton(WIDTH // 2 + 80, HEIGHT//2 +  HEIGHT//3, load_img, 1)
+	save_button = SLRButton(WIDTH // 2 -160 - WIDTH // 16, HEIGHT//2 +  HEIGHT//3, save_img, 1)
+	load_button = SLRButton(WIDTH // 2 -240 + WIDTH // 16, HEIGHT//2 +  HEIGHT//3, load_img, 1)
+	exit_button = SLRButton(WIDTH // 2 + 80 + WIDTH // 16, HEIGHT//2 +  HEIGHT//3, exit_img, 1)
+ 
 	# Créer une liste de boutons tile_list,à droite
 	button_list = []
 	button_col = 0
@@ -240,7 +239,7 @@ def level_editor_loop():
 		# Surligner la tuile sélectionnée
 		pg.draw.rect(screen, RED, button_list[current_tile].rect, 3)
 	
-		draw_text(f'Niveau: {room}', font, WHITE, 10,HEIGHT- 90)
+		draw_text(f'Room: {room}', font, WHITE, 10,HEIGHT- 90)
 		draw_text('Appuyez sur HAUT ou BAS pour changer de niveau', font, WHITE, 10,HEIGHT -60)
 
 		# Sauvegarder et charger les données
@@ -254,7 +253,7 @@ def level_editor_loop():
 				for row in world_data:
 					writer.writerow(row)
 		
-			with open(f'data/debug_templates/rooms{room}_data.csv', 'w', newline='') as csvfile:
+			with open(f'data/templates/rooms{room}_data.csv', 'w', newline='') as csvfile:
 				writer = csv.writer(csvfile, delimiter = ',')
 				for row in template:
 					writer.writerow(row)    
@@ -263,12 +262,18 @@ def level_editor_loop():
 			# Charger les données du niveau
 			# Réinitialiser le défilement au début du niveau
 			scroll = 0
-			with open(f'data/rooms_load/room_load{room}_data.csv', newline='') as csvfile:
-				reader = csv.reader(csvfile, delimiter = ',')
-				for x, row in enumerate(reader):
-					for y, tile in enumerate(row):
-						world_data[x][y] = int(tile)
-
+			try :
+				with open(f'data/rooms_load/room_load{room}_data.csv', newline='') as csvfile:
+					reader = csv.reader(csvfile, delimiter = ',')
+					for x, row in enumerate(reader):
+						for y, tile in enumerate(row):
+							world_data[x][y] = int(tile)
+			# Si le template n'existe pas dans les fichiers alors on ne fait rien
+			except:
+				pass
+		if exit_button.draw(screen):# sa marche car c'est une fonction que l'on appel en boucle dans le main
+			mode = "main_menu"
+			return run,mode
 		
 	
 		# Choisir une tuile

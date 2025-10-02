@@ -28,7 +28,7 @@ def create_button(size:tuple, text_size:tuple, *text):
     return list_button
 
 
-def scaled_background(width, height):
+def scaled_background(background, width, height):
     """Renvoie l'image de fond du menu mise à l'échelle de la fenêtre
 
     Args:
@@ -38,7 +38,7 @@ def scaled_background(width, height):
     Returns:
         pygame_surface_Surface: image de fond redimmensionnée
     """
-    background = image_loader("assets/images/background/castle.png")
+    
     return pg.transform.scale(background, (width, height))
 
 
